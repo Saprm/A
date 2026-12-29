@@ -55,7 +55,8 @@ export function Formulario({ accion, boton, enviando = t('comun.guardando'), chi
       onInput={() => { if (borrador && ref.current) sessionStorage.setItem(borrador, JSON.stringify(Object.fromEntries([...new FormData(ref.current)].filter(([k]) => !k.startsWith('$'))))) }}>
       {borrador && <p ref={avisoBorrador} hidden role="status" className="mb-5 rounded-xl bg-tinte px-4 py-3">{t('empresa.borrador')}</p>}
       {/* Al cambiar la clave, los campos vuelven a pintarse con lo que se envió */}
-      <div key={r.vez ?? 0} className="flex flex-col gap-5">{children(r)}</div>
+      {/* Bloqueados mientras se envía: lo que se escribiera entonces se perdería */}
+      <fieldset key={r.vez ?? 0} disabled={pendiente} className="flex min-w-0 flex-col gap-5">{children(r)}</fieldset>
       {r.mensaje && <Aviso tono={r.ok ? 'correcto' : 'error'} className="mt-5">{r.mensaje}</Aviso>}
       <Boton type="submit" tono="principal" disabled={pendiente} className="mt-6 w-full sm:w-auto">{pendiente ? enviando : boton}</Boton>
     </form>

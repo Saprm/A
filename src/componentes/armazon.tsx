@@ -96,6 +96,8 @@ function SelectorEmpresa({ empresas, actual }: { empresas: EmpresaMenu[]; actual
 function MenuUsuario({ nombre }: { nombre: string }) {
   async function salir() {
     await accesoCliente.signOut()
+    // Recarga completa, para que no quede en memoria nada de la sesión anterior
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = '/entrar'
   }
   return (

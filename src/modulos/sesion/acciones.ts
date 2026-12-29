@@ -24,7 +24,7 @@ export async function procesar<E extends z.ZodType>(esquema: E, d: FormData, fn:
   }
   try {
     const r = await fn(v.data)
-    return r.ok ? r : { ...r, valores: devolver(d) }
+    return r.ok ? r : { valores: devolver(d), ...r }
   } catch (e) {
     if (e instanceof SinPermiso) return { mensaje: t('errores.sinPermiso'), valores: devolver(d) }
     throw e

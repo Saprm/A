@@ -39,7 +39,7 @@ export default async function Historial({ params, searchParams }: { params: Prom
                 <details className="group">
                   <summary className="flex list-none flex-wrap items-center gap-x-4 gap-y-1 rounded-xl py-3.5 [&::-webkit-details-marker]:hidden">
                     <ChevronDown size={18} className="shrink-0 text-suave transition-transform duration-200 group-open:rotate-180" aria-hidden />
-                    <span className="min-w-0 flex-1 basis-60"><strong className="font-semibold">{f.usuarioNombre ?? t('historial.sistema')}</strong> {t(`acciones.${f.accion}`)} {t(`entidades.${f.entidad}` as ClaveTexto)} {f.descripcion}</span>
+                    <span className="min-w-0 flex-1 basis-60"><strong className="font-semibold">{f.usuarioNombre ?? t('historial.sistema')}</strong> {t(`frases.${f.entidad}_${f.accion}` as ClaveTexto)} {f.descripcion}</span>
                     <Pildora tono="neutro">{t(`origenes.${f.origen}`)}</Pildora>
                     <time dateTime={f.fecha.toISOString()} className="text-suave tabular-nums">{fechaHora(f.fecha)}</time>
                   </summary>

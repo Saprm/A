@@ -14,7 +14,7 @@
   --correcto: light-dark(#1b7f4b, #5ccb8f);
   --aviso: light-dark(#9a5b00, #f0b45a);
   --error: light-dark(#b3261e, #ff8a80);
-  --correcto-fondo: light-dark(#e4f3ea, #16301f);
+  --correcto-fondo: light-dark(#eef8f2, #16301f);
   --aviso-fondo: light-dark(#fbf0dc, #35290f);
   --error-fondo: light-dark(#fbe9e7, #3a1d1a);
 }

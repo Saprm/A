@@ -93,8 +93,10 @@
     "anteriores": "Ver anteriores", "recientes": "Volver a los más recientes", "sistema": "El programa", "vacioValor": "vacío", "antes": "Antes", "despues": "Después", "campo": "Dato",
     "ayuda": "Cada línea dice quién hizo un cambio, cuándo y desde dónde. Ábrela para ver el valor anterior y el nuevo. Ejemplo: «Ana ha cambiado la empresa», y dentro, el teléfono antes y después."
   },
-  "acciones": { "crear": "ha creado", "cambiar": "ha cambiado", "borrar": "ha quitado" },
-  "entidades": { "empresas": "la empresa", "miembros": "el acceso de" },
+  "frases": {
+    "empresas_crear": "ha creado la empresa", "empresas_cambiar": "ha cambiado la empresa", "miembros_crear": "ha dado acceso a",
+    "miembros_cambiar": "ha cambiado el acceso de", "miembros_borrar": "ha quitado el acceso a"
+  },
   "origenes": { "web": "Web", "movil": "Móvil", "tarea": "Tarea automática", "ia": "IA", "mcp": "MCP", "sistema": "Programa" },
   "campos": {
     "id": "Identificador", "tipo": "Tipo", "razon_social": "Nombre fiscal", "nombre_comercial": "Nombre comercial", "nif": "NIF", "direccion": "Dirección",

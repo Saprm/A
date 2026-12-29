@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 export async function GET() {
   try {
     await bd().execute(sql`select 1 from empresas limit 1`)
-    return Response.json({ programa: 'cuadra', estado: 'en marcha' })
+    return Response.json({ programa: 'cuadra', estado: 'en marcha', pid: process.pid })
   } catch {
     return Response.json({ programa: 'cuadra', estado: 'sin base de datos' }, { status: 503 })
   }

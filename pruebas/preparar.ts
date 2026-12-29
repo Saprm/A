@@ -25,7 +25,7 @@ export async function prepararPruebas(archivo: string, baseDatos: string, puerto
   return { v, limpiar }
 }
 
-export default async function () {
+export default async function prepararIntegracion() {
   const { limpiar } = await prepararPruebas('.env.pruebas', 'cuadra_pruebas')
   return limpiar
 }

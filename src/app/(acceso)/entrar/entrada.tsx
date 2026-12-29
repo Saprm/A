@@ -26,6 +26,8 @@ export function Entrada() {
       } else if (r.data && 'twoFactorRedirect' in r.data && r.data.twoFactorRedirect) {
         setPaso('codigo')
       } else {
+        // Recarga completa, para que no quede en memoria nada de la sesión anterior
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = '/'
         return
       }
