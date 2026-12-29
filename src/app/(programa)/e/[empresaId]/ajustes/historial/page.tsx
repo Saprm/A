@@ -1,0 +1,68 @@
+import { ChevronDown, History } from 'lucide-react'
+import Link from 'next/link'
+import { Titulo } from '@/componentes/pagina'
+import { estiloBoton, Panel, Pildora } from '@/componentes/ui'
+import { ROLES, TIPOS_EMPRESA, type Rol, type TipoEmpresa } from '@/modulos/empresas/tipos'
+import { listarHistorial } from '@/modulos/historial/servicio'
+import { exigirAjustes } from '@/modulos/sesion/servicio'
+import { fechaHora, t, type ClaveTexto } from '@/textos'
+
+export const metadata = { title: t('ajustes.historial') }
+
+/** Identificadores internos: están guardados, pero a la persona no le dicen nada. */
+const OCULTOS = ['id', 'empresa_id', 'usuario_id']
+
+function valor(campo: string, v: unknown) {
+  if (v === null || v === undefined || v === '') return <em className="text-suave">{t('historial.vacioValor')}</em>
+  if (campo === 'rol' && ROLES.includes(v as Rol)) return t(`roles.${v as Rol}`)
+  if (campo === 'tipo' && TIPOS_EMPRESA.includes(v as TipoEmpresa)) return t(`tipos.${v as TipoEmpresa}`)
+  if (campo.endsWith('_en')) return fechaHora(new Date(String(v)))
+  return String(v)
+}
+
+export default async function Historial({ params, searchParams }: { params: Promise<{ empresaId: string }>; searchParams: Promise<{ antes?: string }> }) {
+  const { empresaId } = await params
+  const { contexto } = await exigirAjustes(empresaId)
+  const antes = Number((await searchParams).antes)
+  const desde = Number.isSafeInteger(antes) && antes > 0 ? antes : undefined
+  const { filas, hayMas } = await listarHistorial(contexto, desde)
+  return (
+    <>
+      <Titulo titulo={t('ajustes.historial')} texto={t('historial.texto')} ayuda={t('historial.ayuda')} />
+      <Panel>
+        {!filas.length && <div className="flex flex-col items-start gap-2"><History size={32} className="text-principal" aria-hidden /><h2 className="text-lg font-semibold">{t('historial.vacio')}</h2><p className="text-suave">{t('historial.vacioTexto')}</p></div>}
+        <ul className="divide-y divide-linea">
+          {filas.map((f) => {
+            const cambios = Object.entries(f.cambios).filter(([k]) => !OCULTOS.includes(k))
+            return (
+              <li key={f.id}>
+                <details className="group">
+                  <summary className="flex list-none flex-wrap items-center gap-x-4 gap-y-1 rounded-xl py-3.5 [&::-webkit-details-marker]:hidden">
+                    <ChevronDown size={18} className="shrink-0 text-suave transition-transform duration-200 group-open:rotate-180" aria-hidden />
+                    <span className="min-w-0 flex-1 basis-60"><strong className="font-semibold">{f.usuarioNombre ?? t('historial.sistema')}</strong> {t(`acciones.${f.accion}`)} {t(`entidades.${f.entidad}` as ClaveTexto)} {f.descripcion}</span>
+                    <Pildora tono="neutro">{t(`origenes.${f.origen}`)}</Pildora>
+                    <time dateTime={f.fecha.toISOString()} className="text-suave tabular-nums">{fechaHora(f.fecha)}</time>
+                  </summary>
+                  <div className="overflow-x-auto pb-4 sm:pl-8">
+                    <table className="w-full text-left">
+                      <thead className="text-sm text-suave"><tr>{[t('historial.campo'), t('historial.antes'), t('historial.despues')].map((x) => <th key={x} scope="col" className="border-b border-linea py-2 pr-4 font-medium">{x}</th>)}</tr></thead>
+                      <tbody>{cambios.map(([k, c]) => (
+                        <tr key={k} className="align-top"><th scope="row" className="py-2 pr-4 font-medium">{t(`campos.${k}` as ClaveTexto)}</th><td className="py-2 pr-4 break-words">{valor(k, c.antes)}</td><td className="py-2 break-words">{valor(k, c.despues)}</td></tr>
+                      ))}</tbody>
+                    </table>
+                  </div>
+                </details>
+              </li>
+            )
+          })}
+        </ul>
+      </Panel>
+      {(desde || hayMas) && (
+        <div className="flex flex-wrap gap-3">
+          {desde && <Link href="?" className={estiloBoton()}>{t('historial.recientes')}</Link>}
+          {hayMas && <Link href={`?antes=${filas.at(-1)!.id}`} className={estiloBoton()}>{t('historial.anteriores')}</Link>}
+        </div>
+      )}
+    </>
+  )
+}

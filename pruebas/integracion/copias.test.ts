@@ -1,0 +1,112 @@
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { afterAll, beforeAll, expect, it } from 'vitest'
+import { randomBytes } from 'node:crypto'
+import { eq } from 'drizzle-orm'
+import { entorno } from '@/config/entorno'
+import { bd, cerrarBd } from '@/db/conexion'
+import { usuarios } from '@/db/esquema'
+import { conDueno } from '@/db/migrar'
+import { agruparClave } from '@/modulos/copias/calculo'
+import { restaurar } from '@/modulos/copias/restaurar'
+import { abrirCopia, avisosCopias, carpetaCopias, copiaDelDia, ErrorCarpeta, guardarSegundaUbicacion, hacerCopia, listarCopias } from '@/modulos/copias/servicio'
+import type { DatosEmpresa } from '@/modulos/empresas/esquema'
+import { crearEmpresa, editarEmpresa, obtenerEmpresa } from '@/modulos/empresas/servicio'
+import { listarHistorial } from '@/modulos/historial/servicio'
+import { crearPropietario } from '@/modulos/usuarios/servicio'
+
+const datos = (razonSocial: string): DatosEmpresa => ({ tipo: 'sl', razonSocial, nombreComercial: null, nif: null, direccion: null, codigoPostal: null, municipio: null, provincia: null, email: null, telefono: null })
+let c: { usuarioId: string; empresaId: string; origen: 'web' }
+let otra: string
+const adjunto = () => path.join(entorno.datos, 'archivos/2026/recibo ñ.txt')
+
+beforeAll(async () => {
+  const [p] = await bd().select().from(usuarios).where(eq(usuarios.esPropietario, true))
+  const usuarioId = p?.id ?? await crearPropietario({ nombre: 'Ana', email: 'ana@prueba.es', clave: 'una clave larga' })
+  c = { usuarioId, origen: 'web', empresaId: await crearEmpresa({ usuarioId, origen: 'web' }, datos('Antes SL')) }
+  otra = path.join(entorno.datos, 'disco externo')
+  await fs.mkdir(otra)
+  await fs.mkdir(path.dirname(adjunto()), { recursive: true })
+  await fs.writeFile(adjunto(), 'original')
+})
+afterAll(cerrarBd)
+
+it('avisa de lo que falta y comprueba la segunda carpeta', async () => {
+  expect(await avisosCopias()).toEqual(['sin_copias', 'sin_segunda', 'clave_sin_guardar'])
+  await expect(guardarSegundaUbicacion('Copias')).rejects.toThrow(ErrorCarpeta)
+  await expect(guardarSegundaUbicacion(carpetaCopias())).rejects.toThrow('misma')
+  await expect(guardarSegundaUbicacion('/no/existe')).rejects.toThrow('sin_acceso')
+  await guardarSegundaUbicacion(otra)
+})
+
+it('hace la copia del día una sola vez, también en la segunda carpeta', async () => {
+  const r = await copiaDelDia()
+  expect(r).toMatchObject({ segunda: 'correcta' })
+  expect(await copiaDelDia()).toBeNull()
+  expect(await fs.readdir(otra)).toEqual([r!.archivo])
+  expect((await fs.readdir(entorno.datos)).filter((f) => f.startsWith('temporal'))).toEqual([])
+  expect(await listarCopias()).toMatchObject([{ archivo: r!.archivo, correcta: true, segunda: 'correcta' }])
+})
+
+it('si el disco externo no está, la copia se hace igual y se avisa', async () => {
+  await fs.rename(otra, `${otra}-fuera`)
+  expect((await hacerCopia('manual')).segunda).toBe('error')
+  expect(await avisosCopias()).toContain('segunda_fallida')
+  await fs.rename(`${otra}-fuera`, otra)
+})
+
+it('un fallo queda anotado y se avisa', async () => {
+  process.env.PG_BIN = '/no/existe'
+  await expect(hacerCopia('automatica')).rejects.toThrow('No se encuentra pg_dump')
+  process.env.PG_BIN = ''
+  expect(await avisosCopias()).toContain('ultima_fallida')
+  expect((await listarCopias())[0]).toMatchObject({ correcta: false })
+})
+
+it('la descarga no permite salirse de la carpeta', async () => {
+  expect(await abrirCopia('../../.env.pruebas')).toBeNull()
+  expect(await abrirCopia('..%2F.env')).toBeNull()
+})
+
+it('restaura datos, archivos, historial y secreto, y conserva lo que había', async () => {
+  const copia = await hacerCopia('manual')
+  const historialAntes = (await listarHistorial(c)).filas.length
+  const secreto = entorno.secreto
+  await editarEmpresa(c, datos('Después SL'))
+  await fs.writeFile(adjunto(), 'cambiado')
+  // Como si fuera otro ordenador, con otro secreto
+  const cambiado = (await fs.readFile('.env.pruebas', 'utf8')).replace(secreto, 'otro'.repeat(10))
+  await fs.writeFile('.env.pruebas', cambiado)
+  process.env.BETTER_AUTH_SECRET = 'otro'.repeat(10)
+
+  const r = await restaurar(copia.ruta, { clave: agruparClave(entorno.claveCopias) })
+
+  expect(r.reiniciar).toBe(true)
+  expect(entorno.secreto).toBe(secreto)
+  expect(await fs.readFile('.env.pruebas', 'utf8')).toContain(secreto)
+  expect(await fs.readFile(adjunto(), 'utf8')).toBe('original')
+  // El programa sigue funcionando sin reiniciarlo, con los mismos permisos
+  expect((await obtenerEmpresa(c))?.razonSocial).toBe('Antes SL')
+  expect((await listarHistorial(c)).filas).toHaveLength(historialAntes)
+  await editarEmpresa(c, datos('Sigue SL'))
+  expect(await bd().query.empresas.findMany()).toEqual([])
+  // Lo anterior sigue ahí
+  const anterior = new URL(entorno.bdDueno)
+  anterior.pathname = `/${r.anterior}`
+  const { rows } = await conDueno(anterior.toString(), (x) => x.query('select razon_social from empresas where id = $1', [c.empresaId]))
+  expect(rows).toEqual([{ razon_social: 'Después SL' }])
+  expect((await fs.readdir(carpetaCopias())).some((f) => f.includes('antes_de_restaurar'))).toBe(true)
+})
+
+it('una copia dañada o con otra clave no toca nada', async () => {
+  const copia = await hacerCopia('manual')
+  const b = await fs.readFile(copia.ruta)
+  b[b.length >> 1]! ^= 1
+  const danada = path.join(entorno.datos, 'danada.cuadra')
+  await fs.writeFile(danada, b)
+  await expect(restaurar(danada)).rejects.toThrow('dañada')
+  await expect(restaurar(copia.ruta, { clave: randomBytes(32).toString('hex') })).rejects.toThrow('clave')
+  expect((await obtenerEmpresa(c))?.razonSocial).toBe('Sigue SL')
+  const { rows } = await conDueno(entorno.bdDueno, (x) => x.query(`select 1 from pg_database where datname like '%\\_nueva\\_%'`))
+  expect(rows).toEqual([])
+})

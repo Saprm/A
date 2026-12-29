@@ -1,0 +1,36 @@
+'use client'
+import { useState, useTransition } from 'react'
+import { t } from '@/textos'
+import { Dialogo } from './dialogo'
+import type { Resultado } from './formulario'
+import { Aviso, Boton } from './ui'
+
+type Props = { boton: string; etiqueta?: string; titulo: string; texto: string; confirmar: string; accion: () => Promise<Resultado>; alTerminar?: (r: Resultado) => void }
+
+/** Pregunta antes de una acción importante, diciendo qué pasará. */
+export function Confirmar({ boton, etiqueta, titulo, texto, confirmar, accion, alTerminar }: Props) {
+  const [abierto, setAbierto] = useState(false)
+  const [error, setError] = useState('')
+  const [pendiente, empezar] = useTransition()
+  const hacer = () => empezar(async () => {
+    setError('')
+    try {
+      const r = await accion()
+      if (r.mensaje && !r.ok) return setError(r.mensaje)
+      setAbierto(false)
+      alTerminar?.(r)
+    } catch (e) {
+      if (String((e as { digest?: unknown })?.digest).startsWith('NEXT_')) throw e
+      setError(t('comun.errorInesperado'))
+    }
+  })
+  return (
+    <Dialogo titulo={titulo} descripcion={texto} abierto={abierto} alCambiar={(a) => { setAbierto(a); setError('') }} disparador={<Boton tono="peligro" aria-label={etiqueta}>{boton}</Boton>}>
+      {error && <Aviso tono="error" className="mb-4">{error}</Aviso>}
+      <div className="flex flex-wrap justify-end gap-3">
+        <Boton onClick={() => setAbierto(false)}>{t('comun.cancelar')}</Boton>
+        <Boton tono="peligro" disabled={pendiente} onClick={hacer}>{confirmar}</Boton>
+      </div>
+    </Dialogo>
+  )
+}

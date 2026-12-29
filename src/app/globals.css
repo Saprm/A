@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+
+/* --principal llega de src/config/marca.ts (ver layout.tsx) */
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#f7f8f8, #101414);
+  --panel: light-dark(#ffffff, #181e1e);
+  --texto: light-dark(#16201f, #e8eeed);
+  --suave: light-dark(#56635f, #a3b1ae);
+  --linea: light-dark(#dde3e2, #2b3433);
+  --control: light-dark(#7c8a87, #6f7e7b);
+  --sobre-principal: light-dark(#ffffff, #06201e);
+  --tinte: light-dark(#e3f0ee, #17332f);
+  --correcto: light-dark(#1b7f4b, #5ccb8f);
+  --aviso: light-dark(#9a5b00, #f0b45a);
+  --error: light-dark(#b3261e, #ff8a80);
+  --correcto-fondo: light-dark(#e4f3ea, #16301f);
+  --aviso-fondo: light-dark(#fbf0dc, #35290f);
+  --error-fondo: light-dark(#fbe9e7, #3a1d1a);
+}
+:root[data-tema='claro'] { color-scheme: light; }
+:root[data-tema='oscuro'] { color-scheme: dark; }
+
+@theme inline {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-fondo: var(--fondo);
+  --color-panel: var(--panel);
+  --color-texto: var(--texto);
+  --color-suave: var(--suave);
+  --color-linea: var(--linea);
+  --color-control: var(--control);
+  --color-principal: var(--principal);
+  --color-sobre-principal: var(--sobre-principal);
+  --color-tinte: var(--tinte);
+  --color-correcto: var(--correcto);
+  --color-aviso: var(--aviso);
+  --color-error: var(--error);
+  --color-correcto-fondo: var(--correcto-fondo);
+  --color-aviso-fondo: var(--aviso-fondo);
+  --color-error-fondo: var(--error-fondo);
+  --radius-panel: 20px;
+  --animate-aparecer: aparecer 200ms ease-out;
+  @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } }
+}
+
+@layer base {
+  body { background: var(--fondo); color: var(--texto); font-size: 16px; line-height: 1.5; }
+  h1, h2, h3 { text-wrap: balance; }
+  button, summary, select, [role='option'] { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--principal); outline-offset: 2px; }
+  table { font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Botón del tema: se ve el icono que corresponde al tema activo */
+.solo-oscuro { display: none; }
+:root[data-tema='oscuro'] .solo-oscuro { display: block; }
+:root[data-tema='oscuro'] .solo-claro { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) .solo-oscuro { display: block; }
+  :root:not([data-tema]) .solo-claro { display: none; }
+}

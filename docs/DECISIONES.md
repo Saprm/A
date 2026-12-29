@@ -12,3 +12,5 @@
 | 29/12/2026 | Restaurar crea una base de datos nueva, la comprueba y solo entonces la cambia por la actual, que se conserva | Si la copia estuviera dañada no se pierde nada | Sí |
 | 29/12/2026 | El programa solo escucha en el propio PC | Nadie de la red puede entrar hasta la fase 11 | Sí |
 | 29/12/2026 | Plan contable y modo de contabilidad se preguntan en las fases 1 y 4 | Antes no harían nada, y no se muestran opciones sin efecto | Sí |
+| 29/12/2026 | El programa y sus datos se instalan en el ordenador sufian-HP | Lo eligió el usuario | Sí, moviendo una copia |
+| 29/12/2026 | Diseño C, "Amplia": menú estrecho de iconos con nombre, letra grande y la cifra clave sobre un bloque de color | Lo eligió el usuario entre tres | Sí |

@@ -1,0 +1,21 @@
+import { cookies } from 'next/headers'
+import type { ReactNode } from 'react'
+import { Armazon } from '@/componentes/armazon'
+import { listarEmpresas } from '@/modulos/empresas/servicio'
+import { puedeTodo } from '@/modulos/permisos/calculo'
+import { contextoUsuario, exigirEmpresa, exigirUsuario } from '@/modulos/sesion/servicio'
+
+/** Cabecera y menú, con o sin empresa abierta. */
+export async function Marco({ children, empresaId }: { children: ReactNode; empresaId?: string }) {
+  const usuario = await exigirUsuario()
+  const abierta = empresaId ? await exigirEmpresa(empresaId) : undefined
+  const nombre = (e: { nombreComercial: string | null; razonSocial: string }) => e.nombreComercial ?? e.razonSocial
+  const empresas = (await listarEmpresas(await contextoUsuario())).map((e) => ({ id: e.id, nombre: nombre(e) }))
+  return (
+    <Armazon usuario={{ nombre: usuario.name, propietario: !!usuario.esPropietario }} empresas={empresas}
+      empresa={abierta && { id: abierta.empresa.id, nombre: nombre(abierta.empresa), administra: puedeTodo(abierta.rol, 'ajustes') }}
+      plegado={(await cookies()).get('menu')?.value === 'plegado'}>
+      {children}
+    </Armazon>
+  )
+}

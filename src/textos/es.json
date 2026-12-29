@@ -1,0 +1,134 @@
+{
+  "comun": {
+    "guardar": "Guardar cambios", "guardando": "Guardando…", "guardado": "Cambios guardados.", "cancelar": "Cancelar",
+    "cerrar": "Cerrar", "volver": "Volver", "ayuda": "Ayuda", "opcional": "opcional", "copiar": "Copiar", "copiado": "Copiado",
+    "si": "Sí", "no": "No", "saltar": "Ir al contenido", "errorInesperado": "Algo ha fallado y no se ha guardado nada. Vuelve a intentarlo.",
+    "revisa": "Revisa los campos marcados. No se ha guardado nada."
+  },
+  "errores": {
+    "razonSocial": "Escribe el nombre fiscal de la empresa.", "nombre": "Escribe el nombre.", "email": "Este email no está completo. Ejemplo: ana@empresa.es",
+    "clave": "La contraseña debe tener al menos 10 caracteres.", "repetir": "Las dos contraseñas no coinciden.", "tipo": "Elige el tipo de empresa.",
+    "rol": "Elige un rol.", "largo": "Es demasiado largo: el máximo son {max} caracteres.", "codigoPostal": "El código postal tiene 5 cifras. Ejemplo: 28013",
+    "territorio": "Este programa solo sirve para Península y Baleares. Canarias, Ceuta y Melilla no usan IVA.",
+    "sinPermiso": "Tu rol en esta empresa no permite hacer esto.", "acceso": "El email o la contraseña no son correctos.",
+    "intentos": "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.", "codigo": "Ese código no es correcto o ya ha caducado.",
+    "claveActual": "La contraseña actual no es correcta.", "claveIgual": "Elige una contraseña distinta de la actual.", "conexion": "El programa no responde. Comprueba que está en marcha y vuelve a probar."
+  },
+  "nif": {
+    "forma_mal": "El NIF de una sociedad es una letra y 8 cifras. Ejemplo: B12345674",
+    "forma_mal_persona": "El NIF de una persona son 8 cifras y una letra. Ejemplo: 12345678Z",
+    "letra_mal": "La letra no corresponde a ese número. Comprueba que está bien copiado.",
+    "no_es_sa": "El NIF de una sociedad anónima empieza por A.", "no_es_sl": "El NIF de una sociedad limitada empieza por B.",
+    "dudoso": "Este NIF no pasa la comprobación habitual. Míralo en la tarjeta del NIF.", "confirmar": "Lo he comprobado y es correcto"
+  },
+  "tipos": { "sl": "Sociedad limitada (SL)", "sa": "Sociedad anónima (SA)", "autonomo": "Autónomo" },
+  "roles": { "administrador": "Administrador", "contable": "Contable", "comercial": "Comercial", "empleado": "Empleado", "asesor": "Asesor" },
+  "rolesAyuda": {
+    "administrador": "Puede verlo y cambiarlo todo, incluidos los usuarios.", "contable": "No puede cambiar los ajustes ni los usuarios.",
+    "comercial": "No puede cambiar los ajustes ni los usuarios.", "empleado": "No puede cambiar los ajustes ni los usuarios.",
+    "asesor": "Solo consulta. No puede cambiar los ajustes ni los usuarios."
+  },
+  "menu": {
+    "principal": "Menú principal", "inicio": "Inicio", "ajustes": "Ajustes", "plegar": "Plegar el menú", "desplegar": "Desplegar el menú",
+    "empresa": "Cambiar de empresa", "misEmpresas": "Ver todas las empresas", "nuevaEmpresa": "Crear una empresa", "cuenta": "Mi cuenta", "salir": "Cerrar sesión",
+    "temaClaro": "Usar el tema claro", "temaOscuro": "Usar el tema oscuro", "usuario": "Menú de {nombre}"
+  },
+  "buscador": { "abrir": "Buscar", "titulo": "Buscar pantallas y empresas", "campo": "Escribe lo que buscas", "vacio": "No hay nada con ese nombre.", "pantallas": "Pantallas", "empresas": "Cambiar a otra empresa" },
+  "primerUso": {
+    "titulo": "Crea tu usuario", "texto": "Eres la primera persona que entra. Serás quien gestione el programa y sus copias de seguridad.",
+    "nombre": "Tu nombre", "email": "Tu email", "clave": "Contraseña", "claveAyuda": "Al menos 10 caracteres. Una frase corta es fácil de recordar.",
+    "repetir": "Repite la contraseña", "boton": "Crear mi usuario", "yaExiste": "El programa ya tiene una persona propietaria. Entra con tu usuario."
+  },
+  "entrar": {
+    "titulo": "Entrar", "email": "Email", "clave": "Contraseña", "boton": "Entrar", "entrando": "Entrando…",
+    "olvidada": "¿Has olvidado la contraseña? Pide a Claude una contraseña temporal para tu usuario.",
+    "dosPasos": "Escribe el código", "dosPasosTexto": "Abre la aplicación de códigos de tu móvil y copia las 6 cifras.",
+    "codigo": "Código de 6 cifras", "comprobar": "Comprobar", "usarReserva": "Usar un código de reserva", "usarApp": "Usar la aplicación del móvil",
+    "reserva": "Código de reserva", "reservaTexto": "Escribe uno de los códigos que guardaste al activar la verificación. Cada uno sirve una vez."
+  },
+  "cambiarClave": {
+    "titulo": "Pon tu contraseña", "texto": "Has entrado con una contraseña temporal. Elige ahora la tuya.", "actual": "Contraseña temporal",
+    "nueva": "Contraseña nueva", "repetir": "Repite la contraseña nueva", "boton": "Guardar mi contraseña"
+  },
+  "empresas": {
+    "titulo": "Tus empresas", "texto": "Elige con cuál quieres trabajar. Los datos de cada una están separados.",
+    "vacio": "Aún no tienes ninguna empresa", "vacioTexto": "Cada empresa guarda sus propios datos, separados de las demás. Crea la primera para empezar.",
+    "crear": "Crear una empresa", "rol": "Tu rol: {rol}", "sinNif": "Sin NIF", "papelera": "Papelera",
+    "papeleraTexto": "Estas empresas conservan todos sus datos. Puedes recuperarlas cuando quieras.", "recuperar": "Recuperar", "recuperada": "Empresa recuperada.",
+    "ayuda": "Aquí están las empresas a las que tienes acceso. Pulsa una para abrirla. Ejemplo: si llevas «Taller Ribera SL» y también eres autónoma, tendrás dos, y lo que guardes en una no aparecerá en la otra."
+  },
+  "empresa": {
+    "nueva": "Crear una empresa", "nuevaTexto": "Solo hacen falta el tipo y el nombre. Lo demás puedes completarlo después.", "tipo": "Tipo de empresa",
+    "razonSocial": "Nombre fiscal", "razonSocialAyuda": "El que aparece en la tarjeta del NIF. Si es autónomo, nombre y apellidos.",
+    "nombreComercial": "Nombre comercial", "nif": "NIF", "nifAyuda": "Hará falta para emitir facturas.", "domicilio": "Domicilio fiscal", "direccion": "Dirección",
+    "codigoPostal": "Código postal", "municipio": "Municipio", "provincia": "Provincia", "contacto": "Contacto", "email": "Email", "telefono": "Teléfono",
+    "identidad": "Datos fiscales", "crear": "Crear la empresa", "creando": "Creando…", "borrador": "Hemos recuperado lo que habías escrito."
+  },
+  "inicio": {
+    "manana": "Buenos días, {nombre}", "tarde": "Buenas tardes, {nombre}", "noche": "Buenas noches, {nombre}",
+    "empresaAbierta": "Empresa abierta", "nif": "NIF", "tipo": "Tipo", "rol": "Tu rol", "personas": "Personas con acceso",
+    "pendiente": "Para dejarlo listo", "nadaPendiente": "Todo está listo. No hay nada pendiente.",
+    "faltaNif": "Añadir el NIF de la empresa", "faltaDomicilio": "Completar el domicilio fiscal", "faltaDosPasos": "Activar la verificación en dos pasos",
+    "copias": "Copias de seguridad", "ultimaCopia": "Última copia", "nunca": "Todavía ninguna", "verCopias": "Ver las copias",
+    "ayuda": "Esta es la portada de la empresa que tienes abierta. Arriba ves cuál es, y debajo, lo que falta por completar. Ejemplo: si aún no has puesto el NIF, aparece aquí y al pulsarlo vas directamente al dato."
+  },
+  "ajustes": { "titulo": "Ajustes", "empresa": "Empresa", "usuarios": "Usuarios", "historial": "Historial", "copias": "Copias de seguridad", "secciones": "Secciones de ajustes" },
+  "ajustesEmpresa": {
+    "texto": "Estos datos identifican a la empresa.", "papelera": "Enviar a la papelera", "papeleraTexto": "La empresa deja de aparecer, pero no se borra nada y se puede recuperar.",
+    "confirmar": "¿Enviar «{nombre}» a la papelera?", "confirmarTexto": "Nadie podrá abrirla hasta que la recuperes desde «Tus empresas». Todos sus datos se conservan.", "confirmarBoton": "Enviar a la papelera",
+    "ayuda": "Aquí cambias el nombre, el NIF y el domicilio de la empresa. Cada cambio queda en el historial con el valor anterior. Ejemplo: si os mudáis, cambia la dirección y pulsa «Guardar cambios»."
+  },
+  "usuarios": {
+    "texto": "Personas que pueden entrar en esta empresa.", "anadir": "Añadir a una persona", "nombre": "Nombre", "email": "Email", "rol": "Rol", "dosPasos": "Dos pasos",
+    "activado": "Activado", "sinActivar": "Sin activar", "acciones": "Acciones", "tu": "tú", "quitar": "Quitar acceso", "rolDe": "Rol de {nombre}",
+    "botonAnadir": "Dar acceso", "anadiendo": "Dando acceso…", "yaMiembro": "Esta persona ya tiene acceso a la empresa.",
+    "ultimoAdmin": "La empresa necesita al menos un administrador. Nombra antes a otra persona.", "rolCambiado": "Rol cambiado.", "quitado": "Acceso retirado.",
+    "claveTitulo": "Contraseña temporal de {nombre}", "claveTexto": "Cópiala ahora, porque no se vuelve a mostrar. Dásela a la persona: al entrar, el programa le pedirá que ponga la suya.",
+    "conocida": "{nombre} ya tenía usuario en el programa. Entra con su contraseña de siempre.", "entendido": "Ya la he copiado",
+    "confirmar": "¿Quitar el acceso a {nombre}?", "confirmarTexto": "Dejará de ver esta empresa. Lo que haya hecho se conserva, y puedes volver a darle acceso.",
+    "ayuda": "Aquí decides quién entra en esta empresa y qué puede hacer. Una persona puede tener un rol distinto en cada empresa. Ejemplo: tu asesoría entra con el rol «Asesor», que solo consulta."
+  },
+  "historial": {
+    "texto": "Todo lo que ha cambiado en esta empresa. No se puede editar ni borrar.", "vacio": "Aún no hay cambios", "vacioTexto": "Cuando alguien cambie algo en esta empresa, aparecerá aquí con el valor anterior y el nuevo.",
+    "anteriores": "Ver anteriores", "recientes": "Volver a los más recientes", "sistema": "El programa", "vacioValor": "vacío", "antes": "Antes", "despues": "Después", "campo": "Dato",
+    "ayuda": "Cada línea dice quién hizo un cambio, cuándo y desde dónde. Ábrela para ver el valor anterior y el nuevo. Ejemplo: «Ana ha cambiado la empresa», y dentro, el teléfono antes y después."
+  },
+  "acciones": { "crear": "ha creado", "cambiar": "ha cambiado", "borrar": "ha quitado" },
+  "entidades": { "empresas": "la empresa", "miembros": "el acceso de" },
+  "origenes": { "web": "Web", "movil": "Móvil", "tarea": "Tarea automática", "ia": "IA", "mcp": "MCP", "sistema": "Programa" },
+  "campos": {
+    "id": "Identificador", "tipo": "Tipo", "razon_social": "Nombre fiscal", "nombre_comercial": "Nombre comercial", "nif": "NIF", "direccion": "Dirección",
+    "codigo_postal": "Código postal", "municipio": "Municipio", "provincia": "Provincia", "email": "Email", "telefono": "Teléfono", "eliminado_en": "Enviada a la papelera",
+    "empresa_id": "Empresa", "usuario_id": "Usuario", "rol": "Rol"
+  },
+  "copias": {
+    "texto": "Cada copia guarda todas las empresas en un archivo cifrado. Se hace una al día, en cuanto el ordenador está encendido.",
+    "hacer": "Hacer una copia ahora", "haciendo": "Haciendo la copia…", "hecha": "Copia hecha y comprobada.", "fallo": "No se ha podido hacer la copia. Tus datos no han cambiado.",
+    "lista": "Copias guardadas", "fecha": "Fecha", "tipo": "Tipo", "tamano": "Tamaño", "segunda": "Segunda ubicación", "estado": "Estado", "correcta": "Correcta", "fallida": "Ha fallado", "descargar": "Descargar",
+    "vacio": "Todavía no hay ninguna copia.", "segundaTitulo": "Segunda ubicación",
+    "segundaTexto": "Si se estropea este ordenador, las copias que solo estén en él se pierden. Indica una carpeta de un disco externo o una que se sincronice con la nube.",
+    "segundaCampo": "Carpeta", "segundaAyuda": "Copia la ruta completa desde el Explorador de archivos. Ejemplo: E:\\Copias Cuadra", "segundaGuardada": "Carpeta guardada. La próxima copia irá también ahí.",
+    "carpetaAbsoluta": "Escribe la ruta completa, con la letra del disco. Ejemplo: E:\\Copias Cuadra", "carpetaMisma": "Es la misma carpeta de las copias. Elige otro disco.", "carpetaSinAcceso": "No se puede escribir en esa carpeta. Comprueba que existe y que el disco está conectado.",
+    "claveTitulo": "Clave de recuperación", "claveTexto": "Las copias solo se abren con esta clave. Guárdala fuera de este ordenador, por ejemplo impresa. Sin ella, si pierdes el ordenador, las copias no sirven.",
+    "claveContrasena": "Tu contraseña", "claveVer": "Ver la clave", "claveGuardada": "Ya la he guardado en un lugar seguro", "claveConfirmada": "Has confirmado que la clave está guardada.",
+    "ayuda": "Una copia sirve para volver atrás si algo se estropea. Se guardan 7 diarias, 4 semanales y 12 mensuales; las que haces a mano no se borran solas. Para restaurar una, pídeselo a Claude. Ejemplo: «restaura la copia de ayer»."
+  },
+  "tiposCopia": { "automatica": "Diaria", "manual": "A mano", "antes_de_actualizar": "Antes de actualizar", "antes_de_restaurar": "Antes de restaurar" },
+  "segundas": { "correcta": "Guardada", "error": "Ha fallado", "sin_configurar": "Sin configurar" },
+  "avisosCopias": {
+    "sin_copias": "Todavía no hay ninguna copia de seguridad", "ultima_fallida": "La última copia ha fallado", "atrasada": "Hace más de dos días que no hay copia",
+    "sin_segunda": "Elegir una segunda ubicación para las copias", "segunda_fallida": "La última copia no llegó a la segunda ubicación", "clave_sin_guardar": "Guardar la clave de recuperación de las copias"
+  },
+  "cuenta": {
+    "titulo": "Mi cuenta", "datos": "Tus datos", "nombre": "Nombre", "email": "Email", "clave": "Contraseña", "claveActual": "Contraseña actual", "claveNueva": "Contraseña nueva", "claveRepetir": "Repite la contraseña nueva",
+    "claveBoton": "Cambiar la contraseña", "claveHecho": "Contraseña cambiada. Se ha cerrado la sesión en los demás dispositivos.",
+    "dosPasos": "Verificación en dos pasos", "dosPasosTexto": "Además de la contraseña, el programa pide un código que cambia cada 30 segundos en tu móvil. Así nadie entra solo con tu contraseña.",
+    "activar": "Activar", "desactivar": "Desactivar", "activa": "Está activada.", "confirmaClave": "Escribe tu contraseña para continuar",
+    "escanea": "1. Abre en el móvil una aplicación de códigos, como Google Authenticator, y escanea este dibujo.", "qr": "Código para escanear con el móvil", "aMano": "¿No puedes escanearlo? Escribe esta clave en la aplicación:",
+    "guardaReserva": "2. Guarda estos códigos de reserva. Sirven para entrar si pierdes el móvil, uno cada vez.", "escribeCodigo": "3. Escribe las 6 cifras que muestra la aplicación.", "terminar": "Terminar de activar",
+    "hecho": "Verificación en dos pasos activada.", "quitada": "Verificación en dos pasos desactivada.",
+    "ayuda": "Aquí cambias tu nombre, tu contraseña y la verificación en dos pasos. Son tuyos: valen para todas las empresas. Ejemplo: si estrenas móvil, desactiva la verificación y vuelve a activarla con el nuevo."
+  },
+  "noEncontrado": { "titulo": "Esta pantalla no existe o no tienes acceso", "texto": "Puede que la dirección esté mal escrita o que la empresa esté en la papelera.", "boton": "Ir al inicio" },
+  "fallo": { "titulo": "Esta pantalla ha fallado", "texto": "Tus datos guardados no se han perdido. Vuelve a intentarlo. Si sigue igual, cuéntaselo a Claude.", "boton": "Volver a intentarlo" }
+}
