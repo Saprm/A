@@ -8,6 +8,7 @@ import type { DatosEmpresa } from '@/modulos/empresas/esquema'
 import { crearEmpresa, editarEmpresa, enviarAPapelera, listarEmpresas, listarPapelera, obtenerEmpresa, recuperarEmpresa } from '@/modulos/empresas/servicio'
 import { listarHistorial } from '@/modulos/historial/servicio'
 import { SinPermiso } from '@/modulos/permisos/calculo'
+import es from '@/textos/es.json'
 import { anadirMiembro, cambiarRol, crearPropietario, listarMiembros, quitarMiembro, UltimoAdministrador, YaExiste } from '@/modulos/usuarios/servicio'
 
 const datos = (razonSocial: string): DatosEmpresa => ({ tipo: 'sl', razonSocial, nombreComercial: null, nif: null, direccion: null, codigoPostal: null, municipio: null, provincia: null, email: null, telefono: null })
@@ -19,13 +20,20 @@ const idDe = async (email: string) => (await bd().select().from(usuarios).where(
 const codigo = (p: Promise<unknown>) => p.then(() => 'sin error', codigoError)
 
 beforeAll(async () => {
-  ana = await crearPropietario({ nombre: 'Ana', email: 'ana@prueba.es', clave: 'una clave larga' })
+  // La base de datos se comparte con las demás pruebas, que pueden ir antes: quizá ya haya propietaria
+  const [p] = await bd().select().from(usuarios).where(eq(usuarios.esPropietario, true))
+  const eva = p?.id ?? await crearPropietario({ nombre: 'Eva', email: 'eva@prueba.es', clave: 'una clave larga' })
+  // Ana y Luis entran por una empresa puente y salen: cada una se queda solo con la suya
+  const puente = await crearEmpresa(web(eva), datos('Puente SL'))
+  const alta = async (nombre: string, email: string) => {
+    await anadirMiembro(ctx(eva, puente), { nombre, email, rol: 'administrador' })
+    const id = await idDe(email)
+    await quitarMiembro(ctx(eva, puente), id)
+    return id
+  }
+  ana = await alta('Ana', 'ana@prueba.es')
+  luis = await alta('Luis', 'luis@prueba.es')
   A = await crearEmpresa(web(ana), datos('Empresa A SL'))
-  // Luis solo pertenece a B
-  const puente = await crearEmpresa(web(ana), datos('Puente SL'))
-  await anadirMiembro(ctx(ana, puente), { nombre: 'Luis', email: 'luis@prueba.es', rol: 'administrador' })
-  luis = await idDe('luis@prueba.es')
-  await quitarMiembro(ctx(ana, puente), luis)
   B = await crearEmpresa(web(luis), datos('Empresa B SL'))
 })
 afterAll(cerrarBd)
@@ -33,7 +41,7 @@ afterAll(cerrarBd)
 describe('separación entre empresas', () => {
   it('cada persona ve solo las suyas', async () => {
     expect((await listarEmpresas(web(luis))).map((e) => e.razonSocial)).toEqual(['Empresa B SL'])
-    expect((await listarEmpresas(web(ana))).map((e) => e.razonSocial)).toEqual(['Empresa A SL', 'Puente SL'])
+    expect((await listarEmpresas(web(ana))).map((e) => e.razonSocial)).toEqual(['Empresa A SL'])
     expect(await obtenerEmpresa(ctx(luis, A))).toBeNull()
     expect(await obtenerEmpresa(ctx(luis, 'no-es-un-id'))).toBeNull()
   })
@@ -100,6 +108,8 @@ describe('separación entre empresas', () => {
           and (c.relname = 'empresas' or exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'empresa_id'))`)
       expect(rows.length).toBeGreaterThanOrEqual(3)
       for (const r of rows) expect(r, r.tabla).toEqual({ tabla: r.tabla, filas: true, politica: true, historial: r.tabla !== 'historial' })
+      // Y su frase en español para la pantalla de historial
+      for (const { tabla } of rows.filter((r) => r.historial)) for (const a of ['crear', 'cambiar']) expect(es.frases, tabla).toHaveProperty(`${tabla}_${a}`)
     })
   })
 })

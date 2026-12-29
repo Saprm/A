@@ -23,8 +23,9 @@ const npm = (...a: string[]) => {
   if (!process.env.npm_execpath) throw new Error('Ejecútalo con: npm run actualizar')
   return orden(process.execPath, [process.env.npm_execpath, ...a])
 }
-async function montar() {
-  await npm('ci')
+/** Instala las piezas solo si cambian. Sin `npm ci`: en Windows no puede borrar las que este mismo programa está usando. */
+async function montar(desde: string, hasta: string) {
+  if (await git('diff', '--name-only', desde, hasta, '--', 'package-lock.json')) await npm('install', '--no-save')
   await npm('run', 'build')
 }
 
@@ -46,7 +47,7 @@ async function principal() {
   try {
     console.log('3/5 Descargando y preparando la versión nueva...')
     await git('merge', '--ff-only', nueva)
-    await montar()
+    await montar(antes, nueva)
     console.log('4/5 Poniendo al día la base de datos y probando...')
     await npm('run', 'bd:migrar')
     await npm('test', '--', '--project', 'unidad')
@@ -58,7 +59,7 @@ async function principal() {
     process.exitCode = 1
     await parar()
     await git('reset', '--hard', antes)
-    await montar()
+    await montar(nueva, antes)
     if ((await cambiosAplicados()) !== estructura) {
       console.error('Restaurando los datos de antes de actualizar...')
       await restaurar(copia.ruta)

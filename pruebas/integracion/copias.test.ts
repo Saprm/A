@@ -22,7 +22,7 @@ const adjunto = () => path.join(entorno.datos, 'archivos/2026/recibo ñ.txt')
 
 beforeAll(async () => {
   const [p] = await bd().select().from(usuarios).where(eq(usuarios.esPropietario, true))
-  const usuarioId = p?.id ?? await crearPropietario({ nombre: 'Ana', email: 'ana@prueba.es', clave: 'una clave larga' })
+  const usuarioId = p?.id ?? await crearPropietario({ nombre: 'Eva', email: 'eva@prueba.es', clave: 'una clave larga' })
   c = { usuarioId, origen: 'web', empresaId: await crearEmpresa({ usuarioId, origen: 'web' }, datos('Antes SL')) }
   otra = path.join(entorno.datos, 'disco externo')
   await fs.mkdir(otra)

@@ -14,3 +14,8 @@
 | 29/12/2026 | Plan contable y modo de contabilidad se preguntan en las fases 1 y 4 | Antes no harían nada, y no se muestran opciones sin efecto | Sí |
 | 29/12/2026 | El programa y sus datos se instalan en el ordenador sufian-HP | Lo eligió el usuario | Sí, moviendo una copia |
 | 29/12/2026 | Diseño C, "Amplia": menú estrecho de iconos con nombre, letra grande y la cifra clave sobre un bloque de color | Lo eligió el usuario entre tres | Sí |
+| 29/12/2026 | Una copia lleva también el secreto del programa, cifrado con el resto | Sin él, al restaurar en otro PC dejaría de funcionar la verificación en dos pasos | Sí |
+| 29/12/2026 | Un NIF de sociedad que no pasa la comprobación habitual avisa, pero deja continuar | Hacienda no publica ese cálculo | Sí |
+| 29/12/2026 | Se rechazan códigos postales de Canarias, Ceuta y Melilla | El programa solo cubre territorio con IVA | Sí |
+| 29/12/2026 | El botón «Nuevo» y los avisos aparecerán en la fase 1 | En la fase 0 no tendrían nada que ofrecer | Sí |
+| 29/12/2026 | El programa arranca como tarea de Windows al encender, sin iniciar sesión | Así las copias se hacen aunque nadie entre | Sí |

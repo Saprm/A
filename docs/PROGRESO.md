@@ -5,14 +5,15 @@ Marcas: ✅ hecho y probado · 🔄 en curso · ⬜ pendiente
 ## Fase 0. Preparación 🔄
 
 - ✅ Especificación en `docs/` y archivos de seguimiento
-- 🔄 Proyecto, base de datos y pruebas
-- ⬜ Acceso de usuarios y verificación en dos pasos
-- ⬜ Empresas, selector y roles
-- ⬜ Historial y separación entre empresas
-- ⬜ Tema claro y oscuro
-- ⬜ Tres direcciones visuales para que el usuario elija
-- ⬜ Copias cifradas y restauración
-- ⬜ Instalación y arranque con Windows
+- ✅ Proyecto, base de datos y pruebas
+- ✅ Acceso, contraseña temporal y verificación en dos pasos
+- ✅ Empresas, selector, papelera y roles
+- ✅ Historial y separación entre empresas
+- ✅ Diseño C, tema claro y oscuro (elegido por el usuario el 29/12/2026)
+- ✅ Copias cifradas, segunda ubicación y restauración (probado en Linux)
+- ✅ Actualización con vuelta atrás (probado en Linux, con una versión buena y otra rota)
+- 🔄 Instalación y arranque en Windows: escrito en `windows/`, **sin probar todavía en un Windows real**
+- ⬜ Repetir copia, restauración y actualización en sufian-HP
 - ⬜ Aprobación del usuario
 
 ## Fases siguientes ⬜
