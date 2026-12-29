@@ -34,8 +34,8 @@ function crear() {
       enabled: true, storage: 'database', window: 60, max: 200,
       customRules: { '/sign-in/email': { window: 60, max: 10 }, '/two-factor/*': { window: 60, max: 10 } },
     },
-    // El programa solo escucha en este PC: sin intermediarios no hay cabecera de IP que leer
-    advanced: { cookiePrefix: 'cuadra', ipAddress: { disableIpTracking: false } },
+    // En el PC no hay intermediarios ni cabecera de IP que leer. En internet la pone Cloudflare, que va delante de Render
+    advanced: { cookiePrefix: 'cuadra', ipAddress: entorno.demostracion ? { ipAddressHeaders: ['cf-connecting-ip', 'x-forwarded-for'] } : {} },
     telemetry: { enabled: false },
     plugins: [twoFactor({ issuer: marca.nombre }), nextCookies()],
   })

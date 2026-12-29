@@ -12,7 +12,8 @@ import { cx, estiloEntrada, Logo } from './ui'
 type EmpresaMenu = { id: string; nombre: string }
 type Props = {
   children: ReactNode
-  usuario: { nombre: string; propietario: boolean }
+  usuario: { nombre: string; copias: boolean }
+  demostracion: boolean
   empresas: EmpresaMenu[]
   /** Sin empresa abierta no hay menú lateral. */
   empresa?: EmpresaMenu & { administra: boolean }
@@ -23,7 +24,7 @@ const recordar = (nombre: string, valor: string) => { document.cookie = `${nombr
 const elemento = 'flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 outline-none select-none data-highlighted:bg-tinte'
 const redondo = 'grid size-11 shrink-0 place-items-center rounded-full border border-linea bg-panel hover:bg-tinte'
 
-export function Armazon({ children, usuario, empresas, empresa, plegado: inicial }: Props) {
+export function Armazon({ children, usuario, empresas, empresa, demostracion, plegado: inicial }: Props) {
   const [plegado, setPlegado] = useState(inicial)
   const ruta = usePathname()
   const base = empresa && `/e/${empresa.id}`
@@ -37,11 +38,12 @@ export function Armazon({ children, usuario, empresas, empresa, plegado: inicial
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#contenido" className="sr-only z-50 rounded-full bg-principal px-4 py-2 text-sobre-principal focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{t('comun.saltar')}</a>
+      {demostracion && <p role="note" className="bg-tinte px-4 py-2 text-center text-sm">{t('demostracion.aviso')}</p>}
       <header className="flex flex-wrap items-center gap-3 px-4 pt-5 sm:px-7">
         <Link href="/" className="rounded-lg pr-2"><Logo /></Link>
         <SelectorEmpresa empresas={empresas} actual={empresa} />
         <div className="ml-auto flex items-center gap-2.5">
-          <Buscador empresas={empresas} empresa={empresa} propietario={usuario.propietario} />
+          <Buscador empresas={empresas} empresa={empresa} copias={usuario.copias} />
           <BotonTema />
           <MenuUsuario nombre={usuario.nombre} />
         </div>
@@ -134,7 +136,7 @@ function BotonTema() {
 
 const sinTildes = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
-function Buscador({ empresas, empresa, propietario }: { empresas: EmpresaMenu[]; empresa?: Props['empresa']; propietario: boolean }) {
+function Buscador({ empresas, empresa, copias }: { empresas: EmpresaMenu[]; empresa?: Props['empresa']; copias: boolean }) {
   const router = useRouter()
   const [abierto, setAbierto] = useState(false)
   const [texto, setTexto] = useState('')
@@ -157,12 +159,12 @@ function Buscador({ empresas, empresa, propietario }: { empresas: EmpresaMenu[];
       ...(base && empresa.administra ? [
         [t('ajustes.empresa'), `${base}/ajustes/empresa`], [t('ajustes.usuarios'), `${base}/ajustes/usuarios`], [t('ajustes.historial'), `${base}/ajustes/historial`],
       ] : []),
-      ...(propietario ? [[t('ajustes.copias'), '/copias']] : []),
+      ...(copias ? [[t('ajustes.copias'), '/copias']] : []),
       [t('menu.cuenta'), '/cuenta'], [t('empresas.titulo'), '/empresas'], [t('menu.nuevaEmpresa'), '/empresas/nueva'],
     ].map(([nombre, href]) => ({ nombre: nombre!, href: href!, grupo: t('buscador.pantallas') }))
     const otras = empresas.filter((e) => e.id !== empresa?.id).map((e) => ({ nombre: e.nombre, href: `/e/${e.id}/inicio`, grupo: t('buscador.empresas') }))
     return [...pantallas, ...otras].filter((r) => sinTildes(r.nombre).includes(sinTildes(texto.trim()))).slice(0, 12)
-  }, [empresa, empresas, propietario, texto])
+  }, [empresa, empresas, copias, texto])
 
   const ir = (href?: string) => { if (href) { abrir(false); router.push(href) } }
 

@@ -19,3 +19,5 @@
 | 29/12/2026 | Se rechazan códigos postales de Canarias, Ceuta y Melilla | El programa solo cubre territorio con IVA | Sí |
 | 29/12/2026 | El botón «Nuevo» y los avisos aparecerán en la fase 1 | En la fase 0 no tendrían nada que ofrecer | Sí |
 | 29/12/2026 | El programa arranca como tarea de Windows al encender, sin iniciar sesión | Así las copias se hacen aunque nadie entre | Sí |
+| 29/12/2026 | Versión de prueba en internet, provisional, en Render (plan gratuito, Fráncfort) y solo con datos inventados | El usuario está fuera de casa y lo ha pedido. El destino definitivo sigue siendo sufian-HP | Sí |
+| 29/12/2026 | En esa versión: invitación para crear el primer usuario, dos pasos obligatorios y sin copias | La dirección es pública y la especificación exige dos pasos en internet. Allí el disco se borra solo | Sí |

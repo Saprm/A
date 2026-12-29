@@ -2,6 +2,7 @@ import { CircleCheck, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { Titulo } from '@/componentes/pagina'
 import { estiloBoton, Panel } from '@/componentes/ui'
+import { entorno } from '@/config/entorno'
 import { avisosCopias, listarCopias } from '@/modulos/copias/servicio'
 import { puedeTodo } from '@/modulos/permisos/calculo'
 import { exigirEmpresa } from '@/modulos/sesion/servicio'
@@ -14,10 +15,11 @@ export default async function Inicio({ params }: { params: Promise<{ empresaId: 
   const { empresaId } = await params
   const { empresa: e, rol, usuario, contexto } = await exigirEmpresa(empresaId)
   const administra = puedeTodo(rol, 'ajustes')
+  const verCopias = !!usuario.esPropietario && !entorno.demostracion
   const [personas, avisos, copias] = await Promise.all([
     administra ? listarMiembros(contexto) : null,
-    usuario.esPropietario ? avisosCopias() : [],
-    usuario.esPropietario ? listarCopias() : [],
+    verCopias ? avisosCopias() : [],
+    verCopias ? listarCopias() : [],
   ])
   const ajustes = `/e/${empresaId}/ajustes/empresa`
   const pendientes = [
@@ -51,7 +53,7 @@ export default async function Inicio({ params }: { params: Promise<{ empresaId: 
             : <ul className="divide-y divide-linea">{pendientes.map(([texto, href]) => <li key={texto}><Link href={href} className="flex min-h-12 items-center gap-3 rounded-lg py-2.5 hover:text-principal"><span className="flex-1">{texto}</span><ChevronRight size={18} className="shrink-0 text-suave" aria-hidden /></Link></li>)}</ul>}
         </Panel>
       </div>
-      {usuario.esPropietario && (
+      {verCopias && (
         <Panel className="flex flex-wrap items-center gap-4">
           <div className="min-w-0 flex-1 basis-60"><h2 className="text-lg font-semibold">{t('inicio.copias')}</h2><p className="mt-1 text-suave tabular-nums">{t('inicio.ultimaCopia')}: {ultima ? fechaHora(ultima.fecha) : t('inicio.nunca')}</p></div>
           <Link href="/copias" className={estiloBoton()}>{t('inicio.verCopias')}</Link>

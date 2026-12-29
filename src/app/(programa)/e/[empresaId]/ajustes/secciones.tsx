@@ -4,12 +4,12 @@ import { usePathname } from 'next/navigation'
 import { cx } from '@/componentes/ui'
 import { t } from '@/textos'
 
-export function Secciones({ empresaId, propietario }: { empresaId: string; propietario: boolean }) {
+export function Secciones({ empresaId, copias }: { empresaId: string; copias: boolean }) {
   const ruta = usePathname()
   const base = `/e/${empresaId}/ajustes`
   const secciones = [
     [`${base}/empresa`, t('ajustes.empresa')], [`${base}/usuarios`, t('ajustes.usuarios')], [`${base}/historial`, t('ajustes.historial')],
-    ...(propietario ? [['/copias', t('ajustes.copias')]] : []),
+    ...(copias ? [['/copias', t('ajustes.copias')]] : []),
   ] as [string, string][]
   return (
     <nav aria-label={t('ajustes.secciones')} className="flex gap-1 overflow-x-auto p-1">

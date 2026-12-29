@@ -1,6 +1,7 @@
 import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { cache } from 'react'
+import { entorno } from '@/config/entorno'
 import type { Contexto, ContextoUsuario } from '@/db/conexion'
 import { obtenerEmpresa } from '@/modulos/empresas/servicio'
 import { puedeTodo } from '@/modulos/permisos/calculo'
@@ -13,6 +14,8 @@ export const exigirUsuario = cache(async () => {
   const s = await sesionActual()
   if (!s) redirect('/entrar')
   if (s.user.debeCambiarClave) redirect('/cambiar-clave')
+  // La especificación lo exige para todos en cuanto el programa está en internet
+  if (entorno.demostracion && !s.user.twoFactorEnabled) redirect('/activar-dos-pasos')
   return s.user
 })
 
@@ -35,8 +38,9 @@ export async function exigirAjustes(empresaId: string) {
   return s
 }
 
+/** Para las copias. En la versión de prueba no hay: allí no queda nada guardado en disco. */
 export async function exigirPropietario() {
   const usuario = await exigirUsuario()
-  if (!usuario.esPropietario) notFound()
+  if (!usuario.esPropietario || entorno.demostracion) notFound()
   return usuario
 }

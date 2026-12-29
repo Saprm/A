@@ -19,5 +19,7 @@ export const entorno = {
   get url() { return process.env.APP_URL || 'http://localhost:3000' },
   get datos() { return path.resolve(/* turbopackIgnore: true */ obligatoria('DATOS_DIR')) },
   get claveCopias() { return obligatoria('COPIAS_CLAVE') },
+  /** Versión de prueba en internet: sin datos reales, sin copias y con dos pasos obligatorios. */
+  get demostracion() { return process.env.CUADRA_DEMOSTRACION === '1' },
   get pgBin() { return process.env.PG_BIN || '' },
 }

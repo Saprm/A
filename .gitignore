@@ -5,7 +5,7 @@ node_modules/
 !.env.ejemplo
 next-env.d.ts
 *.tsbuildinfo
-/pruebas/resultados/
+/pruebas/resultados*/
 /datos/
 *.log
 *.cuadra

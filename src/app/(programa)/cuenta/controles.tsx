@@ -43,7 +43,7 @@ const fallo = (estado: number | undefined, campo: string, texto: string): Result
   estado === 429 ? { mensaje: t('errores.intentos') } : { errores: { [campo]: texto } }
 
 export function DosPasos({ activa }: { activa: boolean }) {
-  const [alta, setAlta] = useState<{ qr: string; clave: string; codigos: string[] }>()
+  const [alta, setAlta] = useState<{ uri: string; qr: string; clave: string; codigos: string[] }>()
   const [hecho, setHecho] = useState('')
   const router = useRouter()
 
@@ -60,7 +60,7 @@ export function DosPasos({ activa }: { activa: boolean }) {
     if (r.error) return fallo(r.error.status, 'contrasena', t('errores.claveActual'))
     if (!('totpURI' in r.data)) return { mensaje: t('comun.errorInesperado') }
     setHecho('')
-    setAlta({ qr: await dibujarQr(r.data.totpURI), clave: new URL(r.data.totpURI).searchParams.get('secret') ?? '', codigos: r.data.backupCodes })
+    setAlta({ uri: r.data.totpURI, qr: await dibujarQr(r.data.totpURI), clave: new URL(r.data.totpURI).searchParams.get('secret') ?? '', codigos: r.data.backupCodes })
     return { ok: true }
   }
 
@@ -82,6 +82,7 @@ export function DosPasos({ activa }: { activa: boolean }) {
         <div className="flex flex-col gap-5">
           <p>{t('cuenta.escanea')}</p>
           <Image src={alta.qr} alt={t('cuenta.qr')} width={220} height={220} unoptimized className="rounded-xl" />
+          <a href={alta.uri} className="inline-flex min-h-11 items-center self-start font-semibold text-principal underline sm:hidden">{t('cuenta.abrirApp')}</a>
           <div><p className="mb-2 text-suave">{t('cuenta.aMano')}</p><Copiar texto={alta.clave} /></div>
           <div><p className="mb-2">{t('cuenta.guardaReserva')}</p><Copiar texto={alta.codigos.join('  ')} /></div>
           <Formulario accion={terminar} boton={t('cuenta.terminar')}>{(r) => <Campo nombre="codigo" etiqueta={t('cuenta.escribeCodigo')} inputMode="numeric" autoComplete="one-time-code" error={r.errores?.codigo} required />}</Formulario>

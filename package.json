@@ -20,7 +20,8 @@
     "tipos": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "e2e": "playwright test --config pruebas/playwright.config.ts"
+    "e2e": "playwright test --config pruebas/playwright.config.ts",
+    "e2e:web": "playwright test --config pruebas/web/playwright.config.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.32",

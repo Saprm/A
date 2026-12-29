@@ -20,3 +20,5 @@ PC elegido por el usuario: **sufian-HP**.
 ## Pruebas
 
 `npm test` y `npm run e2e` necesitan `PG_ADMIN_URL` (administrador de PostgreSQL). Usan bases de datos propias, `cuadra_pruebas` y `cuadra_recorridos`, y nunca la del programa. `npm run e2e` necesita `npm run build` antes; `CHROMIUM` indica otro navegador si hace falta.
+
+`npm run e2e:web` prueba la versión de internet. Necesita `PG_WEB_URL`, un PostgreSQL aparte y vacío: cambia las claves de sus usuarios y se niega a usar uno donde esté el programa.

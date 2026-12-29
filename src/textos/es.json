@@ -126,10 +126,17 @@
     "claveBoton": "Cambiar la contraseña", "claveHecho": "Contraseña cambiada. Se ha cerrado la sesión en los demás dispositivos.",
     "dosPasos": "Verificación en dos pasos", "dosPasosTexto": "Además de la contraseña, el programa pide un código que cambia cada 30 segundos en tu móvil. Así nadie entra solo con tu contraseña.",
     "activar": "Activar", "desactivar": "Desactivar", "activa": "Está activada.", "confirmaClave": "Escribe tu contraseña para continuar",
-    "escanea": "1. Abre en el móvil una aplicación de códigos, como Google Authenticator, y escanea este dibujo.", "qr": "Código para escanear con el móvil", "aMano": "¿No puedes escanearlo? Escribe esta clave en la aplicación:",
+    "escanea": "1. Abre en el móvil una aplicación de códigos, como Google Authenticator, y escanea este dibujo.", "qr": "Código para escanear con el móvil", "abrirApp": "Si estás en el móvil, abrir la aplicación de códigos", "aMano": "¿No puedes escanearlo? Escribe esta clave en la aplicación:",
     "guardaReserva": "2. Guarda estos códigos de reserva. Sirven para entrar si pierdes el móvil, uno cada vez.", "escribeCodigo": "3. Escribe las 6 cifras que muestra la aplicación.", "terminar": "Terminar de activar",
     "hecho": "Verificación en dos pasos activada.", "quitada": "Verificación en dos pasos desactivada.",
     "ayuda": "Aquí cambias tu nombre, tu contraseña y la verificación en dos pasos. Son tuyos: valen para todas las empresas. Ejemplo: si estrenas móvil, desactiva la verificación y vuelve a activarla con el nuevo."
+  },
+  "demostracion": {
+    "aviso": "Versión de prueba en internet. Escribe solo datos inventados: se borrarán.",
+    "sinInvitacion": "Para crear el primer usuario hace falta el enlace completo que te ha dado Claude.",
+    "primerUso": "Eres la primera persona que entra. Esta versión es solo para probar: usa datos inventados.",
+    "dosPasosTitulo": "Protege tu usuario", "dosPasosTexto": "Como esta versión está en internet, además de la contraseña hace falta un código de tu móvil. Se activa una sola vez.",
+    "continuar": "Continuar"
   },
   "noEncontrado": { "titulo": "Esta pantalla no existe o no tienes acceso", "texto": "Puede que la dirección esté mal escrita o que la empresa esté en la papelera.", "boton": "Ir al inicio" },
   "fallo": { "titulo": "Esta pantalla ha fallado", "texto": "Tus datos guardados no se han perdido. Vuelve a intentarlo. Si sigue igual, cuéntaselo a Claude.", "boton": "Volver a intentarlo" }

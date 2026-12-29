@@ -1,0 +1,29 @@
+# Versión de prueba en internet, gratuita y solo con datos inventados. La de verdad se instala en el PC.
+databases:
+  - name: cuadra-prueba-bd
+    plan: free
+    region: frankfurt
+    ipAllowList: [] # nadie entra a la base de datos desde fuera de Render
+services:
+  - type: web
+    name: cuadra-prueba
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node node_modules/tsx/dist/cli.mjs scripts/arrancar-web.ts
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: CUADRA_DEMOSTRACION
+        value: "1"
+      # Huella de la invitación para crear el primer usuario. La invitación no está en el repositorio
+      - key: CUADRA_INVITACION_HUELLA
+        value: 6564f39e962ac83c427f1af46962a76d368823c8f1a83f8362550470925b82bf
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL_ADMIN
+        fromDatabase:
+          name: cuadra-prueba-bd
+          property: connectionString
