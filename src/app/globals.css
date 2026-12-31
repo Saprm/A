@@ -42,14 +42,14 @@
   /* Todas entre 150 y 250 ms, como pide la especificación */
   --ease-suave: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-rebote: cubic-bezier(0.3, 1.5, 0.6, 1);
-  --animate-aparecer: aparecer 220ms var(--ease-suave) backwards;
-  --animate-crecer: crecer 200ms var(--ease-suave);
+  --animate-aparecer: aparecer 180ms var(--ease-suave) backwards;
+  --animate-crecer: crecer 160ms var(--ease-suave);
   --animate-encoger: encoger 150ms ease-in forwards;
   --animate-velo: velo 200ms ease-out;
   --animate-velo-fuera: velo 150ms ease-in reverse forwards;
   --animate-brotar: brotar 250ms var(--ease-rebote);
   --animate-temblar: temblar 250ms ease-in-out;
-  @keyframes aparecer { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } }
   @keyframes crecer { from { opacity: 0; transform: scale(0.94) translateY(8px); } }
   @keyframes encoger { to { opacity: 0; transform: scale(0.96); } }
   @keyframes velo { from { opacity: 0; } }
@@ -70,10 +70,10 @@
 
 /* Las partes de una pantalla entran una detrás de otra */
 .entrada > * { animation: var(--animate-aparecer); }
-.entrada > :nth-child(2) { animation-delay: 45ms; }
-.entrada > :nth-child(3) { animation-delay: 90ms; }
-.entrada > :nth-child(4) { animation-delay: 135ms; }
-.entrada > :nth-child(n + 5) { animation-delay: 180ms; }
+.entrada > :nth-child(2) { animation-delay: 25ms; }
+.entrada > :nth-child(3) { animation-delay: 50ms; }
+.entrada > :nth-child(4) { animation-delay: 75ms; }
+.entrada > :nth-child(n + 5) { animation-delay: 100ms; }
 
 /* Todo lo que se pulsa se hunde un poco y vuelve */
 .pulsable { transition: transform 180ms var(--ease-rebote), background-color 150ms, color 150ms, border-color 150ms, box-shadow 180ms, opacity 150ms; }
@@ -85,8 +85,11 @@
   .pulsable-suave:hover:not(:active) { transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.25); }
 }
 
-.deslizable { transition: transform 240ms var(--ease-suave), width 240ms var(--ease-suave), height 240ms var(--ease-suave); }
-.latido { animation: latido 700ms ease-in-out 120ms infinite alternate; }
+.deslizable { transition: transform 200ms var(--ease-suave), width 200ms var(--ease-suave), height 200ms var(--ease-suave); }
+/* Solo late si la espera se alarga: en las rápidas no llega a verse */
+.esqueleto { animation: latido-suave 800ms ease-in-out 300ms infinite alternate; }
+@keyframes latido-suave { to { opacity: 0.5; } }
+.latido { animation: latido 700ms ease-in-out infinite alternate; }
 @keyframes latido { to { opacity: 0.35; transform: scale(0.88); } }
 
 /* Desplegables del historial: se abren con altura animada donde el navegador lo permite */

@@ -11,6 +11,8 @@ const cabeceras = [
 const config: NextConfig = {
   distDir: process.env.CUADRA_DIST || '.next',
   poweredByHeader: false,
+  // Volver a una pantalla recién vista es inmediato. Cualquier cambio guardado vacía esta memoria
+  experimental: { staleTimes: { dynamic: 30 } },
   serverExternalPackages: ['pg', 'pg-boss'],
   headers: async () => [{ source: '/:ruta*', headers: cabeceras }],
 }

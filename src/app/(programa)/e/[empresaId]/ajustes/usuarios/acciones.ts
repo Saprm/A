@@ -1,4 +1,5 @@
 'use server'
+import { revalidatePath } from 'next/cache'
 import type { Resultado } from '@/componentes/formulario'
 import { SinPermiso } from '@/modulos/permisos/calculo'
 import { procesar } from '@/modulos/sesion/acciones'
@@ -21,12 +22,14 @@ export async function anadir(empresaId: string, _: Resultado, datos: FormData): 
       throw e
     }
   })
+  if (r.ok) revalidatePath('/', 'layout')
   return { ...r, alta }
 }
 
 async function explicar(fn: () => Promise<unknown>, mensaje: string): Promise<Resultado> {
   try {
     await fn()
+    revalidatePath('/', 'layout')
     return { ok: true, mensaje }
   } catch (e) {
     if (e instanceof UltimoAdministrador) return { mensaje: t('usuarios.ultimoAdmin') }

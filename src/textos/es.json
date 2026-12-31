@@ -2,7 +2,7 @@
   "comun": {
     "guardar": "Guardar cambios", "guardando": "Guardando…", "guardado": "Cambios guardados.", "cancelar": "Cancelar",
     "cerrar": "Cerrar", "volver": "Volver", "ayuda": "Ayuda", "opcional": "opcional", "copiar": "Copiar", "copiado": "Copiado",
-    "si": "Sí", "no": "No", "saltar": "Ir al contenido", "errorInesperado": "Algo ha fallado y no se ha guardado nada. Vuelve a intentarlo.",
+    "abriendo": "Abriendo…", "si": "Sí", "no": "No", "saltar": "Ir al contenido", "errorInesperado": "Algo ha fallado y no se ha guardado nada. Vuelve a intentarlo.",
     "revisa": "Revisa los campos marcados. No se ha guardado nada."
   },
   "errores": {

@@ -1,7 +1,8 @@
 'use client'
 import { ChevronRight, LoaderCircle } from 'lucide-react'
 import { useLinkStatus } from 'next/link'
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
+import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { cx } from './ui'
 
 export const Girando = ({ size = 18 }: { size?: number }) => <LoaderCircle size={size} className="shrink-0 animate-spin" aria-hidden />
@@ -22,6 +23,19 @@ export function Flecha({ size = 24 }: { size?: number }) {
   )
 }
 
+/** Opción marcada de un menú: cambia al pulsar, sin esperar a que el servidor conteste. */
+export function useMarcada() {
+  const ruta = usePathname()
+  const [pulsada, setPulsada] = useState<{ href: string; desde: string }>()
+  return {
+    // En cuanto cambia la pantalla, manda otra vez la dirección real
+    marcada: pulsada?.desde === ruta ? pulsada.href : ruta,
+    alPulsar: (href: string) => (e: MouseEvent) => {
+      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setPulsada({ href, desde: ruta })
+    },
+  }
+}
+
 /** Fondo de la opción activa. Se desliza de una a otra dentro de su `nav`, que debe ser `relative`. */
 export function FondoActivo({ activa, className }: { activa: string; className: string }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -29,7 +43,7 @@ export function FondoActivo({ activa, className }: { activa: string; className: 
     const fondo = ref.current!
     const nav = fondo.parentElement!
     const colocar = () => {
-      const e = nav.querySelector<HTMLElement>('[aria-current="page"]')
+      const e = nav.querySelector<HTMLElement>('[data-marcada]')
       fondo.hidden = !e
       if (e) Object.assign(fondo.style, { width: `${e.offsetWidth}px`, height: `${e.offsetHeight}px`, transform: `translate(${e.offsetLeft}px, ${e.offsetTop}px)` })
     }

@@ -1,13 +1,13 @@
 'use client'
 import { Building2, Check, ChevronsUpDown, House, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Sun, UserRound } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { DropdownMenu } from 'radix-ui'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { accesoCliente } from '@/modulos/sesion/cliente'
 import { t } from '@/textos'
 import { Dialogo } from './dialogo'
-import { FondoActivo, Latido } from './movimiento'
+import { FondoActivo, Latido, useMarcada } from './movimiento'
 import { cx, estiloEntrada, Logo } from './ui'
 
 type EmpresaMenu = { id: string; nombre: string }
@@ -27,7 +27,7 @@ const redondo = 'grid size-11 shrink-0 place-items-center rounded-full border bo
 
 export function Armazon({ children, usuario, empresas, empresa, demostracion, plegado: inicial }: Props) {
   const [plegado, setPlegado] = useState(inicial)
-  const ruta = usePathname()
+  const { marcada: ruta, alPulsar } = useMarcada()
   const base = empresa && `/e/${empresa.id}`
   const menu = base
     ? [
@@ -54,7 +54,7 @@ export function Armazon({ children, usuario, empresas, empresa, demostracion, pl
           <nav aria-label={t('menu.principal')} className={cx('relative flex shrink-0 gap-1 px-4 pt-4 transition-[width] duration-200 ease-suave sm:flex-col sm:px-2.5 sm:py-6', plegado ? 'sm:w-19' : 'sm:w-28')}>
             <FondoActivo activa={ruta} className="rounded-2xl" />
             {menu.map(({ href, activo, nombre, Icono }) => (
-              <Link key={href} href={href} aria-current={activo ? 'page' : undefined} title={plegado ? nombre : undefined}
+              <Link key={href} href={href} onClick={alPulsar(href)} data-marcada={activo || undefined} aria-current={activo ? 'page' : undefined} title={plegado ? nombre : undefined}
                 className={cx('relative flex min-h-11 items-center gap-1.5 rounded-2xl px-4 py-3 text-[0.8125rem] pulsable sm:flex-col sm:px-1', activo ? 'font-semibold text-principal' : 'text-suave hover:bg-tinte')}>
                 <Latido><Icono size={22} strokeWidth={1.8} aria-hidden /></Latido><span className={plegado ? 'sm:sr-only' : ''}>{nombre}</span>
               </Link>

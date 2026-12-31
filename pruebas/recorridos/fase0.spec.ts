@@ -5,6 +5,8 @@ import { totp } from '../totp'
 const foto = (p: Page, n: string) => p.screenshot({ path: `pruebas/resultados/fotos/${n}.png`, fullPage: true, animations: 'disabled' })
 
 async function accesible(p: Page) {
+  await expect(p.locator('.esqueleto')).toHaveCount(0)
+  await expect(p).toHaveTitle(/./)
   await p.waitForTimeout(50)
   // Una pantalla a medio aparecer da colores falsos
   await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))))

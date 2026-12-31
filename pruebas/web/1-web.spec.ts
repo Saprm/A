@@ -7,6 +7,8 @@ test('versión de prueba en internet, desde el móvil', async ({ page: p }) => {
   p.on('pageerror', (e) => errores.push(e.message))
   const foto = (n: string) => p.screenshot({ path: `pruebas/resultados-web/fotos/${n}.png`, fullPage: true })
   const accesible = async () => {
+    await expect(p.locator('.esqueleto')).toHaveCount(0)
+    await expect(p).toHaveTitle(/./)
     await p.waitForTimeout(50)
     await p.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))))
     expect((await new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations.map((v) => `${p.url()} ${v.id}: ${v.nodes[0]!.html}`)).toEqual([])
