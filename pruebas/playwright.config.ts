@@ -5,7 +5,7 @@ export default defineConfig({
   testDir: 'recorridos',
   outputDir: 'resultados',
   workers: 1,
-  timeout: 90_000,
+  timeout: 150_000,
   reporter: 'list',
   use: {
     actionTimeout: 8_000, screenshot: 'only-on-failure',

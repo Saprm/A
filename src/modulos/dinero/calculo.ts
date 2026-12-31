@@ -50,3 +50,6 @@ export function repartir(total: bigint, pesos: bigint[]): bigint[] {
   partes[mayor]! += total - sumar(partes)
   return partes
 }
+
+/** Para un campo que se puede editar: con coma y sin puntos de miles. */
+export const paraEditar = (v: Numero, minimo = 0) => numero(v, minimo).replace(/\./g, '')

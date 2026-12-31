@@ -54,3 +54,6 @@ export const listarContactos = (c: Contexto, f: FiltroContactos, porPagina = POR
 /** Tipos de IVA o de retención vigentes en una fecha. */
 export const impuestosEn = (c: Contexto, fecha: string) => conPermiso(c, 'productos', 'ver', (tx) =>
   tx.select().from(tiposImpuesto).where(sql`${tiposImpuesto.desde} <= ${fecha} and (${tiposImpuesto.hasta} is null or ${tiposImpuesto.hasta} >= ${fecha})`).orderBy(asc(tiposImpuesto.orden)))
+
+/** Todos los tipos, con sus fechas: en la factura cambian al cambiar la fecha. */
+export const impuestosDesde = (c: Contexto) => conPermiso(c, 'productos', 'ver', (tx) => tx.select().from(tiposImpuesto).orderBy(asc(tiposImpuesto.orden)))

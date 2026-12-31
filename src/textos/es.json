@@ -100,7 +100,7 @@
   },
   "historial": {
     "texto": "Todo lo que ha cambiado en esta empresa. No se puede editar ni borrar.", "vacio": "Aún no hay cambios", "vacioTexto": "Cuando alguien cambie algo en esta empresa, aparecerá aquí con el valor anterior y el nuevo.",
-    "anteriores": "Ver anteriores", "recientes": "Volver a los más recientes", "sistema": "El programa", "vacioValor": "vacío", "antes": "Antes", "despues": "Después", "campo": "Dato",
+    "anteriores": "Ver anteriores", "recientes": "Volver a los más recientes", "sistema": "El programa", "vacioValor": "vacío", "guardado": "Guardado", "antes": "Antes", "despues": "Después", "campo": "Dato",
     "ayuda": "Cada línea dice quién hizo un cambio, cuándo y desde dónde. Ábrela para ver el valor anterior y el nuevo. Ejemplo: «Ana ha cambiado la empresa», y dentro, el teléfono antes y después."
   },
   "frases": {

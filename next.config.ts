@@ -13,7 +13,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Volver a una pantalla recién vista es inmediato. Cualquier cambio guardado vacía esta memoria
   experimental: { staleTimes: { dynamic: 30 } },
-  serverExternalPackages: ['pg', 'pg-boss'],
+  serverExternalPackages: ['pg', 'pg-boss', 'pdfkit'],
   headers: async () => [{ source: '/:ruta*', headers: cabeceras }],
 }
 export default config

@@ -39,7 +39,7 @@ export async function dibujarPdf(f: Factura): Promise<Buffer> {
   const escribir = (texto: string, x: number, y: number, ancho: number, align: 'left' | 'right' = 'left') => { d.text(dibujable(texto), x, y, { width: ancho, align, lineGap: 1.5 }); return d.y }
   const raya = (y: number, tinta = LINEA, grosor = 0.7) => d.moveTo(MARGEN, y).lineTo(MARGEN + ANCHO, y).lineWidth(grosor).strokeColor(tinta).stroke()
 
-  // Cabecera: logo o nombre a la izquierda; número y fechas a la derecha
+  // Cabecera: logo o nombre a la izquierda; número y fechas a la derecha. En medio quedan 40 mm libres para el QR de Verifactu
   d.rect(0, 0, A4.ancho, 6).fill(color)
   let y = MARGEN - 4
   let bajoLogo = y
@@ -48,7 +48,7 @@ export async function dibujarPdf(f: Factura): Promise<Buffer> {
     bajoLogo = y + 62
   } else {
     letra(16, color, 'fuerte')
-    bajoLogo = escribir(f.emisor.nombreComercial ?? f.emisor.razonSocial, MARGEN, y, 280) + 6
+    bajoLogo = escribir(f.emisor.nombreComercial ?? f.emisor.razonSocial, MARGEN, y, 175) + 6
   }
   letra(18, emitida ? TINTA : GRIS, 'fuerte')
   let yd = escribir(emitida ? t('ventas.factura', { codigo: f.codigo! }) : t('pdf.borrador'), MARGEN + 290, y, ANCHO - 290, 'right') + 4
@@ -113,7 +113,7 @@ export async function dibujarPdf(f: Factura): Promise<Buffer> {
   y += 3
   d.roundedRect(xt - 10, y, 260, 30, 5).fill(color)
   letra(11, '#ffffff', 'fuerte'); escribir(t('pdf.total'), xt, y + 8.5, 120)
-  letra(13, '#ffffff', 'fuerte'); escribir(euros(f.total), xt + 90, y + 7, 160, 'right')
+  letra(13, '#ffffff', 'fuerte'); escribir(euros(f.total), xt + 90, y + 7, 150, 'right')
   y += 48
 
   // Pago, notas y menciones legales
@@ -128,7 +128,7 @@ export async function dibujarPdf(f: Factura): Promise<Buffer> {
   const legales = [...exentas, ...(f.preciosConIva ? [t('pdf.ivaIncluido')] : [])]
   if (f.notas || legales.length) bloque(t('pdf.notas'), [f.notas, ...legales].filter(Boolean).join('\n'))
 
-  // Pie en todas las páginas. A la derecha queda libre el sitio del código de Verifactu
+  // Pie en todas las páginas
   const { count } = d.bufferedPageRange()
   for (let i = 0; i < count; i++) {
     d.switchToPage(i)

@@ -1,0 +1,54 @@
+'use client'
+import { useEffect, useId, useRef, useState } from 'react'
+import { t } from '@/textos'
+import { cx, estiloEntrada } from './ui'
+
+/** Campo de texto que propone opciones del servidor mientras se escribe. Se maneja entero con el teclado. */
+export function Autocompletar<T extends { id: string }>({ valor, alEscribir, alElegir, url, pintar, etiqueta, placeholder, invalido, className, id, crear }: {
+  valor: string; alEscribir: (v: string) => void; alElegir: (x: T) => void; /** Devuelve una lista de T. */ url: (q: string) => string; pintar: (x: T) => { titulo: string; detalle?: string }
+  etiqueta: string; placeholder?: string; invalido?: boolean; className?: string; id?: string; /** Última opción, para crear lo que no existe. */ crear?: { texto: string; hacer: () => void }
+}) {
+  const lista = useId()
+  const [opciones, setOpciones] = useState<T[]>([])
+  const [abierto, setAbierto] = useState(false)
+  const [marcada, setMarcada] = useState(-1)
+  const pedido = useRef(0), espera = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(espera.current), [])
+
+  const pedir = (q: string, ya = false) => {
+    clearTimeout(espera.current)
+    const n = ++pedido.current
+    espera.current = setTimeout(async () => {
+      const r = await fetch(url(q)).then((x) => (x.ok ? x.json() : [])).catch(() => [])
+      // Solo vale la última búsqueda, aunque una anterior conteste más tarde
+      if (n === pedido.current) { setOpciones(r as T[]); setMarcada(-1) }
+    }, ya ? 0 : 150)
+  }
+  const cerrar = () => { setAbierto(false); setMarcada(-1) }
+  const elegir = (i: number) => { cerrar(); if (i < opciones.length) alElegir(opciones[i]!); else crear?.hacer() }
+  const total = opciones.length + (crear ? 1 : 0)
+  const fila = (i: number) => cx('flex min-h-10 items-center gap-3 rounded-xl px-3 py-1.5', i === marcada && 'bg-tinte')
+
+  return (
+    <div className={cx('relative', className)}>
+      <input id={id} type="text" role="combobox" autoComplete="off" aria-label={etiqueta} aria-expanded={abierto && total > 0} aria-controls={lista} aria-autocomplete="list" aria-invalid={invalido || undefined}
+        aria-activedescendant={marcada >= 0 ? `${lista}-${marcada}` : undefined} placeholder={placeholder} value={valor} className={estiloEntrada}
+        onFocus={() => { setAbierto(true); pedir(valor, true) }} onBlur={cerrar}
+        onChange={(e) => { alEscribir(e.target.value); setAbierto(true); pedir(e.target.value) }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); setAbierto(true); setMarcada((i) => Math.min(i + 1, total - 1)) }
+          if (e.key === 'ArrowUp') { e.preventDefault(); setMarcada((i) => Math.max(i - 1, -1)) }
+          if (e.key === 'Enter' && abierto && marcada >= 0) { e.preventDefault(); elegir(marcada) }
+          if (e.key === 'Escape' && abierto) { e.stopPropagation(); cerrar() }
+        }} />
+      <ul id={lista} role="listbox" aria-label={etiqueta} hidden={!abierto || !total} className="absolute top-full left-0 z-30 mt-1.5 max-h-72 w-full min-w-64 animate-crecer overflow-y-auto rounded-2xl border border-linea bg-panel p-1.5 shadow-xl">
+        {opciones.map((o, i) => {
+          const { titulo, detalle } = pintar(o)
+          return <li key={o.id} id={`${lista}-${i}`} role="option" aria-selected={i === marcada} className={fila(i)} onMouseEnter={() => setMarcada(i)} onMouseDown={(e) => { e.preventDefault(); elegir(i) }}><span className="min-w-0 flex-1 truncate">{titulo}</span>{detalle && <span className="text-sm text-suave tabular-nums">{detalle}</span>}</li>
+        })}
+        {crear && <li id={`${lista}-${opciones.length}`} role="option" aria-selected={marcada === opciones.length} className={cx(fila(opciones.length), 'font-semibold text-principal')} onMouseEnter={() => setMarcada(opciones.length)} onMouseDown={(e) => { e.preventDefault(); elegir(opciones.length) }}>{crear.texto}</li>}
+      </ul>
+      {abierto && !total && valor && <p role="status" className="sr-only">{t('comun.sinResultados')}</p>}
+    </div>
+  )
+}

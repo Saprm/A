@@ -1,0 +1,36 @@
+import { numero } from '@/modulos/dinero/calculo'
+import { listarContactos } from '@/modulos/contactos/servicio'
+import { listarCuentas } from '@/modulos/contabilidad/servicio'
+import { puedeVer } from '@/modulos/permisos/calculo'
+import { listarProductos } from '@/modulos/productos/servicio'
+import { exigirEmpresa } from '@/modulos/sesion/servicio'
+import { listarFacturas } from '@/modulos/ventas/servicio'
+import { t } from '@/textos'
+
+/** Búsquedas de los campos que proponen opciones y del buscador general. Cada rol encuentra solo lo que puede ver. */
+export async function GET(peticion: Request, { params }: { params: Promise<{ empresaId: string }> }) {
+  const { empresaId } = await params
+  const { contexto: c, rol } = await exigirEmpresa(empresaId)
+  const p = new URL(peticion.url).searchParams
+  const q = (p.get('q') ?? '').slice(0, 100), que = p.get('que')
+  const ventas = puedeVer(rol, 'ventas'), productos = puedeVer(rol, 'productos')
+  if (que === 'clientes') {
+    const { filas } = ventas ? await listarContactos(c, { q, uso: 'cliente' }, 8) : { filas: [] }
+    return Response.json(filas.map((x) => ({ id: x.id, nombre: x.razonSocial, nif: x.nif })))
+  }
+  if (que === 'productos') {
+    const { filas } = productos ? await listarProductos(c, { q }, 8) : { filas: [] }
+    return Response.json(filas.map((x) => ({ id: x.id, nombre: x.nombre, tipo: x.tipo, precio: x.precio, verPrecio: numero(x.precio, 2), iva: x.iva })))
+  }
+  if (!q.trim()) return Response.json([])
+  const base = `/e/${empresaId}`
+  const [f, k, a, u] = await Promise.all([
+    ventas ? listarFacturas(c, { q }, 5) : null, ventas ? listarContactos(c, { q }, 5) : null, productos ? listarProductos(c, { q }, 5) : null, puedeVer(rol, 'contabilidad') ? listarCuentas(c, { q }) : null,
+  ])
+  return Response.json([
+    ...(f?.filas ?? []).map((x) => ({ nombre: `${x.codigo ?? t('ventas.sinNumero')} · ${x.cliente ?? t('ventas.sinCliente')}`, href: `${base}/ventas/facturas/${x.id}`, grupo: t('buscador.facturas') })),
+    ...(k?.filas ?? []).map((x) => ({ nombre: x.razonSocial, href: `${base}/contactos/${x.id}`, grupo: t('buscador.contactos') })),
+    ...(a?.filas ?? []).map((x) => ({ nombre: x.nombre, href: `${base}/productos/${x.id}`, grupo: t('buscador.productos') })),
+    ...(u ?? []).slice(0, 5).map((x) => ({ nombre: `${x.codigo} · ${x.nombre}`, href: `${base}/contabilidad/mayor?cuenta=${x.codigo}`, grupo: t('buscador.cuentas') })),
+  ])
+}

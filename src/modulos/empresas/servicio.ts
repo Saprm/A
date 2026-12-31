@@ -16,10 +16,10 @@ export async function crearEmpresa(c: ContextoUsuario, datos: DatosEmpresa, extr
   return id
 }
 
-export type EmpresaLista = { id: string; razonSocial: string; nombreComercial: string | null; nif: string | null; rol: string }
+export type EmpresaLista = { id: string; razonSocial: string; nombreComercial: string | null; nif: string | null; esEjemplo: boolean; rol: string }
 
 const deLaPersona = (c: ContextoUsuario, enPapelera: boolean) => conUsuario(c, (tx) =>
-  tx.select({ id: empresas.id, razonSocial: empresas.razonSocial, nombreComercial: empresas.nombreComercial, nif: empresas.nif, rol: miembros.rol, eliminadoEn: empresas.eliminadoEn })
+  tx.select({ id: empresas.id, razonSocial: empresas.razonSocial, nombreComercial: empresas.nombreComercial, nif: empresas.nif, esEjemplo: empresas.esEjemplo, rol: miembros.rol, eliminadoEn: empresas.eliminadoEn })
     .from(empresas)
     .innerJoin(miembros, and(eq(miembros.empresaId, empresas.id), eq(miembros.usuarioId, c.usuarioId)))
     .where(enPapelera ? isNotNull(empresas.eliminadoEn) : isNull(empresas.eliminadoEn))
@@ -54,3 +54,8 @@ async function cambiar(c: Contexto, valores: Partial<typeof empresas.$inferInser
 export const editarEmpresa = (c: Contexto, datos: DatosEmpresa) => cambiar(c, datos)
 export const enviarAPapelera = (c: Contexto) => cambiar(c, { eliminadoEn: new Date() })
 export const recuperarEmpresa = (c: Contexto) => cambiar(c, { eliminadoEn: null })
+
+/** Lo que sale en las facturas nuevas. Las emitidas llevan su copia fija. */
+export const editarFacturacion = (c: Contexto, d: { iban: string | null; colorFactura: string | null; pieFactura: string | null; logo?: string | null }) => cambiar(c, d)
+/** La base de datos lo rechaza (CU006) si ya hay cuentas abiertas. */
+export const editarPlan = (c: Contexto, d: { plan: 'pymes' | 'normal'; longitudCuenta: number }) => cambiar(c, d)

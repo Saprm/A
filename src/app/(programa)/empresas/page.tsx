@@ -7,6 +7,7 @@ import type { Rol } from '@/db/esquema'
 import { listarEmpresas, listarPapelera } from '@/modulos/empresas/servicio'
 import { contextoUsuario } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
+import { CrearEjemplo } from './ejemplo'
 import { Recuperar } from './recuperar'
 
 export const metadata = { title: t('empresas.titulo') }
@@ -37,6 +38,9 @@ export default async function Empresas() {
               </li>
             ))}
           </ul>}
+      {!empresas.some((e) => e.esEjemplo) && (
+        <Panel className="flex flex-wrap items-center gap-4"><div className="min-w-0 flex-1 basis-72"><h2 className="text-lg font-semibold">{t('ejemplo.titulo')}</h2><p className="mt-1 text-suave">{t('ejemplo.texto')}</p></div><CrearEjemplo /></Panel>
+      )}
       {papelera.length > 0 && (
         <Panel>
           <h2 className="text-xl font-semibold">{t('empresas.papelera')}</h2><p className="mt-1 mb-3 text-suave">{t('empresas.papeleraTexto')}</p>

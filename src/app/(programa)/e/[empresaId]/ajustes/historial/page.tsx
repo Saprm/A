@@ -2,6 +2,8 @@ import { ChevronDown, History } from 'lucide-react'
 import Link from 'next/link'
 import { Titulo } from '@/componentes/pagina'
 import { estiloBoton, Panel, Pildora } from '@/componentes/ui'
+import { euros } from '@/modulos/dinero/calculo'
+import { fecha as fechaDia } from '@/modulos/dinero/fechas'
 import { ROLES, TIPOS_EMPRESA, type Rol, type TipoEmpresa } from '@/modulos/empresas/tipos'
 import { listarHistorial } from '@/modulos/historial/servicio'
 import { exigirAjustes } from '@/modulos/sesion/servicio'
@@ -10,12 +12,19 @@ import { fechaHora, t, type ClaveTexto } from '@/textos'
 export const metadata = { title: t('ajustes.historial') }
 
 /** Identificadores internos: están guardados, pero a la persona no le dicen nada. */
-const OCULTOS = ['id', 'empresa_id', 'usuario_id']
+const OCULTOS = ['id', 'empresa_id', 'usuario_id', 'contacto_id', 'serie_id', 'documento_id', 'producto_id', 'asiento_id', 'asiento_anulacion_id']
+const IMPORTES = ['base', 'cuota_iva', 'cuota_retencion', 'total', 'importe']
 
 function valor(campo: string, v: unknown) {
   if (v === null || v === undefined || v === '') return <em className="text-suave">{t('historial.vacioValor')}</em>
   if (campo === 'rol' && ROLES.includes(v as Rol)) return t(`roles.${v as Rol}`)
   if (campo === 'tipo' && TIPOS_EMPRESA.includes(v as TipoEmpresa)) return t(`tipos.${v as TipoEmpresa}`)
+  if (typeof v === 'boolean') return t(v ? 'comun.si' : 'comun.no')
+  if (campo.startsWith('fecha') || campo === 'ultima_fecha') return fechaDia(String(v))
+  if (IMPORTES.includes(campo)) return euros(BigInt(v as number))
+  if (Array.isArray(v) && v.every((x) => typeof x === 'string')) return v.join(', ')
+  // Copias fijas, imágenes y otros datos largos: basta saber que han cambiado
+  if (typeof v === 'object' || String(v).startsWith('data:')) return t('historial.guardado')
   if (campo.endsWith('_en')) return fechaHora(new Date(String(v)))
   return String(v)
 }

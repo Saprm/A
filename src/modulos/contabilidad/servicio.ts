@@ -5,6 +5,7 @@ import { sumar } from '@/modulos/dinero/calculo'
 import { conPermiso } from '@/modulos/permisos/servicio'
 import { NoSePuede } from '@/modulos/permisos/calculo'
 import { t } from '@/textos'
+import type { DocumentoPorque } from './porque'
 import { RAIZ, subcuenta, type ApunteNuevo } from './calculo'
 
 export const POR_PAGINA = 25
@@ -61,9 +62,10 @@ async function conApuntes(tx: Tx, filas: Omit<AsientoLista, 'apuntes' | 'total'>
   const { rows } = await tx.execute<{ asiento: string; cuenta: string; nombre: string; debe: string; haber: string }>(sql`
     select a.asiento_id as asiento, a.cuenta, c.nombre, a.debe, a.haber from apuntes a
     join cuentas c on c.empresa_id = a.empresa_id and c.codigo = a.cuenta
-    where a.asiento_id in (${sql.join(filas.map((f) => sql`${f.id}::uuid`), sql`, `)}) order by a.asiento_id, a.orden`)
+    where a.asiento_id = any(${`{${filas.map((f) => f.id).join(',')}}`}::uuid[]) order by a.asiento_id, a.orden`)
+  const por = Map.groupBy(rows, (r) => r.asiento)
   return filas.map((f) => {
-    const suyos = rows.filter((r) => r.asiento === f.id).map((r) => ({ cuenta: r.cuenta, nombre: r.nombre, debe: BigInt(r.debe), haber: BigInt(r.haber) }))
+    const suyos = (por.get(f.id) ?? []).map((r) => ({ cuenta: r.cuenta, nombre: r.nombre, debe: BigInt(r.debe), haber: BigInt(r.haber) }))
     return { ...f, apuntes: suyos, total: sumar(suyos.map((a) => a.debe)) }
   })
 }
@@ -71,13 +73,13 @@ async function conApuntes(tx: Tx, filas: Omit<AsientoLista, 'apuntes' | 'total'>
 const COLUMNAS = sql`s.id, s.ejercicio, s.numero, s.fecha, s.tipo, s.concepto, s.documento_id as "documentoId", d.codigo`
 
 /** Diario, del más reciente al más antiguo. */
-export const listarAsientos = (c: Contexto, f: Fechas & { q?: string; pagina?: number }) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
+export const listarAsientos = (c: Contexto, f: Fechas & { q?: string; pagina?: number }, porPagina = POR_PAGINA) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
   const q = f.q?.trim()
   const donde = sql`s.empresa_id = ${c.empresaId} ${entre(f)} ${q ? sql`and (sin_tildes(s.concepto) like '%' || sin_tildes(${q.replace(/[\\%_]/g, '\\$&')}) || '%' or s.numero::text = ${q})` : sql``}`
   const pagina = f.pagina ?? 1
   const [{ rows }, { rows: [n] }] = [
     await tx.execute<Omit<AsientoLista, 'apuntes' | 'total'>>(sql`select ${COLUMNAS} from asientos s join documentos_venta d on d.id = s.documento_id where ${donde}
-      order by s.fecha desc, s.ejercicio desc, s.numero desc limit ${POR_PAGINA} offset ${(pagina - 1) * POR_PAGINA}`),
+      order by s.fecha desc, s.ejercicio desc, s.numero desc limit ${porPagina} offset ${(pagina - 1) * porPagina}`),
     await tx.execute<{ n: number }>(sql`select count(*)::int as n from asientos s where ${donde}`),
   ]
   return { filas: await conApuntes(tx, rows), cuantos: n!.n }
@@ -154,6 +156,11 @@ export const anadirCuenta = (c: Contexto, d: { codigo: string; nombre: string })
   if (!r.length) throw new NoSePuede(t('cuentas.repetida'), 'codigo')
 })
 
-export const editarCuenta = (c: Contexto, codigo: string, d: { nombre?: string; activa?: boolean }) => conPermiso(c, 'contabilidad', 'cambiar', async (tx) => {
-  await tx.update(cuentas).set({ ...d, actualizadoEn: new Date() }).where(and(eq(cuentas.empresaId, c.empresaId), eq(cuentas.codigo, codigo)))
+/** Datos de las facturas que hacen falta para explicar sus asientos. */
+export const datosPorque = (c: Contexto, documentos: string[]) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
+  if (!documentos.length) return new Map<string, DocumentoPorque>()
+  const { rows } = await tx.execute<{ id: string; codigo: string; cliente: string; base: string; iva: string; retencion: string; pct: string; pendiente: string; desglose: DocumentoPorque['desglose'] }>(sql`
+    select d.id, d.codigo, v.cliente, d.base, d.cuota_iva as iva, d.cuota_retencion as retencion, d.retencion_pct as pct, v.pendiente, d.desglose
+    from documentos_venta d join ventas_resumen v on v.id = d.id where d.id = any(${`{${[...new Set(documentos)].join(',')}}`}::uuid[])`)
+  return new Map(rows.map((r): [string, DocumentoPorque] => [r.id, { codigo: r.codigo, cliente: r.cliente, base: BigInt(r.base), cuotaIva: BigInt(r.iva), cuotaRetencion: BigInt(r.retencion), retencionPct: r.pct, pendiente: BigInt(r.pendiente), desglose: r.desglose }]))
 })

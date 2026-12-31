@@ -4,7 +4,7 @@ import { t } from '@/textos'
 import { Girando } from './movimiento'
 import { Aviso, Boton } from './ui'
 
-export type Resultado = { ok?: boolean; mensaje?: string; errores?: Record<string, string>; valores?: Record<string, string>; vez?: number }
+export type Resultado = { ok?: boolean; mensaje?: string; errores?: Record<string, string>; valores?: Record<string, string>; vez?: number; /** Lo recién creado, para usarlo sin cambiar de pantalla. */ creado?: { id: string } }
 export type Accion = (previo: Resultado, datos: FormData) => Promise<Resultado>
 
 type Props = {
@@ -15,15 +15,17 @@ type Props = {
   /** Con nombre, lo escrito se conserva en esta pestaña hasta guardarlo. */
   borrador?: string
   className?: string
+  alTerminar?: (r: Resultado) => void
 }
 
-export function Formulario({ accion, boton, enviando = t('comun.guardando'), children, borrador, className }: Props) {
+export function Formulario({ accion, boton, enviando = t('comun.guardando'), children, borrador, className, alTerminar }: Props) {
   const ref = useRef<HTMLFormElement>(null)
   const avisoBorrador = useRef<HTMLParagraphElement>(null)
   const [r, enviar, pendiente] = useActionState<Resultado, FormData>(async (previo, datos) => {
     try {
       const nuevo = await accion(previo, datos)
       if (nuevo.ok && borrador) sessionStorage.removeItem(borrador)
+      if (nuevo.ok) alTerminar?.(nuevo)
       return { ...nuevo, vez: (previo.vez ?? 0) + 1 }
     } catch (e) {
       // Las redirecciones de Next viajan como error: hay que dejarlas pasar

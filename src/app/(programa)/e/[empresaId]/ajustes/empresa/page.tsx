@@ -2,7 +2,7 @@ import { Titulo } from '@/componentes/pagina'
 import { Panel } from '@/componentes/ui'
 import { exigirAjustes } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
-import { EnviarPapelera, FormularioEmpresa } from './formulario'
+import { BorrarEjemplo, EnviarPapelera, FormularioEmpresa } from './formulario'
 
 export const metadata = { title: t('ajustes.empresa') }
 
@@ -20,8 +20,8 @@ export default async function AjustesEmpresa({ params }: { params: Promise<{ emp
         }} />
       </Panel>
       <Panel className="flex flex-wrap items-center gap-4">
-        <div className="min-w-0 flex-1 basis-72"><h2 className="text-lg font-semibold">{t('ajustesEmpresa.papelera')}</h2><p className="mt-1 text-suave">{t('ajustesEmpresa.papeleraTexto')}</p></div>
-        <EnviarPapelera id={e.id} nombre={e.razonSocial} />
+        <div className="min-w-0 flex-1 basis-72"><h2 className="text-lg font-semibold">{t(e.esEjemplo ? 'ejemplo.borrar' : 'ajustesEmpresa.papelera')}</h2><p className="mt-1 text-suave">{t(e.esEjemplo ? 'ejemplo.borrarTexto' : 'ajustesEmpresa.papeleraTexto')}</p></div>
+        {e.esEjemplo ? <BorrarEjemplo id={e.id} nombre={e.razonSocial} /> : <EnviarPapelera id={e.id} nombre={e.razonSocial} />}
       </Panel>
     </>
   )

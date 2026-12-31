@@ -1,0 +1,65 @@
+import { Plus } from 'lucide-react'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { Dato } from '@/componentes/listado'
+import { Titulo } from '@/componentes/pagina'
+import { Estado } from '@/componentes/situacion'
+import { Aviso, estiloBoton, Panel } from '@/componentes/ui'
+import { impuestosEn, obtenerContacto } from '@/modulos/contactos/servicio'
+import { euros } from '@/modulos/dinero/calculo'
+import { fecha, hoy } from '@/modulos/dinero/fechas'
+import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
+import { situacion } from '@/modulos/ventas/calculo'
+import { listarFacturas } from '@/modulos/ventas/servicio'
+import { t } from '@/textos'
+import { Eliminar, FormularioContacto, Recuperar } from '../controles'
+
+export const metadata = { title: t('contactos.titulo') }
+
+export default async function Contacto({ params }: { params: Promise<{ empresaId: string; contactoId: string }> }) {
+  const { empresaId, contactoId } = await params
+  const { contexto, cambia } = await exigirArea(empresaId, 'ventas')
+  const k = await obtenerContacto(contexto, exigirId(contactoId))
+  if (!k) notFound()
+  const [facturas, impuestos] = await Promise.all([listarFacturas(contexto, { contactoId }, 10), impuestosEn(contexto, hoy())])
+  const s = (v: string | null) => v ?? ''
+  return (
+    <div className="entrada flex flex-col gap-5">
+      <Titulo titulo={k.razonSocial} texto={k.nombreComercial ?? undefined} ayuda={t('contactos.ayuda')}>
+        {cambia && !k.eliminadoEn && k.esCliente && <Link href={`/e/${empresaId}/ventas/facturas/nueva?contacto=${k.id}`} className={estiloBoton({ tono: 'principal' })}><Plus size={16} aria-hidden />{t('contactos.nuevaFactura')}</Link>}
+      </Titulo>
+      {k.eliminadoEn && <div className="flex flex-wrap items-center gap-3"><Aviso tono="aviso">{t('contactos.enPapelera')}</Aviso>{cambia && <Recuperar empresaId={empresaId} id={k.id} />}</div>}
+      <div className="grid items-start gap-5 lg:grid-cols-3">
+        <Panel className="lg:col-span-2">
+          {cambia ? <FormularioContacto empresaId={empresaId} id={k.id} retenciones={impuestos.filter((x) => x.clase === 'retencion')} inicial={{
+            esCliente: k.esCliente ? 'on' : '', esProveedor: k.esProveedor ? 'on' : '', tipo: k.tipo, razonSocial: k.razonSocial, nombreComercial: s(k.nombreComercial), nif: s(k.nif), direccion: s(k.direccion), codigoPostal: s(k.codigoPostal),
+            municipio: s(k.municipio), provincia: s(k.provincia), email: s(k.email), telefono: s(k.telefono), formaPago: k.formaPago, diasVencimiento: String(k.diasVencimiento), iban: s(k.iban), retencion: s(k.retencion), etiquetas: k.etiquetas.join(', '), notas: s(k.notas),
+          }} /> : (
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <Dato nombre={t('contactos.nif')}>{k.nif}</Dato><Dato nombre={t('contactos.tipo')}>{t(`tiposContacto.${k.tipo}`)}</Dato>
+              <Dato nombre={t('contactos.domicilio')}>{[k.direccion, k.codigoPostal, k.municipio, k.provincia].filter(Boolean).join(', ')}</Dato><Dato nombre={t('empresa.email')}>{k.email}</Dato>
+              <Dato nombre={t('empresa.telefono')}>{k.telefono}</Dato><Dato nombre={t('contactos.formaPago')}>{t(`formasPago.${k.formaPago}`)}</Dato><Dato nombre={t('contactos.notas')}>{k.notas}</Dato>
+            </dl>
+          )}
+        </Panel>
+        <div className="flex min-w-0 flex-col gap-5">
+          <section className="rounded-panel bg-principal p-5 text-sobre-principal">
+            <h2>{t('contactos.pendiente')}</h2><p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{euros(k.pendiente)}</p>
+            <p className="mt-3 text-sm">{t('contactos.facturado')}: <span className="font-semibold tabular-nums">{euros(k.facturado)}</span></p>
+            <p className="text-sm">{t('contactos.cuenta')}: <span className="font-semibold tabular-nums">{k.cuentaCliente ?? t('contactos.sinCuenta')}</span></p>
+          </section>
+          <Panel>
+            <h2 className="mb-1 text-lg font-semibold">{t('contactos.documentos')}</h2>
+            {!facturas.filas.length && <p className="text-suave">{t('contactos.sinDocumentos')}</p>}
+            <ul className="divide-y divide-linea">{facturas.filas.map((f) => (
+              <li key={f.id}><Link href={`/e/${empresaId}/ventas/facturas/${f.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 transition-colors hover:text-principal">
+                <span className="font-medium">{f.codigo ?? t('ventas.sinNumero')}</span><span className="text-sm text-suave">{fecha(f.fecha)}</span><span className="ml-auto tabular-nums">{euros(f.total)}</span><Estado s={situacion(f, hoy())} /></Link></li>
+            ))}</ul>
+            {facturas.cuantos > 10 && <Link href={`/e/${empresaId}/ventas/facturas?q=${encodeURIComponent(k.razonSocial)}`} className={estiloBoton({ tono: 'discreto' })}>{t('inicio.verTodas')}</Link>}
+          </Panel>
+          {cambia && !k.eliminadoEn && <div><Eliminar empresaId={empresaId} id={k.id} nombre={k.razonSocial} /></div>}
+        </div>
+      </div>
+    </div>
+  )
+}

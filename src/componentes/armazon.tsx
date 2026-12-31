@@ -1,9 +1,9 @@
 'use client'
-import { Building2, Check, ChevronsUpDown, House, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Sun, UserRound } from 'lucide-react'
+import { BookOpen, Building2, Check, ChevronsUpDown, FileText, House, LogOut, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Sun, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { DropdownMenu } from 'radix-ui'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { accesoCliente } from '@/modulos/sesion/cliente'
 import { t } from '@/textos'
 import { Dialogo } from './dialogo'
@@ -17,7 +17,7 @@ type Props = {
   demostracion: boolean
   empresas: EmpresaMenu[]
   /** Sin empresa abierta no hay menú lateral. */
-  empresa?: EmpresaMenu & { administra: boolean }
+  empresa?: EmpresaMenu & { administra: boolean; ejemplo: boolean; ve: Record<'ventas' | 'productos' | 'contabilidad', boolean>; crea: Record<'ventas' | 'productos', boolean> }
   plegado: boolean
 }
 
@@ -32,6 +32,12 @@ export function Armazon({ children, usuario, empresas, empresa, demostracion, pl
   const menu = base
     ? [
         { href: `${base}/inicio`, activo: ruta.startsWith(`${base}/inicio`), nombre: t('menu.inicio'), Icono: House },
+        ...(empresa.ve.ventas ? [
+          { href: `${base}/ventas/facturas`, activo: ruta.startsWith(`${base}/ventas`), nombre: t('menu.ventas'), Icono: FileText },
+          { href: `${base}/contactos`, activo: ruta.startsWith(`${base}/contactos`), nombre: t('menu.contactos'), Icono: UsersRound },
+        ] : []),
+        ...(empresa.ve.productos ? [{ href: `${base}/productos`, activo: ruta.startsWith(`${base}/productos`), nombre: t('menu.productos'), Icono: Package }] : []),
+        ...(empresa.ve.contabilidad ? [{ href: `${base}/contabilidad/asientos`, activo: ruta.startsWith(`${base}/contabilidad`), nombre: t('menu.contabilidad'), Icono: BookOpen }] : []),
         ...(empresa.administra ? [{ href: `${base}/ajustes/empresa`, activo: ruta.startsWith(`${base}/ajustes`), nombre: t('menu.ajustes'), Icono: Settings }] : []),
       ]
     : []
@@ -40,22 +46,24 @@ export function Armazon({ children, usuario, empresas, empresa, demostracion, pl
     <div className="flex min-h-dvh flex-col">
       <a href="#contenido" className="sr-only z-50 rounded-full bg-principal px-4 py-2 text-sobre-principal focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{t('comun.saltar')}</a>
       {demostracion && <p role="note" className="bg-tinte px-4 py-2 text-center text-sm">{t('demostracion.aviso')}</p>}
+      {empresa?.ejemplo && <p role="note" className="bg-aviso-fondo px-4 py-1.5 text-center text-sm font-medium text-aviso">{t('ejemplo.aviso')}</p>}
       <header className="flex flex-wrap items-center gap-3 px-4 pt-5 sm:px-7">
         <Link href="/" className="rounded-lg pr-2"><Logo /></Link>
         <SelectorEmpresa empresas={empresas} actual={empresa} />
         <div className="ml-auto flex items-center gap-2.5">
           <Buscador empresas={empresas} empresa={empresa} copias={usuario.copias} />
+          {empresa && (empresa.crea.ventas || empresa.crea.productos) && <MenuNuevo empresa={empresa} />}
           <BotonTema />
           <MenuUsuario nombre={usuario.nombre} />
         </div>
       </header>
       <div className="flex flex-1 flex-col sm:flex-row">
         {menu.length > 0 && (
-          <nav aria-label={t('menu.principal')} className={cx('relative flex shrink-0 gap-1 px-4 pt-4 transition-[width] duration-200 ease-suave sm:flex-col sm:px-2.5 sm:py-6', plegado ? 'sm:w-19' : 'sm:w-28')}>
+          <nav aria-label={t('menu.principal')} className={cx('relative flex shrink-0 gap-1 overflow-x-auto px-4 pt-4 pb-1 sm:overflow-x-visible transition-[width] duration-200 ease-suave sm:flex-col sm:px-2.5 sm:py-6', plegado ? 'sm:w-19' : 'sm:w-28')}>
             <FondoActivo activa={ruta} className="rounded-2xl" />
             {menu.map(({ href, activo, nombre, Icono }) => (
               <Link key={href} href={href} onClick={alPulsar(href)} data-marcada={activo || undefined} aria-current={activo ? 'page' : undefined} title={plegado ? nombre : undefined}
-                className={cx('relative flex min-h-10 items-center gap-1.5 rounded-2xl px-4 py-3 text-sm pulsable sm:flex-col sm:px-1', activo ? 'font-semibold text-principal' : 'text-suave hover:bg-tinte')}>
+                className={cx('relative flex min-h-10 shrink-0 items-center gap-1.5 rounded-2xl px-4 py-3 text-sm pulsable sm:flex-col sm:px-1', activo ? 'font-semibold text-principal' : 'text-suave hover:bg-tinte')}>
                 <Latido><Icono size={18} strokeWidth={1.8} aria-hidden /></Latido><span className={plegado ? 'sm:sr-only' : ''}>{nombre}</span>
               </Link>
             ))}
@@ -96,6 +104,28 @@ function SelectorEmpresa({ empresas, actual }: { empresas: EmpresaMenu[]; actual
     </DropdownMenu.Root>
   )
 }
+
+/** Crear desde cualquier pantalla. */
+function MenuNuevo({ empresa }: { empresa: NonNullable<Props['empresa']> }) {
+  const opciones = accionesNuevo(empresa)
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger aria-label={t('menu.nuevo')} className="flex min-h-10 items-center gap-2 rounded-full bg-principal px-3 font-semibold text-sobre-principal pulsable hover:bg-principal/90 sm:px-4">
+        <Plus size={17} aria-hidden /><span className="hidden sm:inline">{t('menu.nuevo')}</span>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content align="end" sideOffset={8} className="z-40 w-60 origin-(--radix-dropdown-menu-content-transform-origin) data-[state=closed]:animate-encoger data-[state=open]:animate-crecer rounded-2xl border border-linea bg-panel p-2 shadow-xl">
+          {opciones.map(({ href, nombre, Icono }) => <DropdownMenu.Item key={href} asChild><Link href={href} className={elemento}><Icono size={16} aria-hidden />{nombre}</Link></DropdownMenu.Item>)}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  )
+}
+
+const accionesNuevo = (e: NonNullable<Props['empresa']>) => [
+  ...(e.crea.ventas ? [{ href: `/e/${e.id}/ventas/facturas/nueva`, nombre: t('menu.nuevaFactura'), Icono: FileText }, { href: `/e/${e.id}/contactos/nuevo`, nombre: t('menu.nuevoContacto'), Icono: UserRoundPlus }] : []),
+  ...(e.crea.productos ? [{ href: `/e/${e.id}/productos/nuevo`, nombre: t('menu.nuevoProducto'), Icono: Package }] : []),
+]
 
 function MenuUsuario({ nombre }: { nombre: string }) {
   async function salir() {
@@ -147,7 +177,20 @@ function Buscador({ empresas, empresa, copias }: { empresas: EmpresaMenu[]; empr
   const [texto, setTexto] = useState('')
   const [elegido, setElegido] = useState(0)
 
-  const abrir = (si: boolean) => { setAbierto(si); setTexto(''); setElegido(0) }
+  const [hallados, setHallados] = useState<{ nombre: string; href: string; grupo: string }[]>([])
+  const pedido = useRef(0), espera = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const abrir = (si: boolean) => { setAbierto(si); setTexto(''); setElegido(0); setHallados([]); pedido.current++ }
+  const buscar = (q: string) => {
+    setTexto(q); setElegido(0)
+    clearTimeout(espera.current)
+    const n = ++pedido.current
+    if (!empresa || !q.trim()) return setHallados([])
+    espera.current = setTimeout(async () => {
+      const r = await fetch(`/e/${empresa.id}/buscar?q=${encodeURIComponent(q)}`).then((x) => (x.ok ? x.json() : [])).catch(() => [])
+      if (n === pedido.current) setHallados(r)
+    }, 150)
+  }
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
@@ -161,15 +204,20 @@ function Buscador({ empresas, empresa, copias }: { empresas: EmpresaMenu[]; empr
     const base = empresa && `/e/${empresa.id}`
     const pantallas = [
       ...(base ? [[t('menu.inicio'), `${base}/inicio`]] : []),
+      ...(base && empresa.ve.ventas ? [[t('ventas.titulo'), `${base}/ventas/facturas`], [t('contactos.titulo'), `${base}/contactos`]] : []),
+      ...(base && empresa.ve.productos ? [[t('productos.titulo'), `${base}/productos`]] : []),
+      ...(base && empresa.ve.contabilidad ? [[t('contabilidad.diario'), `${base}/contabilidad/asientos`], [t('contabilidad.mayor'), `${base}/contabilidad/mayor`], [t('contabilidad.plan'), `${base}/contabilidad/plan`]] : []),
       ...(base && empresa.administra ? [
-        [t('ajustes.empresa'), `${base}/ajustes/empresa`], [t('ajustes.usuarios'), `${base}/ajustes/usuarios`], [t('ajustes.historial'), `${base}/ajustes/historial`],
+        [t('ajustes.empresa'), `${base}/ajustes/empresa`], [`${t('ajustes.titulo')}: ${t('ajustes.facturas')}`, `${base}/ajustes/facturas`], [`${t('ajustes.titulo')}: ${t('ajustes.contabilidad')}`, `${base}/ajustes/contabilidad`], [t('ajustes.usuarios'), `${base}/ajustes/usuarios`], [t('ajustes.historial'), `${base}/ajustes/historial`],
       ] : []),
       ...(copias ? [[t('ajustes.copias'), '/copias']] : []),
       [t('menu.cuenta'), '/cuenta'], [t('empresas.titulo'), '/empresas'], [t('menu.nuevaEmpresa'), '/empresas/nueva'],
     ].map(([nombre, href]) => ({ nombre: nombre!, href: href!, grupo: t('buscador.pantallas') }))
     const otras = empresas.filter((e) => e.id !== empresa?.id).map((e) => ({ nombre: e.nombre, href: `/e/${e.id}/inicio`, grupo: t('buscador.empresas') }))
-    return [...pantallas, ...otras].filter((r) => sinTildes(r.nombre).includes(sinTildes(texto.trim()))).slice(0, 12)
-  }, [empresa, empresas, copias, texto])
+    const acciones = empresa ? accionesNuevo(empresa).map(({ href, nombre }) => ({ nombre: `${t('menu.nuevo')}: ${nombre}`, href, grupo: t('buscador.acciones') })) : []
+    // Primero lo que hay en los datos: es lo que se suele buscar
+    return [...(texto.trim() ? hallados : []), ...[...pantallas, ...acciones, ...otras].filter((r) => sinTildes(r.nombre).includes(sinTildes(texto.trim())))].slice(0, 20)
+  }, [empresa, empresas, copias, texto, hallados])
 
   const ir = (href?: string) => { if (href) { abrir(false); router.push(href) } }
 
@@ -180,7 +228,7 @@ function Buscador({ empresas, empresa, copias }: { empresas: EmpresaMenu[]; empr
       </button>
       <Dialogo titulo={t('buscador.titulo')} abierto={abierto} alCambiar={abrir}>
         <input type="text" role="combobox" aria-expanded="true" aria-controls="resultados" aria-activedescendant={resultados[elegido] ? `resultado-${elegido}` : undefined} aria-label={t('buscador.campo')} placeholder={t('buscador.campo')}
-          value={texto} onChange={(e) => { setTexto(e.target.value); setElegido(0) }} className={estiloEntrada}
+          value={texto} onChange={(e) => buscar(e.target.value)} className={estiloEntrada}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') { e.preventDefault(); setElegido((i) => Math.min(i + 1, resultados.length - 1)) }
             if (e.key === 'ArrowUp') { e.preventDefault(); setElegido((i) => Math.max(i - 1, 0)) }

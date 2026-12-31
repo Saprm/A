@@ -28,7 +28,7 @@ export function Boton({ tono, className, type = 'button', ...p }: ComponentProps
 }
 
 export function Panel({ className, ...p }: ComponentProps<'section'>) {
-  return <section className={cx('rounded-panel bg-panel p-5 sm:p-6', className)} {...p} />
+  return <section className={cx('min-w-0 rounded-panel bg-panel p-5 sm:p-6', className)} {...p} />
 }
 
 export const estiloEntrada = 'block min-h-10 w-full rounded-xl border border-control bg-panel px-3.5 py-2 text-texto transition-[border-color,box-shadow] duration-200 hover:border-principal focus:border-principal focus:shadow-[0_0_0_4px_var(--tinte)] aria-invalid:border-2 aria-invalid:border-error'

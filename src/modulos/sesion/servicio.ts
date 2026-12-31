@@ -4,7 +4,7 @@ import { cache } from 'react'
 import { entorno } from '@/config/entorno'
 import type { Contexto, ContextoUsuario } from '@/db/conexion'
 import { obtenerEmpresa } from '@/modulos/empresas/servicio'
-import { puedeTodo } from '@/modulos/permisos/calculo'
+import { puedeTodo, puedeVer, type Area } from '@/modulos/permisos/calculo'
 import { auth } from './auth'
 
 export const sesionActual = cache(async () => auth().api.getSession({ headers: await headers() }))
@@ -36,6 +36,20 @@ export async function exigirAjustes(empresaId: string) {
   const s = await exigirEmpresa(empresaId)
   if (!puedeTodo(s.rol, 'ajustes')) notFound()
   return s
+}
+
+/** Pantalla de un área. Va en el layout, por encima del hueco de carga, para responder 404 a quien no puede verla. */
+export async function exigirArea(empresaId: string, area: Area, para: 'ver' | 'cambiar' = 'ver') {
+  const s = await exigirEmpresa(empresaId)
+  if (!(para === 'ver' ? puedeVer : puedeTodo)(s.rol, area)) notFound()
+  return { ...s, cambia: puedeTodo(s.rol, area) }
+}
+
+const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+/** Un identificador mal escrito en la dirección es una pantalla que no existe, no un fallo. */
+export function exigirId(id: string) {
+  if (!ID.test(id)) notFound()
+  return id
 }
 
 /** Para las copias. En la versión de prueba no hay: allí no queda nada guardado en disco. */
