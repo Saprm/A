@@ -5,7 +5,9 @@ import { totp } from '../totp'
 const foto = (p: Page, n: string) => p.screenshot({ path: `pruebas/resultados/fotos/${n}.png`, fullPage: true, animations: 'disabled' })
 
 async function accesible(p: Page) {
-  await p.waitForTimeout(250)
+  await p.waitForTimeout(50)
+  // Una pantalla a medio aparecer da colores falsos
+  await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))))
   const r = await new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${p.url()} ${v.id}: ${v.nodes[0]!.html}`)).toEqual([])
 }

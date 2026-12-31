@@ -3,6 +3,7 @@ import { useState, useTransition } from 'react'
 import { t } from '@/textos'
 import { Dialogo } from './dialogo'
 import type { Resultado } from './formulario'
+import { Girando } from './movimiento'
 import { Aviso, Boton } from './ui'
 
 type Props = { boton: string; etiqueta?: string; titulo: string; texto: string; confirmar: string; accion: () => Promise<Resultado>; alTerminar?: (r: Resultado) => void }
@@ -29,7 +30,7 @@ export function Confirmar({ boton, etiqueta, titulo, texto, confirmar, accion, a
       {error && <Aviso tono="error" className="mb-4">{error}</Aviso>}
       <div className="flex flex-wrap justify-end gap-3">
         <Boton onClick={() => setAbierto(false)}>{t('comun.cancelar')}</Boton>
-        <Boton tono="peligro" disabled={pendiente} onClick={hacer}>{confirmar}</Boton>
+        <Boton tono="peligro" disabled={pendiente} onClick={hacer}>{pendiente && <Girando />}{confirmar}</Boton>
       </div>
     </Dialogo>
   )

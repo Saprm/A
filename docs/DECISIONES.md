@@ -21,3 +21,4 @@
 | 29/12/2026 | El programa arranca como tarea de Windows al encender, sin iniciar sesión | Así las copias se hacen aunque nadie entre | Sí |
 | 29/12/2026 | Versión de prueba en internet, provisional, en Render (plan gratuito, Fráncfort) y solo con datos inventados | El usuario está fuera de casa y lo ha pedido. El destino definitivo sigue siendo sufian-HP | Sí |
 | 29/12/2026 | En esa versión: invitación para crear el primer usuario, dos pasos obligatorios y sin copias | La dirección es pública y la especificación exige dos pasos en internet. Allí el disco se borra solo | Sí |
+| 31/12/2026 | Animaciones en botones, menús, ventanas, avisos y cambios de pantalla, de 150 a 250 ms, en `globals.css` y `src/componentes/movimiento.tsx` | Lo pidió el usuario al probar la fase 0. Se quitan solas si el dispositivo pide menos movimiento | Sí |

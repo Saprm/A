@@ -1,6 +1,7 @@
 'use client'
 import { useActionState, useEffect, useRef, type ReactNode } from 'react'
 import { t } from '@/textos'
+import { Girando } from './movimiento'
 import { Aviso, Boton } from './ui'
 
 export type Resultado = { ok?: boolean; mensaje?: string; errores?: Record<string, string>; valores?: Record<string, string>; vez?: number }
@@ -58,7 +59,7 @@ export function Formulario({ accion, boton, enviando = t('comun.guardando'), chi
       {/* Bloqueados mientras se envía: lo que se escribiera entonces se perdería */}
       <fieldset key={r.vez ?? 0} disabled={pendiente} className="flex min-w-0 flex-col gap-5">{children(r)}</fieldset>
       {r.mensaje && <Aviso tono={r.ok ? 'correcto' : 'error'} className="mt-5">{r.mensaje}</Aviso>}
-      <Boton type="submit" tono="principal" disabled={pendiente} className="mt-6 w-full sm:w-auto">{pendiente ? enviando : boton}</Boton>
+      <Boton type="submit" tono="principal" disabled={pendiente} className="mt-6 w-full sm:w-auto">{pendiente && <Girando />}{pendiente ? enviando : boton}</Boton>
     </form>
   )
 }

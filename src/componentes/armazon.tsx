@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { accesoCliente } from '@/modulos/sesion/cliente'
 import { t } from '@/textos'
 import { Dialogo } from './dialogo'
+import { FondoActivo, Latido } from './movimiento'
 import { cx, estiloEntrada, Logo } from './ui'
 
 type EmpresaMenu = { id: string; nombre: string }
@@ -21,8 +22,8 @@ type Props = {
 }
 
 const recordar = (nombre: string, valor: string) => { document.cookie = `${nombre}=${valor}; path=/; max-age=31536000; samesite=lax` }
-const elemento = 'flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 outline-none select-none data-highlighted:bg-tinte'
-const redondo = 'grid size-11 shrink-0 place-items-center rounded-full border border-linea bg-panel hover:bg-tinte'
+const elemento = 'flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 outline-none select-none transition-colors duration-150 data-highlighted:bg-tinte'
+const redondo = 'grid size-11 shrink-0 place-items-center rounded-full border border-linea bg-panel pulsable hover:bg-tinte'
 
 export function Armazon({ children, usuario, empresas, empresa, demostracion, plegado: inicial }: Props) {
   const [plegado, setPlegado] = useState(inicial)
@@ -50,16 +51,17 @@ export function Armazon({ children, usuario, empresas, empresa, demostracion, pl
       </header>
       <div className="flex flex-1 flex-col sm:flex-row">
         {menu.length > 0 && (
-          <nav aria-label={t('menu.principal')} className={cx('flex shrink-0 gap-1 px-4 pt-4 sm:flex-col sm:px-2.5 sm:py-6', plegado ? 'sm:w-19' : 'sm:w-28')}>
+          <nav aria-label={t('menu.principal')} className={cx('relative flex shrink-0 gap-1 px-4 pt-4 transition-[width] duration-200 ease-suave sm:flex-col sm:px-2.5 sm:py-6', plegado ? 'sm:w-19' : 'sm:w-28')}>
+            <FondoActivo activa={ruta} className="rounded-2xl" />
             {menu.map(({ href, activo, nombre, Icono }) => (
               <Link key={href} href={href} aria-current={activo ? 'page' : undefined} title={plegado ? nombre : undefined}
-                className={cx('flex min-h-11 items-center gap-1.5 rounded-2xl px-4 py-3 text-[0.8125rem] transition-colors duration-150 sm:flex-col sm:px-1', activo ? 'bg-tinte font-semibold text-principal' : 'text-suave hover:bg-tinte')}>
-                <Icono size={22} strokeWidth={1.8} aria-hidden /><span className={plegado ? 'sm:sr-only' : ''}>{nombre}</span>
+                className={cx('relative flex min-h-11 items-center gap-1.5 rounded-2xl px-4 py-3 text-[0.8125rem] pulsable sm:flex-col sm:px-1', activo ? 'font-semibold text-principal' : 'text-suave hover:bg-tinte')}>
+                <Latido><Icono size={22} strokeWidth={1.8} aria-hidden /></Latido><span className={plegado ? 'sm:sr-only' : ''}>{nombre}</span>
               </Link>
             ))}
             <button type="button" aria-expanded={!plegado} aria-label={t(plegado ? 'menu.desplegar' : 'menu.plegar')} title={t(plegado ? 'menu.desplegar' : 'menu.plegar')}
               onClick={() => { setPlegado(!plegado); recordar('menu', plegado ? 'abierto' : 'plegado') }}
-              className="mt-auto hidden min-h-11 place-items-center rounded-2xl text-suave hover:bg-tinte sm:grid">
+              className="mt-auto hidden min-h-11 place-items-center rounded-2xl text-suave pulsable hover:bg-tinte sm:grid">
               {plegado ? <PanelLeftOpen size={20} aria-hidden /> : <PanelLeftClose size={20} aria-hidden />}
             </button>
           </nav>
@@ -74,11 +76,11 @@ function SelectorEmpresa({ empresas, actual }: { empresas: EmpresaMenu[]; actual
   if (!empresas.length) return null
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger aria-label={actual ? `${t('menu.empresa')}: ${actual.nombre}` : t('menu.empresa')} className="flex min-h-11 max-w-64 min-w-0 items-center gap-2 rounded-full border border-linea bg-panel px-4 font-semibold hover:bg-tinte sm:max-w-80">
+      <DropdownMenu.Trigger aria-label={actual ? `${t('menu.empresa')}: ${actual.nombre}` : t('menu.empresa')} className="flex min-h-11 max-w-64 min-w-0 items-center gap-2 rounded-full border border-linea bg-panel px-4 font-semibold pulsable hover:bg-tinte sm:max-w-80">
         <span className="truncate">{actual?.nombre ?? t('empresas.titulo')}</span><ChevronsUpDown size={16} className="shrink-0 text-suave" aria-hidden />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="start" sideOffset={8} className="z-40 max-h-96 w-80 max-w-[calc(100vw-2rem)] animate-aparecer overflow-y-auto rounded-2xl border border-linea bg-panel p-2 shadow-xl">
+        <DropdownMenu.Content align="start" sideOffset={8} className="z-40 max-h-96 w-80 max-w-[calc(100vw-2rem)] origin-(--radix-dropdown-menu-content-transform-origin) data-[state=closed]:animate-encoger data-[state=open]:animate-crecer overflow-y-auto rounded-2xl border border-linea bg-panel p-2 shadow-xl">
           {empresas.map((e) => (
             <DropdownMenu.Item key={e.id} asChild>
               <Link href={`/e/${e.id}/inicio`} className={elemento}>
@@ -108,7 +110,7 @@ function MenuUsuario({ nombre }: { nombre: string }) {
         {nombre.trim().charAt(0).toUpperCase()}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={8} className="z-40 w-60 animate-aparecer rounded-2xl border border-linea bg-panel p-2 shadow-xl">
+        <DropdownMenu.Content align="end" sideOffset={8} className="z-40 w-60 origin-(--radix-dropdown-menu-content-transform-origin) data-[state=closed]:animate-encoger data-[state=open]:animate-crecer rounded-2xl border border-linea bg-panel p-2 shadow-xl">
           <DropdownMenu.Item asChild><Link href="/cuenta" className={elemento}><UserRound size={18} aria-hidden />{t('menu.cuenta')}</Link></DropdownMenu.Item>
           <DropdownMenu.Item className={elemento} onSelect={salir}><LogOut size={18} aria-hidden />{t('menu.salir')}</DropdownMenu.Item>
         </DropdownMenu.Content>
@@ -122,14 +124,17 @@ function BotonTema() {
   const cambiar = () => {
     const raiz = document.documentElement
     const oscuro = raiz.dataset.tema ? raiz.dataset.tema === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches
-    raiz.dataset.tema = oscuro ? 'claro' : 'oscuro'
-    recordar('tema', raiz.dataset.tema)
+    const nuevo = oscuro ? 'claro' : 'oscuro'
+    const poner = () => { raiz.dataset.tema = nuevo }
+    if (document.startViewTransition) document.startViewTransition(poner)
+    else poner()
+    recordar('tema', nuevo)
   }
   // Se pintan las dos versiones y el CSS enseña la que toca: así no hay parpadeo al cargar
   return (
     <button type="button" onClick={cambiar} className={redondo}>
-      <span className="solo-claro"><Moon size={19} aria-hidden /><span className="sr-only">{t('menu.temaOscuro')}</span></span>
-      <span className="solo-oscuro"><Sun size={19} aria-hidden /><span className="sr-only">{t('menu.temaClaro')}</span></span>
+      <span className="solo-claro animate-brotar"><Moon size={19} aria-hidden /><span className="sr-only">{t('menu.temaOscuro')}</span></span>
+      <span className="solo-oscuro animate-brotar"><Sun size={19} aria-hidden /><span className="sr-only">{t('menu.temaClaro')}</span></span>
     </button>
   )
 }
@@ -170,7 +175,7 @@ function Buscador({ empresas, empresa, copias }: { empresas: EmpresaMenu[]; empr
 
   return (
     <>
-      <button type="button" onClick={() => abrir(true)} className="flex min-h-11 items-center gap-2.5 rounded-full border border-linea bg-panel px-3 text-suave hover:bg-tinte lg:min-w-60 lg:px-4">
+      <button type="button" onClick={() => abrir(true)} className="flex min-h-11 items-center gap-2.5 rounded-full border border-linea bg-panel px-3 text-suave pulsable hover:bg-tinte lg:min-w-60 lg:px-4">
         <Search size={18} aria-hidden /><span className="sr-only lg:not-sr-only">{t('buscador.abrir')}</span><kbd className="ml-auto hidden font-sans text-sm lg:block">Ctrl+K</kbd>
       </button>
       <Dialogo titulo={t('buscador.titulo')} abierto={abierto} alCambiar={abrir}>
@@ -184,7 +189,7 @@ function Buscador({ empresas, empresa, copias }: { empresas: EmpresaMenu[]; empr
         <ul id="resultados" role="listbox" aria-label={t('buscador.titulo')} className="mt-3">
           {resultados.map((r, i) => (
             <li key={r.href} id={`resultado-${i}`} role="option" aria-selected={i === elegido} onMouseEnter={() => setElegido(i)} onClick={() => ir(r.href)}
-              className={cx('flex min-h-11 items-center gap-3 rounded-xl px-3', i === elegido && 'bg-tinte')}>
+              className={cx('flex min-h-11 items-center gap-3 rounded-xl px-3 transition-colors duration-150', i === elegido && 'bg-tinte')}>
               <span className="min-w-0 flex-1 truncate">{r.nombre}</span><span className="text-sm text-suave">{r.grupo}</span>
             </li>
           ))}

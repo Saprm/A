@@ -13,7 +13,7 @@ export default async function Copias() {
   const graves = avisos.filter((a) => a === 'ultima_fallida' || a === 'atrasada' || a === 'segunda_fallida')
   const celda = 'border-b border-linea py-3 pr-4'
   return (
-    <div className="flex flex-col gap-6">
+    <div className="entrada flex flex-col gap-6">
       <Titulo titulo={t('ajustes.copias')} texto={t('copias.texto')} ayuda={t('copias.ayuda')} />
       {graves.map((a) => <Aviso key={a} tono="error">{t(`avisosCopias.${a}`)}</Aviso>)}
       <CopiarAhora />

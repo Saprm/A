@@ -6,7 +6,11 @@ test('versión de prueba en internet, desde el móvil', async ({ page: p }) => {
   const errores: string[] = []
   p.on('pageerror', (e) => errores.push(e.message))
   const foto = (n: string) => p.screenshot({ path: `pruebas/resultados-web/fotos/${n}.png`, fullPage: true })
-  const accesible = async () => expect((await new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations.map((v) => `${p.url()} ${v.id}: ${v.nodes[0]!.html}`)).toEqual([])
+  const accesible = async () => {
+    await p.waitForTimeout(50)
+    await p.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))))
+    expect((await new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations.map((v) => `${p.url()} ${v.id}: ${v.nodes[0]!.html}`)).toEqual([])
+  }
   const boton = (n: string | RegExp) => p.getByRole('button', { name: n })
 
   await test.step('sin la invitación nadie puede quedarse con el programa', async () => {
@@ -86,4 +90,6 @@ test('versión de prueba en internet, desde el móvil', async ({ page: p }) => {
     await expect(p).toHaveURL(/inicio/)
   })
   expect(errores).toEqual([])
+  // Para la prueba siguiente, que entra con este mismo usuario
+  process.env.TOTP_PRUEBA = secreto
 })

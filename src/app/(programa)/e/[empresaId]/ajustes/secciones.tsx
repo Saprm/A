@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { FondoActivo, Latido } from '@/componentes/movimiento'
 import { cx } from '@/componentes/ui'
 import { t } from '@/textos'
 
@@ -12,10 +13,11 @@ export function Secciones({ empresaId, copias }: { empresaId: string; copias: bo
     ...(copias ? [['/copias', t('ajustes.copias')]] : []),
   ] as [string, string][]
   return (
-    <nav aria-label={t('ajustes.secciones')} className="flex gap-1 overflow-x-auto p-1">
+    <nav aria-label={t('ajustes.secciones')} className="relative flex gap-1 overflow-x-auto p-1">
+      <FondoActivo activa={ruta} className="rounded-full" />
       {secciones.map(([href, nombre]) => (
         <Link key={href} href={href} aria-current={ruta === href ? 'page' : undefined}
-          className={cx('flex min-h-11 items-center rounded-full px-4 font-medium whitespace-nowrap', ruta === href ? 'bg-tinte font-semibold text-principal' : 'text-suave hover:bg-tinte')}>{nombre}</Link>
+          className={cx('relative flex min-h-11 items-center rounded-full px-4 pulsable font-medium whitespace-nowrap', ruta === href ? 'font-semibold text-principal' : 'text-suave hover:bg-tinte')}><Latido>{nombre}</Latido></Link>
       ))}
     </nav>
   )

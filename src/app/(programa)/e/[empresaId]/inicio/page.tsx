@@ -1,5 +1,6 @@
-import { CircleCheck, ChevronRight } from 'lucide-react'
+import { CircleCheck } from 'lucide-react'
 import Link from 'next/link'
+import { Flecha } from '@/componentes/movimiento'
 import { Titulo } from '@/componentes/pagina'
 import { estiloBoton, Panel } from '@/componentes/ui'
 import { entorno } from '@/config/entorno'
@@ -35,7 +36,7 @@ export default async function Inicio({ params }: { params: Promise<{ empresaId: 
   const ultima = copias.find((c) => c.correcta)
   const datos = [[t('inicio.tipo'), t(`tipos.${e.tipo}`)], [t('inicio.nif'), e.nif ?? t('empresas.sinNif')], [t('inicio.rol'), t(`roles.${rol}`)], ...(personas ? [[t('inicio.personas'), String(personas.length)]] : [])] as [string, string][]
   return (
-    <div className="flex flex-col gap-6">
+    <div className="entrada flex flex-col gap-6">
       <Titulo titulo={t(`inicio.${saludo}`, { nombre: usuario.name.split(' ')[0]! })} texto={dia.charAt(0).toUpperCase() + dia.slice(1)} ayuda={t('inicio.ayuda')} />
       <div className="grid gap-6 lg:grid-cols-5">
         <section className="flex flex-col justify-between gap-8 rounded-panel bg-principal p-6 text-sobre-principal sm:p-8 lg:col-span-3">
@@ -50,7 +51,7 @@ export default async function Inicio({ params }: { params: Promise<{ empresaId: 
           <h2 className="mb-2 text-lg font-semibold">{t('inicio.pendiente')}</h2>
           {pendientes.length === 0
             ? <p className="flex items-center gap-2.5 text-correcto"><CircleCheck size={20} aria-hidden />{t('inicio.nadaPendiente')}</p>
-            : <ul className="divide-y divide-linea">{pendientes.map(([texto, href]) => <li key={texto}><Link href={href} className="flex min-h-12 items-center gap-3 rounded-lg py-2.5 hover:text-principal"><span className="flex-1">{texto}</span><ChevronRight size={18} className="shrink-0 text-suave" aria-hidden /></Link></li>)}</ul>}
+            : <ul className="divide-y divide-linea">{pendientes.map(([texto, href]) => <li key={texto}><Link href={href} className="group flex min-h-12 items-center gap-3 rounded-lg py-2.5 transition-colors duration-150 hover:text-principal"><span className="flex-1">{texto}</span><Flecha size={18} /></Link></li>)}</ul>}
         </Panel>
       </div>
       {verCopias && (

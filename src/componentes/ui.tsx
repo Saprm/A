@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { clsx, type ClassValue } from 'clsx'
+import { CircleCheck } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { marca } from '@/config/marca'
@@ -8,11 +9,11 @@ import { t } from '@/textos'
 export const cx = (...c: ClassValue[]) => twMerge(clsx(c))
 
 export const estiloBoton = cva(
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 font-semibold transition-colors duration-150 disabled:opacity-60',
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 font-semibold pulsable disabled:opacity-60',
   {
     variants: {
       tono: {
-        principal: 'bg-principal text-sobre-principal hover:bg-principal/90',
+        principal: 'bg-principal text-sobre-principal hover:bg-principal/90 hover:shadow-lg hover:shadow-principal/25',
         normal: 'border border-linea bg-panel text-texto hover:bg-tinte',
         peligro: 'border border-error/50 bg-panel text-error hover:bg-error-fondo',
         discreto: 'text-principal hover:bg-tinte',
@@ -30,7 +31,7 @@ export function Panel({ className, ...p }: ComponentProps<'section'>) {
   return <section className={cx('rounded-panel bg-panel p-5 sm:p-7', className)} {...p} />
 }
 
-export const estiloEntrada = 'block min-h-11 w-full rounded-xl border border-control bg-panel px-3.5 py-2 text-texto aria-invalid:border-2 aria-invalid:border-error'
+export const estiloEntrada = 'block min-h-11 w-full rounded-xl border border-control bg-panel px-3.5 py-2 text-texto transition-[border-color,box-shadow] duration-200 hover:border-principal focus:border-principal focus:shadow-[0_0_0_4px_var(--tinte)] aria-invalid:border-2 aria-invalid:border-error'
 
 type PropsCampo = { nombre: string; etiqueta: string; ayuda?: string; error?: string; opcional?: boolean; className?: string; children?: ReactNode }
 
@@ -47,7 +48,7 @@ export function Campo({ nombre, etiqueta, ayuda, error, opcional, className, chi
         ? <select {...comunes} defaultValue={p.defaultValue as string} required={p.required} className={estiloEntrada}>{children}</select>
         : <input {...comunes} {...p} className={estiloEntrada} />}
       {ayuda && <p id={`${nombre}-ayuda`} className="mt-1.5 text-sm text-suave">{ayuda}</p>}
-      {error && <p id={`${nombre}-error`} className="mt-1.5 text-sm font-medium text-error">{error}</p>}
+      {error && <p id={`${nombre}-error`} className="mt-1.5 animate-temblar text-sm font-medium text-error">{error}</p>}
     </div>
   )
 }
@@ -55,7 +56,11 @@ export function Campo({ nombre, etiqueta, ayuda, error, opcional, className, chi
 const tonosAviso = { correcto: 'bg-correcto-fondo text-correcto', aviso: 'bg-aviso-fondo text-aviso', error: 'bg-error-fondo text-error' }
 
 export function Aviso({ tono, children, className }: { tono: keyof typeof tonosAviso; children: ReactNode; className?: string }) {
-  return <p role={tono === 'error' ? 'alert' : 'status'} className={cx('rounded-xl px-4 py-3 font-medium', tonosAviso[tono], className)}>{children}</p>
+  return (
+    <p role={tono === 'error' ? 'alert' : 'status'} className={cx('flex items-start gap-2.5 rounded-xl px-4 py-3 font-medium', tono === 'error' ? 'animate-temblar' : 'animate-aparecer', tonosAviso[tono], className)}>
+      {tono === 'correcto' && <CircleCheck size={20} className="mt-0.5 shrink-0 animate-brotar" aria-hidden />}<span className="min-w-0">{children}</span>
+    </p>
+  )
 }
 
 export function Pildora({ tono, children }: { tono: keyof typeof tonosAviso | 'neutro'; children: ReactNode }) {
