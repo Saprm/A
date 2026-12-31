@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { D, leerNumero } from '@/modulos/dinero/calculo'
 import { esFecha } from '@/modulos/dinero/fechas'
 import { t } from '@/textos'
-import { FORMAS_PAGO, MEDIOS_COBRO, TIPOS_PRODUCTO } from './tipos'
+import { FORMAS_PAGO, MEDIOS_COBRO, TIPOS_DESCUENTO, TIPOS_PRODUCTO } from './tipos'
 
 const cifra = (error: string, min: number, max: number, decimales: number) => z.string().max(40).transform((v, ctx) => {
   const n = leerNumero(v || '0')
@@ -10,18 +10,19 @@ const cifra = (error: string, min: number, max: number, decimales: number) => z.
   return n.toString()
 })
 const fecha = z.string().refine(esFecha, t('errores.fecha'))
+const tipoDescuento = z.enum(TIPOS_DESCUENTO).nullish()
 const uuid = z.uuid().nullable()
 
 /** Un borrador se guarda aunque esté a medias: lo que falte se exige al emitir. */
 export const esquemaBorrador = z.object({
   contactoId: uuid, serieId: z.uuid(), fecha, fechaOperacion: fecha.nullable(),
-  descuento: cifra(t('errores.porcentaje'), 0, 100, 2), preciosConIva: z.boolean(), retencion: z.string().max(20).nullable(), formaPago: z.enum(FORMAS_PAGO),
+  descuento: cifra(t('errores.porcentaje'), 0, 100, 2), tipoDescuento, preciosConIva: z.boolean(), retencion: z.string().max(20).nullable(), formaPago: z.enum(FORMAS_PAGO),
   plazos: z.array(z.object({ dias: z.number().int(t('errores.dias')).min(0, t('errores.dias')).max(730, t('errores.dias')), pct: cifra(t('errores.porcentaje'), 0.01, 100, 2) })).min(1).max(12)
     .refine((p) => p.reduce((s, x) => s.plus(x.pct ?? 0), new D(0)).eq(100), t('errores.plazos')),
   notas: z.string().trim().max(2000, t('errores.largo', { max: 2000 })).transform((v) => v || null),
   lineas: z.array(z.object({
     productoId: uuid, tipo: z.enum(TIPOS_PRODUCTO), concepto: z.string().trim().max(1000, t('errores.largo', { max: 1000 })),
-    cantidad: cifra(t('errores.cantidad'), -1e7, 1e7, 6), precio: cifra(t('errores.precioLinea'), -1e8, 1e8, 6), descuento: cifra(t('errores.porcentaje'), 0, 100, 2), iva: z.string().max(20),
+    cantidad: cifra(t('errores.cantidad'), -1e7, 1e7, 6), precio: cifra(t('errores.precioLinea'), -1e8, 1e8, 6), descuento: cifra(t('errores.porcentaje'), 0, 100, 2), tipoDescuento, iva: z.string().max(20),
   })).max(300, t('errores.muchasLineas')),
 })
 export type EntradaBorrador = z.input<typeof esquemaBorrador>

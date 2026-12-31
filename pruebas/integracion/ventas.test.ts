@@ -6,7 +6,8 @@ import { entorno } from '@/config/entorno'
 import { conDueno } from '@/db/migrar'
 import { esquemaContacto } from '@/modulos/contactos/esquema'
 import { crearContacto, listarContactos, obtenerContacto } from '@/modulos/contactos/servicio'
-import { asientosDeDocumento, listarAsientos, listarCuentas, mayor, obtenerAsiento, anadirCuenta } from '@/modulos/contabilidad/servicio'
+import { explicar } from '@/modulos/contabilidad/porque'
+import { asientosDeDocumento, datosPorque, listarAsientos, listarCuentas, mayor, obtenerAsiento, anadirCuenta } from '@/modulos/contabilidad/servicio'
 import { hoy, sumarDias } from '@/modulos/dinero/fechas'
 import { crearEmpresa, editarEmpresa } from '@/modulos/empresas/servicio'
 import { comprobarCadena, estadoCadena } from '@/modulos/facturacion/servicio'
@@ -15,6 +16,7 @@ import { borrarEjemplo, crearEjemplo } from '@/modulos/ejemplo/servicio'
 import { borrarPdfs, pdfFactura } from '@/modulos/ventas/pdf'
 import { SinPermiso } from '@/modulos/permisos/calculo'
 import { anadirMiembro, crearPropietario } from '@/modulos/usuarios/servicio'
+import { descuentosDe } from '@/modulos/ventas/textos'
 import { esquemaBorrador, type EntradaBorrador } from '@/modulos/ventas/esquema'
 import { anularCobro, crearSerie, emitirFactura, guardarBorrador, listarFacturas, listarSeries, obtenerFactura, papeleraFactura, registrarCobro, resumenInicio } from '@/modulos/ventas/servicio'
 
@@ -65,6 +67,16 @@ describe('de la factura al saldo a cero', () => {
     const [a] = await asientosDeDocumento(c, id)
     expect(a!.apuntes.map((x) => [x.cuenta, x.debe, x.haber])).toEqual([['43000001', 106000n, 0n], ['47300000', 15000n, 0n], ['70500000', 0n, 100000n], ['47700000', 0n, 21000n]])
     expect((await obtenerAsiento(c, a!.id))!.codigo).toMatch(/-0002$/)
+  })
+
+  it('el tipo de descuento se guarda y se explica, y siempre resta de la venta', async () => {
+    const id = await emitida({ descuento: '10', tipoDescuento: 'pronto_pago', lineas: [linea('100', '1', 'iva21', { tipo: 'producto', descuento: '3', tipoDescuento: 'rappel' }), linea('1', '3', 'iva21', { tipo: 'producto', tipoDescuento: 'rappel' })] })
+    const f = (await obtenerFactura(c, id))!
+    expect([f.tipoDescuento, ...f.lineas.map((l) => l.tipoDescuento)]).toEqual(['pronto_pago', 'rappel', null])
+    expect(descuentosDe(f)).toEqual([['Antes de descuentos', 10300n], ['Rappel por volumen', -300n], ['Descuento por pronto pago del 10 %', -1000n]])
+    const [a] = await asientosDeDocumento(c, id)
+    expect(a!.apuntes.map((x) => [x.cuenta, x.debe, x.haber])).toEqual([['43000001', 10890n, 0n], ['70000000', 0n, 9000n], ['47700000', 0n, 1890n]])
+    expect(explicar(a!, (await datosPorque(c, [id])).get(id)!).notas.join()).toContain('un descuento de 13,00')
   })
 
   it('anular un cobro deja su rastro y devuelve lo pendiente', async () => {

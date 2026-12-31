@@ -30,8 +30,9 @@ Pulsa el nombre de tu empresa, arriba, luego **Ver todas las empresas** y **Crea
 1. Pulsa **Nuevo**, arriba, y elige la factura.
 2. Escribe el cliente. Si no existe, el botón de al lado lo crea sin salir de la factura.
 3. Escribe el concepto, la cantidad y el precio sin IVA. Si el producto está en tu catálogo, elígelo y se rellena solo.
-4. Se guarda sola como **borrador**. Puedes cambiarla o enviarla a la papelera cuando quieras.
-5. Pulsa **Emitir**. Recibe su número y se hace el asiento.
+4. Si haces un descuento, escribe el porcentaje en la línea o, para toda la factura, en **Más opciones**. Al escribirlo aparece **Tipo de descuento**: comercial, pronto pago, rappel, promoción u otro.
+5. Se guarda sola como **borrador**. Puedes cambiarla o enviarla a la papelera cuando quieras.
+6. Pulsa **Emitir**. Recibe su número y se hace el asiento.
 
 **Una factura emitida ya no se puede cambiar.** Es una obligación legal. Se corrige con otra factura, la rectificativa, que llega en la fase 2. Repásala antes de emitir.
 

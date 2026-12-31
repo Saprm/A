@@ -36,12 +36,13 @@ export const guardarBorrador = (c: Contexto, id: string | null, d: DatosBorrador
   if (id && (await bloquear(tx, c, id)).estado !== 'borrador') throw new NoSePuede(t('ventas.yaEmitida'))
   const impuestos = await impuestosDe(tx, d.fecha)
   const retencion = d.retencion ? impuestos.get(d.retencion) : undefined
-  const lineas = d.lineas.map((l) => ({ ...l, ivaPct: impuestos.get(l.iva)?.porcentaje ?? '0' }))
+  const tipoDe = (x: Pick<DatosBorrador, 'descuento' | 'tipoDescuento'>) => (Number(x.descuento) ? x.tipoDescuento ?? 'comercial' : null)
+  const lineas = d.lineas.map((l) => ({ ...l, tipoDescuento: tipoDe(l), ivaPct: impuestos.get(l.iva)?.porcentaje ?? '0' }))
   const { lineas: _, ...campos } = d
   void _
   const retencionPct = retencion?.porcentaje ?? '0'
   const r = calcular(lineas, { ...d, retencionPct })
-  const valores = { ...campos, retencion: retencion?.clave ?? null, retencionPct, base: r.base, cuotaIva: r.cuotaIva, cuotaRetencion: r.cuotaRetencion, total: r.total, actualizadoEn: new Date() }
+  const valores = { ...campos, tipoDescuento: tipoDe(d), retencion: retencion?.clave ?? null, retencionPct, base: r.base, cuotaIva: r.cuotaIva, cuotaRetencion: r.cuotaRetencion, total: r.total, actualizadoEn: new Date() }
   const [doc] = id
     ? await tx.update(documentosVenta).set(valores).where(eq(documentosVenta.id, id)).returning({ id: documentosVenta.id })
     : await tx.insert(documentosVenta).values({ empresaId: c.empresaId, ...valores }).returning({ id: documentosVenta.id })
@@ -67,9 +68,9 @@ export const listarPapelera = (c: Contexto) => conPermiso(c, 'ventas', 'ver', (t
 export const duplicarFactura = (c: Contexto, id: string) => conPermiso(c, 'ventas', 'cambiar', async (tx) => {
   const [d] = await tx.select().from(documentosVenta).where(and(eq(documentosVenta.empresaId, c.empresaId), eq(documentosVenta.id, id)))
   if (!d) throw new NoSePuede(t('ventas.noExiste'))
-  const { contactoId, serieId, descuento, preciosConIva, retencion, formaPago, plazos, notas } = d
+  const { contactoId, serieId, descuento, tipoDescuento, preciosConIva, retencion, formaPago, plazos, notas } = d
   const lineas = await tx.select().from(lineasVenta).where(eq(lineasVenta.documentoId, id)).orderBy(asc(lineasVenta.orden))
-  return { contactoId, serieId, fecha: hoy(), fechaOperacion: null, descuento, preciosConIva, retencion, formaPago, plazos, notas: notas ?? '', lineas: lineas.map(({ productoId, tipo, concepto, cantidad, precio, descuento, iva }) => ({ productoId, tipo, concepto, cantidad, precio, descuento, iva })) }
+  return { contactoId, serieId, fecha: hoy(), fechaOperacion: null, descuento, tipoDescuento, preciosConIva, retencion, formaPago, plazos, notas: notas ?? '', lineas: lineas.map(({ productoId, tipo, concepto, cantidad, precio, descuento, tipoDescuento, iva }) => ({ productoId, tipo, concepto, cantidad, precio, descuento, tipoDescuento, iva })) }
 })
 
 const datosEmpresa = (e: typeof empresas.$inferSelect): Fiscal => ({

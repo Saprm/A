@@ -1,6 +1,6 @@
 import { aCentimos, D, redondear, repartir, sumar, type Numero } from '@/modulos/dinero/calculo'
 import { sumarDias } from '@/modulos/dinero/fechas'
-import type { Situacion, TipoProducto } from './tipos'
+import type { Situacion, TipoDescuento, TipoProducto } from './tipos'
 
 export type LineaCalculo = { cantidad: Numero; precio: Numero; descuento?: Numero; iva: string; ivaPct: Numero; tipo?: TipoProducto }
 export type OpcionesCalculo = { descuento?: Numero; preciosConIva?: boolean; retencionPct?: Numero }
@@ -34,6 +34,26 @@ export function calcular(lineas: LineaCalculo[], o: OpcionesCalculo = {}): Calcu
   const cuotaIva = sumar(grupos.map((g) => g.cuota))
   const cuotaRetencion = redondear(new D(base.toString()).times(o.retencionPct ?? 0).div(100))
   return { importes, bruto, descuento, grupos, base, cuotaIva, cuotaRetencion, total: base + cuotaIva - cuotaRetencion }
+}
+
+export type ResumenDescuentos = { /** Lo que valdría sin descuentos. */ suma: bigint; filas: { tipo: TipoDescuento | null; /** Solo en el de toda la factura. */ pct?: string; importe: bigint }[] }
+
+/**
+ * Descuentos para enseñar encima de la base imponible: los de las líneas, juntos por tipo, y el de toda la factura.
+ * Las facturas emitidas antes de que hubiera tipos se siguen enseñando como se emitieron.
+ */
+export function resumenDescuentos(lineas: { cantidad: Numero; precio: Numero; descuento: Numero; tipoDescuento: TipoDescuento | null; importe: bigint }[], global: { pct: Numero; tipo: TipoDescuento | null; importe: bigint }): ResumenDescuentos {
+  const porTipo = new Map<TipoDescuento, bigint>()
+  let suma = 0n
+  for (const l of lineas) {
+    const entero = l.tipoDescuento ? importeLinea({ cantidad: l.cantidad, precio: l.precio }) : l.importe
+    suma += entero
+    if (l.tipoDescuento && entero !== l.importe) porTipo.set(l.tipoDescuento, (porTipo.get(l.tipoDescuento) ?? 0n) + entero - l.importe)
+  }
+  return { suma, filas: [
+    ...[...porTipo].map(([tipo, importe]) => ({ tipo, importe })),
+    ...(global.importe !== 0n ? [{ tipo: global.tipo, pct: new D(global.pct).toString(), importe: global.importe }] : []),
+  ] }
 }
 
 export type Plazo = { dias: number; pct: string }

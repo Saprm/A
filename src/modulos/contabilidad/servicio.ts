@@ -1,9 +1,10 @@
-import { and, asc, eq, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, sql } from 'drizzle-orm'
 import type { Contexto, Tx } from '@/db/conexion'
-import { apuntes, asientos, contactos, contadores, cuentas, empresas, planCuentas, type TipoAsiento } from '@/db/esquema'
+import { apuntes, asientos, contactos, contadores, cuentas, empresas, lineasVenta, planCuentas, type TipoAsiento } from '@/db/esquema'
 import { sumar } from '@/modulos/dinero/calculo'
 import { conPermiso } from '@/modulos/permisos/servicio'
 import { NoSePuede } from '@/modulos/permisos/calculo'
+import { importeLinea } from '@/modulos/ventas/calculo'
 import { t } from '@/textos'
 import type { DocumentoPorque } from './porque'
 import { RAIZ, subcuenta, type ApunteNuevo } from './calculo'
@@ -159,8 +160,11 @@ export const anadirCuenta = (c: Contexto, d: { codigo: string; nombre: string })
 /** Datos de las facturas que hacen falta para explicar sus asientos. */
 export const datosPorque = (c: Contexto, documentos: string[]) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
   if (!documentos.length) return new Map<string, DocumentoPorque>()
-  const { rows } = await tx.execute<{ id: string; codigo: string; cliente: string; base: string; iva: string; retencion: string; pct: string; pendiente: string; desglose: DocumentoPorque['desglose'] }>(sql`
-    select d.id, d.codigo, v.cliente, d.base, d.cuota_iva as iva, d.cuota_retencion as retencion, d.retencion_pct as pct, v.pendiente, d.desglose
+  const { rows } = await tx.execute<{ id: string; codigo: string; cliente: string; base: string; iva: string; retencion: string; pct: string; pendiente: string; conIva: boolean; desglose: DocumentoPorque['desglose'] }>(sql`
+    select d.id, d.codigo, v.cliente, d.base, d.cuota_iva as iva, d.cuota_retencion as retencion, d.retencion_pct as pct, v.pendiente, d.precios_con_iva as "conIva", d.desglose
     from documentos_venta d join ventas_resumen v on v.id = d.id where d.id = any(${`{${[...new Set(documentos)].join(',')}}`}::uuid[])`)
-  return new Map(rows.map((r): [string, DocumentoPorque] => [r.id, { codigo: r.codigo, cliente: r.cliente, base: BigInt(r.base), cuotaIva: BigInt(r.iva), cuotaRetencion: BigInt(r.retencion), retencionPct: r.pct, pendiente: BigInt(r.pendiente), desglose: r.desglose }]))
+  const lineas = Map.groupBy(await tx.select().from(lineasVenta).where(inArray(lineasVenta.documentoId, rows.map((r) => r.id))), (l) => l.documentoId)
+  // Todo lo descontado: lo que valdrían las líneas enteras, menos lo que se ha facturado
+  const descuento = (r: (typeof rows)[number]) => (lineas.get(r.id) ?? []).reduce((s, l) => s + importeLinea({ cantidad: l.cantidad, precio: l.precio }), 0n) - BigInt(r.base) - (r.conIva ? BigInt(r.iva) : 0n)
+  return new Map(rows.map((r): [string, DocumentoPorque] => [r.id, { descuento: descuento(r), codigo: r.codigo, cliente: r.cliente, base: BigInt(r.base), cuotaIva: BigInt(r.iva), cuotaRetencion: BigInt(r.retencion), retencionPct: r.pct, pendiente: BigInt(r.pendiente), desglose: r.desglose }]))
 })

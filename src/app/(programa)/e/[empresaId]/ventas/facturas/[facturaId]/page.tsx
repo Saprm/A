@@ -15,6 +15,7 @@ import { puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
 import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
 import { situacion } from '@/modulos/ventas/calculo'
 import { obtenerFactura, type Factura } from '@/modulos/ventas/servicio'
+import { descuentosDe } from '@/modulos/ventas/textos'
 import type { Fiscal } from '@/modulos/ventas/tipos'
 import { fechaHora, t } from '@/textos'
 import { AnularCobro, Cobrar } from '../controles'
@@ -36,9 +37,9 @@ export default async function PaginaFactura({ params, searchParams }: { params: 
         <Editor empresaId={empresaId} id={f.id} cliente={f.contacto && { id: f.contacto.id, nombre: f.contacto.razonSocial }} series={series} impuestos={impuestos} administra={puedeTodo(rol, 'ajustes')}
           faltas={f.faltas.map((cual) => ({ cual, texto: t(`faltas.${cual}`, { fecha: f.serie.ultimaFecha ? fecha(f.serie.ultimaFecha) : '' }) }))}
           inicial={{
-            contactoId: f.contactoId, serieId: f.serieId, fecha: f.fecha, fechaOperacion: f.fechaOperacion, descuento: Number(f.descuento) ? paraEditar(f.descuento) : '', preciosConIva: f.preciosConIva, retencion: f.retencion, formaPago: f.formaPago,
+            contactoId: f.contactoId, serieId: f.serieId, fecha: f.fecha, fechaOperacion: f.fechaOperacion, descuento: Number(f.descuento) ? paraEditar(f.descuento) : '', tipoDescuento: f.tipoDescuento, preciosConIva: f.preciosConIva, retencion: f.retencion, formaPago: f.formaPago,
             plazos: f.plazos.map((p) => ({ ...p, pct: paraEditar(p.pct) })), notas: f.notas ?? '',
-            lineas: f.lineas.map((l) => ({ productoId: l.productoId, tipo: l.tipo, concepto: l.concepto, cantidad: paraEditar(l.cantidad), precio: paraEditar(l.precio, 2), descuento: Number(l.descuento) ? paraEditar(l.descuento) : '', iva: l.iva })),
+            lineas: f.lineas.map((l) => ({ productoId: l.productoId, tipo: l.tipo, concepto: l.concepto, cantidad: paraEditar(l.cantidad), precio: paraEditar(l.precio, 2), descuento: Number(l.descuento) ? paraEditar(l.descuento) : '', tipoDescuento: l.tipoDescuento, iva: l.iva })),
           }} />
       </div>
     )
@@ -90,7 +91,7 @@ async function Ficha({ f, empresaId, contexto, cambia, contable, recien }: { f: 
           </section>
           <Panel>
             <dl className="flex flex-col gap-1.5 tabular-nums">{([
-              ...f.desglose.flatMap((g) => [[t('ventas.baseDe', { iva: g.nombre }), BigInt(g.base)], ...(g.mencion ? [] : [[g.nombre, BigInt(g.cuota)]])]), ...(f.cuotaRetencion ? [[t('ventas.retencionDe', { pct: numero(f.retencionPct) }), -f.cuotaRetencion]] : []),
+              ...descuentosDe(f), ...f.desglose.flatMap((g) => [[t('ventas.baseDe', { iva: g.nombre }), BigInt(g.base)], ...(g.mencion ? [] : [[g.nombre, BigInt(g.cuota)]])]), ...(f.cuotaRetencion ? [[t('ventas.retencionDe', { pct: numero(f.retencionPct) }), -f.cuotaRetencion]] : []),
             ] as [string, bigint][]).map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt className="text-suave">{k}</dt><dd>{euros(v)}</dd></div>)}</dl>
             {f.vencimientos.length > 0 && <><h3 className="mt-4 mb-1 font-semibold">{t('ventas.vencimientos')}</h3>
               <ul className="tabular-nums">{f.vencimientos.map((v, i) => <li key={i} className="flex justify-between gap-4 py-0.5"><span>{fecha(v.fecha)}</span><span className={v.pendiente ? '' : 'text-suave'}>{v.pendiente ? euros(v.pendiente) : t('situaciones.cobrada')}</span></li>)}</ul></>}

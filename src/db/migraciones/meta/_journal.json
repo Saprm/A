@@ -36,6 +36,13 @@
       "when": 1798727074282,
       "tag": "0004_plan_cuentas",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798741806095,
+      "tag": "0005_tipo_descuento",
+      "breakpoints": true
     }
   ]
 }

@@ -10,6 +10,8 @@
 | Datos del registro de alta y su huella (Orden HAC/1177/2024, art. 13). La huella coincide con el ejemplo publicado | `modulos/facturacion` | [Agencia Tributaria](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/cuestiones-generales/contenido-registro-facturacion-alta_.html) | 31/12/2026 |
 | Cuadro de cuentas de pymes (RD 1515/2007, cuarta parte) | `0004_plan_cuentas.sql` | [BOE, texto consolidado](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 31/12/2026 |
 | Cuadro de cuentas normal (RD 1514/2007, cuarta parte) | `0004_plan_cuentas.sql` | [BOE, texto consolidado](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19884-consolidado.pdf) | 31/12/2026 |
+| Los descuentos concedidos antes o en el momento de la venta no entran en la base del IVA (art. 78.Tres.2.º de la Ley 37/1992) | `modulos/ventas/calculo.ts` | [BOE, texto consolidado](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 31/12/2026 |
+| La cuenta 706 es para descuentos por pronto pago «no incluidos en factura»; la 709, para rappels (RD 1515/2007, quinta parte) | `modulos/contabilidad` | [BOE, texto consolidado](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 31/12/2026 |
 
 ## Sin fuente oficial
 

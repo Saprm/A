@@ -119,7 +119,7 @@
     "plan": "Plan de cuentas", "longitud_cuenta": "Cifras de cada cuenta", "iban": "IBAN", "logo": "Logo", "color_factura": "Color de la factura", "pie_factura": "Texto al pie de la factura", "es_ejemplo": "Empresa de ejemplo",
     "es_cliente": "Cliente", "es_proveedor": "Proveedor", "forma_pago": "Forma de pago", "dias_vencimiento": "Días para pagar", "retencion": "Retención", "etiquetas": "Etiquetas", "notas": "Notas", "cuenta_cliente": "Cuenta contable",
     "referencia": "Referencia", "nombre": "Nombre", "descripcion": "Descripción", "precio": "Precio", "iva": "IVA", "codigo": "Código", "activa": "Activa", "prefijo": "Prefijo", "predeterminada": "Es la habitual", "ultima_fecha": "Fecha de la última emitida",
-    "estado": "Estado", "anio": "Año", "numero": "Número", "fecha": "Fecha", "fecha_operacion": "Fecha de la operación", "descuento": "Descuento (%)", "precios_con_iva": "Precios con IVA incluido", "retencion_pct": "Retención (%)", "plazos": "Vencimientos",
+    "estado": "Estado", "anio": "Año", "numero": "Número", "fecha": "Fecha", "fecha_operacion": "Fecha de la operación", "descuento": "Descuento (%)", "tipo_descuento": "Tipo de descuento", "precios_con_iva": "Precios con IVA incluido", "retencion_pct": "Retención (%)", "plazos": "Vencimientos",
     "base": "Base imponible", "cuota_iva": "IVA", "cuota_retencion": "Retención", "total": "Total", "desglose": "Desglose de IVA", "emisor": "Datos del emisor", "cliente": "Datos del cliente", "emitida_en": "Emitida", "orden": "Posición", "concepto": "Concepto",
     "cantidad": "Cantidad", "iva_pct": "IVA (%)", "importe": "Importe", "medio": "Dónde entró", "anulado_en": "Anulado", "contacto_id": "Contacto", "serie_id": "Serie", "documento_id": "Factura", "producto_id": "Producto", "asiento_id": "Asiento", "asiento_anulacion_id": "Asiento de anulación"
   },
@@ -186,6 +186,7 @@
     "buscarCliente": "Escribe el nombre o el NIF", "crearCliente": "Crear contacto nuevo", "serie": "Serie", "fechaOperacion": "Fecha de la operación", "fechaOperacionAyuda": "Solo si es distinta de la fecha de la factura.", "retencion": "Retención de IRPF", "sinRetencion": "Sin retención", "formaPago": "Forma de pago",
     "detalle": "{cantidad} × {precio} €, IVA {iva} %", "detalleDto": "{cantidad} × {precio} €, descuento {dto} %, IVA {iva} %",
     "lineas": "Líneas", "concepto": "Concepto", "conceptoAyuda": "Escribe el concepto o busca un producto", "cantidad": "Cantidad", "precio": "Precio", "descuento": "Dto. %", "iva": "IVA", "importe": "Importe", "anadirLinea": "Añadir línea", "quitarLinea": "Quitar la línea {n}", "linea": "Línea {n}", "tipoLinea": "Tipo",
+    "tipoDescuento": "Tipo de descuento", "sinDescuento": "Antes de descuentos",
     "opciones": "Más opciones", "descuentoGlobal": "Descuento en toda la factura (%)", "preciosConIva": "Los precios ya llevan el IVA", "notas": "Notas para el cliente", "notasAyuda": "Aparecen en la factura.",
     "vencimientos": "Vencimientos", "plazoDias": "Días desde la factura", "plazoPct": "Porcentaje", "anadirPlazo": "Añadir vencimiento", "quitarPlazo": "Quitar el vencimiento {n}", "plazo": "Vencimiento {n}",
     "suma": "Suma", "base": "Base imponible", "baseDe": "Base al {iva}", "cuotaDe": "Cuota de {iva}", "retencionDe": "Retención {pct} %", "totalPagar": "Total",
@@ -197,6 +198,9 @@
   "faltas": {
     "cliente": "Elegir un cliente.", "clienteDatos": "Completar el NIF y el domicilio del cliente.", "empresaDatos": "Completar el NIF y el domicilio de tu empresa.", "lineas": "Añadir al menos una línea.", "conceptos": "Escribir el concepto de todas las líneas.", "total": "Que el total sea mayor que cero.",
     "fechaFutura": "Poner una fecha que no sea futura.", "fechaAnterior": "Poner una fecha igual o posterior al {fecha}, que es la de la última factura emitida en esta serie. La ley pide que números y fechas vayan en el mismo orden.", "impuesto": "Elegir un IVA que esté vigente en la fecha de la factura.", "fechaOperacion": "Que la fecha de la operación no sea posterior a la de la factura.", "completar": "Completar"
+  },
+  "descuentos": {
+    "comercial": "Descuento comercial", "pronto_pago": "Descuento por pronto pago", "rappel": "Rappel por volumen", "promocion": "Descuento por promoción", "otro": "Otro descuento"
   },
   "cobros": {
     "titulo": "Cobros", "registrar": "Registrar un cobro", "guardar": "Registrar el cobro", "guardando": "Registrando…", "fecha": "Fecha", "importe": "Importe", "importeAyuda": "Quedan por cobrar {pendiente}. Si solo ha pagado una parte, escribe esa parte.", "medio": "Dónde ha entrado el dinero", "ninguno": "Todavía no hay cobros.", "anular": "Anular", "anularDe": "Anular el cobro de {importe}",
@@ -221,6 +225,7 @@
     "factura_que": "El {fecha} emitiste la factura {codigo} a {cliente}. Le has vendido por {base} más {iva} de IVA.", "factura_que_ret": "El {fecha} emitiste la factura {codigo} a {cliente}. Le has vendido por {base} más {iva} de IVA, y el cliente te retiene {retencion} de IRPF.",
     "factura_cliente": "Es lo que te debe {cliente}. Va al Debe porque es un derecho a cobrar, algo que tienes a tu favor. Sale de sumar la base y el IVA: {base} + {iva} = {importe}.", "factura_cliente_ret": "Es lo que te debe {cliente}. Va al Debe porque es un derecho a cobrar, algo que tienes a tu favor. Sale de la base más el IVA, menos la retención: {base} + {iva} − {retencion} = {importe}.",
     "factura_retencion": "Es el IRPF que tu cliente no te paga a ti, sino que lo ingresa en Hacienda a tu nombre. Va al Debe porque es dinero tuyo pagado por adelantado. Es el {pct} % de {base}.",
+    "factura_descuento": "La factura lleva un descuento de {descuento}. No aparece en ninguna cuenta porque ya está restado de la venta: se hace así con todos los descuentos que van dentro de la factura, sean del tipo que sean. Los que se conceden después de emitirla sí tienen cuenta propia: la 706 si son por pronto pago y la 709 si son rappels.",
     "factura_ventas": "Son los productos que has vendido, sin IVA. Va al Haber porque es un ingreso: es el origen de lo que te deben.", "factura_servicios": "Son los servicios que has prestado, sin IVA. Va al Haber porque es un ingreso: es el origen de lo que te deben.",
     "factura_iva": "Es el IVA que cobras a tu cliente. No es tuyo: se lo debes a Hacienda, y por eso va al Haber, donde están las deudas. Sale de {detalle}.", "factura_despues": "Cuando {cliente} te pague, se hará otro asiento: el dinero entrará en el banco o en la caja y esta deuda se irá quedando a cero.",
     "cobro_que": "El {fecha} has cobrado {importe} de la factura {codigo}, de {cliente}.", "cobro_tesoreria_banco": "El dinero ha entrado en el banco. Va al Debe porque lo que tienes ha aumentado.", "cobro_tesoreria_caja": "El dinero ha entrado en la caja. Va al Debe porque lo que tienes ha aumentado.",
@@ -248,7 +253,7 @@
   },
   "pdf": {
     "factura": "Factura", "borrador": "BORRADOR SIN VALOR", "numero": "Número", "fecha": "Fecha", "fechaOperacion": "Fecha de la operación", "de": "De", "para": "Para", "nif": "NIF", "concepto": "Concepto", "cantidad": "Cantidad", "precio": "Precio", "precioConIva": "Precio con IVA", "descuento": "Dto.", "iva": "IVA", "importe": "Importe",
-    "suma": "Suma", "descuentoGlobal": "Descuento {pct} %", "base": "Base imponible", "tipo": "Tipo", "cuota": "Cuota", "retencion": "Retención IRPF {pct} %", "total": "Total a pagar", "vencimientos": "Vencimientos", "formaPago": "Forma de pago", "iban": "IBAN", "notas": "Notas", "pagina": "Página {n} de {de}", "exenta": "Exenta", "ivaIncluido": "Los precios y los importes de las líneas llevan el IVA incluido."
+    "suma": "Suma", "descuentoGlobal": "Descuento {pct} %", "descuentoTipoGlobal": "{tipo} del {pct} %", "base": "Base imponible", "tipo": "Tipo", "cuota": "Cuota", "retencion": "Retención IRPF {pct} %", "total": "Total a pagar", "vencimientos": "Vencimientos", "formaPago": "Forma de pago", "iban": "IBAN", "notas": "Notas", "pagina": "Página {n} de {de}", "exenta": "Exenta", "ivaIncluido": "Los precios y los importes de las líneas llevan el IVA incluido."
   },
   "noEncontrado": { "titulo": "Esta pantalla no existe o no tienes acceso", "texto": "Puede que la dirección esté mal escrita o que la empresa esté en la papelera.", "boton": "Ir al inicio" },
   "fallo": { "titulo": "Esta pantalla ha fallado", "texto": "Tus datos guardados no se han perdido. Vuelve a intentarlo. Si sigue igual, cuéntaselo a Claude.", "boton": "Volver a intentarlo" }

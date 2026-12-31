@@ -5,7 +5,7 @@ import { t } from '@/textos'
 import { RAIZ } from './calculo'
 import type { ApunteLista, AsientoLista } from './servicio'
 
-export type DocumentoPorque = { codigo: string; cliente: string; base: bigint; cuotaIva: bigint; cuotaRetencion: bigint; retencionPct: string; pendiente: bigint; desglose: GrupoIva[] }
+export type DocumentoPorque = { codigo: string; cliente: string; base: bigint; cuotaIva: bigint; cuotaRetencion: bigint; retencionPct: string; pendiente: bigint; descuento: bigint; desglose: GrupoIva[] }
 export type Porque = { que: string; cuentas: (ApunteLista & { texto: string })[]; notas: string[]; despues: string }
 
 /** «¿Por qué?»: textos fijos con los datos reales, sin IA (apartado 7.4). */
@@ -31,6 +31,6 @@ export function explicar(a: AsientoLista, d: DocumentoPorque): Porque {
     : [t('asientos.anulacion_que', comun), t('asientos.anulacion_despues')]
   return {
     que, despues, cuentas: a.apuntes.map((x) => ({ ...x, texto: texto(x) })),
-    notas: [t('asientos.cuadra', { total: euros(sumar(a.apuntes.map((x) => x.debe))) }), ...(a.tipo === 'cobro' ? [t('asientos.cobro_ingreso')] : [])],
+    notas: [t('asientos.cuadra', { total: euros(sumar(a.apuntes.map((x) => x.debe))) }), ...(a.tipo === 'factura_emitida' && d.descuento > 0n ? [t('asientos.factura_descuento', { descuento: euros(d.descuento) })] : []), ...(a.tipo === 'cobro' ? [t('asientos.cobro_ingreso')] : [])],
   }
 }

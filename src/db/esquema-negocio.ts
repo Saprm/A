@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 import {
   bigint, bigserial, boolean, check, date, foreignKey, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, unique, uuid,
 } from 'drizzle-orm/pg-core'
-import { FORMAS_PAGO, MEDIOS_COBRO, TIPOS_CONTACTO, TIPOS_PRODUCTO } from '../modulos/ventas/tipos'
+import { FORMAS_PAGO, MEDIOS_COBRO, TIPOS_CONTACTO, TIPOS_DESCUENTO, TIPOS_PRODUCTO } from '../modulos/ventas/tipos'
 import type { Fiscal, GrupoIva } from '../modulos/ventas/tipos'
 import { empresas } from './esquema'
 
@@ -185,6 +185,8 @@ export const documentosVenta = pgTable('documentos_venta', {
   fechaOperacion: date('fecha_operacion'),
   contactoId: uuid('contacto_id'),
   descuento: porcentaje('descuento').notNull().default('0'),
+  /** Vacío si no hay descuento, o en facturas anteriores a que se pudiera elegir. */
+  tipoDescuento: text('tipo_descuento', { enum: TIPOS_DESCUENTO }),
   preciosConIva: boolean('precios_con_iva').notNull().default(false),
   retencion: text('retencion'),
   retencionPct: porcentaje('retencion_pct').notNull().default('0'),
@@ -233,6 +235,8 @@ export const lineasVenta = pgTable('lineas_venta', {
   cantidad: decimal('cantidad').notNull(),
   precio: decimal('precio').notNull(),
   descuento: porcentaje('descuento').notNull().default('0'),
+  /** Vacío si no hay descuento, o en facturas anteriores a que se pudiera elegir. */
+  tipoDescuento: text('tipo_descuento', { enum: TIPOS_DESCUENTO }),
   iva: text('iva').notNull(),
   ivaPct: porcentaje('iva_pct').notNull(),
   importe: centimos('importe').notNull(),

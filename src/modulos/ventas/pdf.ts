@@ -8,6 +8,7 @@ import { fecha } from '@/modulos/dinero/fechas'
 import { ibanEnGrupos } from '@/modulos/iban'
 import { t } from '@/textos'
 import type { Factura } from './servicio'
+import { descuentosDe } from './textos'
 import type { Fiscal } from './tipos'
 
 const A4 = { ancho: 595.28, alto: 841.89 }
@@ -97,10 +98,8 @@ export async function dibujarPdf(f: Factura): Promise<Buffer> {
   // Totales
   const xt = MARGEN + ANCHO - 250
   const exentas = [...new Set(f.desglose.map((g) => g.mencion).filter(Boolean) as string[])]
-  const suma = f.lineas.reduce((s, l) => s + l.importe, 0n)
-  const conGlobal = Number(f.descuento) !== 0
   const filas: [string, string][] = [
-    ...(conGlobal ? [[t('pdf.suma'), importe(suma)], [t('pdf.descuentoGlobal', { pct: numero(f.descuento) }), importe(-(suma - f.base - (f.preciosConIva ? f.cuotaIva : 0n)))]] as [string, string][] : []),
+    ...descuentosDe(f).map(([k, v]): [string, string] => [k, importe(v)]),
     ...f.desglose.flatMap((g): [string, string][] => [
       [f.desglose.length > 1 || g.mencion ? `${t('pdf.base')} (${g.mencion ? t('pdf.exenta').toLowerCase() : `${numero(g.pct)} %`})` : t('pdf.base'), importe(BigInt(g.base))],
       ...(g.mencion ? [] : [[`${t('pdf.iva')} ${numero(g.pct)} %`, importe(BigInt(g.cuota))]] as [string, string][]),

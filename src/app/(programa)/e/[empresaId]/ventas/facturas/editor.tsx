@@ -12,10 +12,11 @@ import { Formulario } from '@/componentes/formulario'
 import { Girando } from '@/componentes/movimiento'
 import { Aviso, Boton, cx, estiloBoton, estiloEntrada, Panel } from '@/componentes/ui'
 import { D, euros, importe, leerNumero, numero, paraEditar } from '@/modulos/dinero/calculo'
-import { calcular } from '@/modulos/ventas/calculo'
+import { calcular, resumenDescuentos } from '@/modulos/ventas/calculo'
 import type { EntradaBorrador } from '@/modulos/ventas/esquema'
-import { FORMAS_PAGO, TIPOS_PRODUCTO, type TipoProducto } from '@/modulos/ventas/tipos'
+import { FORMAS_PAGO, TIPOS_DESCUENTO, TIPOS_PRODUCTO, type TipoDescuento, type TipoProducto } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
+import { filasDescuentos } from '@/modulos/ventas/textos'
 import { datosCliente, emitir, guardar, papelera, type ClienteElegido, type Guardado } from './acciones'
 
 type Impuesto = { clave: string; clase: 'iva' | 'retencion'; nombre: string; porcentaje: string; mencion: string | null; desde: string; hasta: string | null }
@@ -109,6 +110,8 @@ export function Editor({ empresaId, id: idInicial, inicial, cliente: clienteInic
   const cifra = (v: string) => leerNumero(v)?.toString() ?? '0'
   const calculo = calcular(d.lineas.map((l) => ({ ...l, cantidad: cifra(l.cantidad), precio: cifra(l.precio), descuento: cifra(l.descuento), ivaPct: pct(l.iva) })),
     { descuento: cifra(d.descuento), preciosConIva: d.preciosConIva, retencionPct: pct(d.retencion) })
+  const descuentos = resumenDescuentos(d.lineas.map((l, i) => ({ cantidad: cifra(l.cantidad), precio: cifra(l.precio), descuento: cifra(l.descuento), tipoDescuento: l.tipoDescuento ?? 'comercial', importe: calculo.importes[i]! })),
+    { pct: cifra(d.descuento), tipo: d.tipoDescuento ?? 'comercial', importe: calculo.descuento })
   const grupos = calculo.grupos.filter((g) => g.base !== 0n || calculo.grupos.length === 1)
 
   const linea = (i: number, x: Partial<Linea>) => cambiar({ lineas: ultimo.current.lineas.map((l, j) => (j === i ? { ...l, ...x } : l)) })
@@ -190,6 +193,7 @@ export function Editor({ empresaId, id: idInicial, inicial, cliente: clienteInic
                   <p className="col-span-5 flex min-h-10 items-center justify-end font-medium tabular-nums lg:col-span-1"><span className="sr-only">{t('ventas.importe')}: </span>{euros(calculo.importes[i]!)}</p>
                   <button type="button" aria-label={t('ventas.quitarLinea', { n: i + 1 })} onClick={() => cambiar({ lineas: d.lineas.length > 1 ? d.lineas.filter((x) => x.k !== l.k) : [vacia()] })} className="grid min-h-10 place-items-center rounded-full text-suave pulsable hover:bg-tinte hover:text-error"><Trash2 size={16} aria-hidden /></button>
                 </div>
+                {Number(cifra(l.descuento)) > 0 && <ElegirDescuento id={`descuento-tipo-${l.k}`} valor={l.tipoDescuento} alElegir={(tipoDescuento) => linea(i, { tipoDescuento })} className="mt-2 lg:justify-end lg:pr-12" />}
                 {fallos.map((f) => <Error_ key={f}>{f}</Error_>)}
               </div>
             )
@@ -204,7 +208,8 @@ export function Editor({ empresaId, id: idInicial, inicial, cliente: clienteInic
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label htmlFor="formaPago" className={etiqueta}>{t('ventas.formaPago')}</label><select id="formaPago" value={d.formaPago} onChange={(e) => cambiar({ formaPago: e.target.value as Estado['formaPago'] })} className={estiloEntrada}>{FORMAS_PAGO.map((x) => <option key={x} value={x}>{t(`formasPago.${x}`)}</option>)}</select></div>
             <div><label htmlFor="retencion" className={etiqueta}>{t('ventas.retencion')}</label><select id="retencion" value={d.retencion ?? ''} onChange={(e) => cambiar({ retencion: e.target.value || null })} className={estiloEntrada}><option value="">{t('ventas.sinRetencion')}</option>{retenciones.map((x) => <option key={x.clave} value={x.clave}>{x.nombre}</option>)}</select></div>
-            <div><label htmlFor="descuento" className={etiqueta}>{t('ventas.descuentoGlobal')}</label><input id="descuento" inputMode="decimal" autoComplete="off" value={d.descuento} placeholder="0" aria-invalid={err('descuento') ? true : undefined} onChange={(e) => cambiar({ descuento: e.target.value })} className={estiloEntrada} /><Error_>{err('descuento')}</Error_></div>
+            <div><label htmlFor="descuento" className={etiqueta}>{t('ventas.descuentoGlobal')}</label><input id="descuento" inputMode="decimal" autoComplete="off" value={d.descuento} placeholder="0" aria-invalid={err('descuento') ? true : undefined} onChange={(e) => cambiar({ descuento: e.target.value })} className={estiloEntrada} /><Error_>{err('descuento')}</Error_>
+              {Number(cifra(d.descuento)) > 0 && <ElegirDescuento id="descuento-tipo" valor={d.tipoDescuento} alElegir={(tipoDescuento) => cambiar({ tipoDescuento })} className="mt-2" />}</div>
             <div><label htmlFor="operacion" className={etiqueta}>{t('ventas.fechaOperacion')}</label><input id="operacion" type="date" value={d.fechaOperacion ?? ''} onChange={(e) => cambiar({ fechaOperacion: e.target.value || null })} className={estiloEntrada} aria-describedby="operacion-ayuda" /><p id="operacion-ayuda" className="mt-1 text-sm text-suave">{t('ventas.fechaOperacionAyuda')}</p></div>
             <label className="flex min-h-10 items-center gap-2.5 sm:col-span-2"><input type="checkbox" checked={d.preciosConIva} onChange={(e) => cambiar({ preciosConIva: e.target.checked })} className="size-5 accent-principal" />{t('ventas.preciosConIva')}</label>
             <fieldset className="sm:col-span-2"><legend className="mb-1.5 font-medium">{t('ventas.vencimientos')}</legend>
@@ -230,7 +235,7 @@ export function Editor({ empresaId, id: idInicial, inicial, cliente: clienteInic
         <div className="flex flex-col gap-4 lg:sticky lg:top-5 lg:col-span-2">
           <Panel>
             <dl className="flex flex-col gap-1.5 tabular-nums">
-              {calculo.descuento !== 0n && <><Suma k={t('ventas.suma')} v={calculo.bruto} /><Suma k={t('pdf.descuentoGlobal', { pct: numero(cifra(d.descuento)) })} v={-calculo.descuento} /></>}
+              {filasDescuentos(descuentos).map(([k, v]) => <Suma key={k} k={k} v={v} />)}
               {grupos.map((g) => { const n = ivas.find((x) => x.clave === g.iva)?.nombre ?? ''; return <Fragment key={g.iva}><Suma k={grupos.length > 1 ? t('ventas.baseDe', { iva: n }) : t('ventas.base')} v={g.base} /><Suma k={n} v={g.cuota} /></Fragment> })}
               {calculo.cuotaRetencion !== 0n && <Suma k={t('ventas.retencionDe', { pct: numero(pct(d.retencion)) })} v={-calculo.cuotaRetencion} />}
             </dl>
@@ -258,5 +263,10 @@ export function Editor({ empresaId, id: idInicial, inicial, cliente: clienteInic
     </>
   )
 }
+
+const ElegirDescuento = ({ id, valor, alElegir, className }: { id: string; valor?: TipoDescuento | null; alElegir: (x: TipoDescuento) => void; className: string }) => (
+  <div className={cx('flex animate-aparecer flex-wrap items-center gap-x-3 gap-y-1', className)}><label htmlFor={id} className="text-sm text-suave">{t('ventas.tipoDescuento')}</label>
+    <select id={id} value={valor ?? 'comercial'} onChange={(e) => alElegir(e.target.value as TipoDescuento)} className={cx(estiloEntrada, 'w-auto min-w-0 px-2')}>{TIPOS_DESCUENTO.map((x) => <option key={x} value={x}>{t(`descuentos.${x}`)}</option>)}</select></div>
+)
 
 const Suma = ({ k, v }: { k: string; v: bigint }) => <div className="flex justify-between gap-4"><dt className="text-suave">{k}</dt><dd>{euros(v)}</dd></div>

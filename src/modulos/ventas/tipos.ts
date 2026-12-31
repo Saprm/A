@@ -3,6 +3,9 @@ export const TIPOS_CONTACTO = ['empresa', 'autonomo', 'particular'] as const
 export const TIPOS_PRODUCTO = ['producto', 'servicio'] as const
 export const FORMAS_PAGO = ['transferencia', 'efectivo', 'tarjeta', 'domiciliacion'] as const
 export const MEDIOS_COBRO = ['banco', 'caja'] as const
+/** El primero es el que se propone. Dentro de la factura, todos se contabilizan igual: restan de la venta. */
+export const TIPOS_DESCUENTO = ['comercial', 'pronto_pago', 'rappel', 'promocion', 'otro'] as const
+export type TipoDescuento = (typeof TIPOS_DESCUENTO)[number]
 export type TipoContacto = (typeof TIPOS_CONTACTO)[number]
 export type TipoProducto = (typeof TIPOS_PRODUCTO)[number]
 export type FormaPago = (typeof FORMAS_PAGO)[number]

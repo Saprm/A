@@ -40,3 +40,4 @@
 | 31/12/2026 | Solo se pueden borrar de verdad las empresas de ejemplo | Las demás van a la papelera | Sí |
 | 31/12/2026 | Las tablas que solo admiten añadir (asientos, apuntes, registros) no van al historial | Ya no se pueden cambiar ni borrar: el historial repetiría lo mismo | Sí |
 | 31/12/2026 | El cuadro oficial de cuentas se muestra plegado por grupos | Son entre 779 y 913 cuentas | Sí |
+| 31/12/2026 | Se puede elegir el tipo de descuento (comercial, pronto pago, rappel, promoción u otro) en cada línea y en toda la factura. Sale en el resumen, en la ficha y en el PDF, y no cambia el asiento | Lo pidió el usuario. El apartado 7 de la especificación dice que el descuento dentro de la factura reduce el ingreso, y que las cuentas 706 y 709 son para los concedidos después | Sí |

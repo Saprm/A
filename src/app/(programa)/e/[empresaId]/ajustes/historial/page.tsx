@@ -6,6 +6,7 @@ import { euros } from '@/modulos/dinero/calculo'
 import { fecha as fechaDia } from '@/modulos/dinero/fechas'
 import { ROLES, TIPOS_EMPRESA, type Rol, type TipoEmpresa } from '@/modulos/empresas/tipos'
 import { listarHistorial } from '@/modulos/historial/servicio'
+import type { TipoDescuento } from '@/modulos/ventas/tipos'
 import { exigirAjustes } from '@/modulos/sesion/servicio'
 import { fechaHora, t, type ClaveTexto } from '@/textos'
 
@@ -19,6 +20,7 @@ function valor(campo: string, v: unknown) {
   if (v === null || v === undefined || v === '') return <em className="text-suave">{t('historial.vacioValor')}</em>
   if (campo === 'rol' && ROLES.includes(v as Rol)) return t(`roles.${v as Rol}`)
   if (campo === 'tipo' && TIPOS_EMPRESA.includes(v as TipoEmpresa)) return t(`tipos.${v as TipoEmpresa}`)
+  if (campo === 'tipo_descuento') return t(`descuentos.${v as TipoDescuento}`)
   if (typeof v === 'boolean') return t(v ? 'comun.si' : 'comun.no')
   if (campo.startsWith('fecha') || campo === 'ultima_fecha') return fechaDia(String(v))
   if (IMPORTES.includes(campo)) return euros(BigInt(v as number))

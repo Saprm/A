@@ -3,7 +3,8 @@ import { asientoCobro, asientoFactura, cuadra, subcuenta } from '@/modulos/conta
 import { aCentimos, euros, leerNumero, numero, repartir, sumar } from '@/modulos/dinero/calculo'
 import { esFecha, hoy, mesAnterior, sumarDias } from '@/modulos/dinero/fechas'
 import { huellaAlta, importeRegistro, momentoConHuso } from '@/modulos/facturacion/calculo'
-import { calcular, calcularVencimientos, pendientes, situacion, type LineaCalculo } from '@/modulos/ventas/calculo'
+import { calcular, calcularVencimientos, importeLinea, pendientes, resumenDescuentos, situacion, type LineaCalculo } from '@/modulos/ventas/calculo'
+import { filasDescuentos } from '@/modulos/ventas/textos'
 
 const l = (cantidad: string, precio: string, ivaPct: string, descuento = '0', tipo: 'producto' | 'servicio' = 'servicio'): LineaCalculo => ({ cantidad, precio, descuento, iva: `iva${ivaPct}`, ivaPct, tipo })
 const cuentas = { cliente: '430', retenciones: '473', ventas: '700', servicios: '705', iva: '477' }
@@ -51,6 +52,14 @@ describe('factura', () => {
     const r = calcular([l('1', '100', '21'), l('1', '50', '10')], { descuento: '10' })
     expect(r.grupos.map((g) => g.base)).toEqual([9000n, 4500n])
     expect(r.descuento).toBe(1500n)
+  })
+  it('el resumen junta los descuentos de las líneas por tipo y separa el de toda la factura', () => {
+    const lineas = [['100', '1', '3', 'comercial'], ['1', '50', '10', 'rappel'], ['1', '10', '10', 'comercial'], ['1', '20', '0', null]] as const
+    const d = lineas.map(([cantidad, precio, descuento, tipoDescuento]) => ({ cantidad, precio, descuento, tipoDescuento, importe: importeLinea({ cantidad, precio, descuento }) }))
+    const r = resumenDescuentos(d, { pct: '2', tipo: 'pronto_pago', importe: 342n })
+    expect(r).toEqual({ suma: 18000n, filas: [{ tipo: 'comercial', importe: 400n }, { tipo: 'rappel', importe: 500n }, { tipo: 'pronto_pago', pct: '2', importe: 342n }] })
+    expect(filasDescuentos(r)[3]).toEqual(['Descuento por pronto pago del 2 %', -342n])
+    expect(filasDescuentos(resumenDescuentos([d[3]!], { pct: '0', tipo: null, importe: 0n }))).toEqual([])
   })
   it('con precios que llevan IVA, el total es el mostrado', () => {
     const r = calcular([l('1', '10', '21'), l('1', '9.99', '10')], { preciosConIva: true })
