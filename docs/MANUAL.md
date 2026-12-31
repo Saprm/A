@@ -18,7 +18,7 @@ Para tenerla como una aplicación más, en Edge o Chrome abre el menú del naveg
 
 ## Probar sin miedo
 
-Al crear una empresa puedes pulsar **Crear una empresa de ejemplo**. Trae clientes, facturas y cobros inventados. Se borra entera desde Ajustes, Empresa.
+Pulsa el nombre de tu empresa, arriba, luego **Ver todas las empresas** y **Crear una empresa de ejemplo**. Trae clientes, facturas y cobros inventados. Se borra entera desde Ajustes, Empresa.
 
 ## Antes de tu primera factura
 
