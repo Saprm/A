@@ -18,14 +18,17 @@ import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
 import { textoFalta } from '@/modulos/ventas/faltas'
 import { situacion } from '@/modulos/ventas/calculo'
 import { obtenerFactura, type Factura } from '@/modulos/ventas/servicio'
+import { admiteUbl } from '@/modulos/ventas/ubl'
 import { fechaHora, t } from '@/textos'
 import { AnularCobro, Cobrar, Corregir } from '../controles'
+import { ListaEnvios, prepararEnvio } from '../../enviar/envios'
 import { Editor } from '../editor'
+import { Electronica } from '../electronica'
 import { aEditar, paraEditor, preparar } from '../preparar'
 
 export const metadata = { title: t('ventas.titulo') }
 
-export default async function PaginaFactura({ params, searchParams }: { params: Promise<{ empresaId: string; facturaId: string }>; searchParams: Promise<{ emitida?: string }> }) {
+export default async function PaginaFactura({ params, searchParams }: { params: Promise<{ empresaId: string; facturaId: string }>; searchParams: Promise<{ emitida?: string; recordar?: string }> }) {
   const { empresaId, facturaId } = await params
   const { contexto, cambia, rol } = await exigirArea(empresaId, 'ventas')
   const f = await obtenerFactura(contexto, exigirId(facturaId))
@@ -42,18 +45,20 @@ export default async function PaginaFactura({ params, searchParams }: { params: 
       </div>
     )
   }
-  return <Ficha f={f} empresaId={empresaId} contexto={contexto} cambia={cambia} contable={puedeVer(rol, 'contabilidad')} recien={(await searchParams).emitida === 'si'} />
+  return <Ficha f={f} empresaId={empresaId} contexto={contexto} cambia={cambia} contable={puedeVer(rol, 'contabilidad')} recien={(await searchParams).emitida === 'si'} recordando={(await searchParams).recordar === 'si'} administra={puedeTodo(rol, 'ajustes')} />
 }
 
-async function Ficha({ f, empresaId, contexto, cambia, contable, recien }: { f: Factura; empresaId: string; contexto: Contexto; cambia: boolean; contable: boolean; recien: boolean }) {
+async function Ficha({ f, empresaId, contexto, cambia, contable, recien, recordando, administra }: { f: Factura; recordando: boolean; administra: boolean; empresaId: string; contexto: Contexto; cambia: boolean; contable: boolean; recien: boolean }) {
   const dia = hoy(), s = situacion(f, dia)
   const [asientos, datos] = contable && f.estado === 'emitida' ? await Promise.all([asientosDeDocumento(contexto, f.id), datosPorque(contexto, [f.id])]) : [[], null]
   const base = `/e/${empresaId}/ventas/facturas`, corrige = f.clase === 'rectificativa', debe = f.pendiente < 0n ? -f.pendiente : f.pendiente
+  const envio = f.estado === 'emitida' && cambia ? await prepararEnvio(contexto, { de: 'factura', doc: f }, `${base}/${f.id}`, administra, recordando) : null
   return (
     <div className="entrada flex flex-col gap-5">
       <Titulo titulo={f.codigo ? t(f.clase === 'factura' ? 'ventas.factura' : `pdf.${f.clase}`, { codigo: f.codigo }) : t('ventas.borrador')} ayuda={t('ventas.ayuda')}>
         {cambia && !corrige && <Link href={`${base}/nueva?de=${f.id}`} className={estiloBoton()}><Copy size={16} aria-hidden />{t('ventas.duplicar')}</Link>}
         <a href={`${base}/${f.id}/pdf`} className={estiloBoton()} download><Download size={16} aria-hidden />{t('ventas.descargar')}</a>
+        {envio?.boton}
         {cambia && f.estado === 'emitida' && !corrige && <Corregir empresaId={empresaId} id={f.id} codigo={f.codigo!} />}
         {cambia && f.estado === 'emitida' && !corrige && <Cobrar empresaId={empresaId} id={f.id} hoy={dia} alReves={f.pendiente < 0n} pendiente={euros(debe)} sugerido={debe ? paraEditar(aEuros(debe), 2) : ''} />}
       </Titulo>
@@ -102,6 +107,8 @@ async function Ficha({ f, empresaId, contexto, cambia, contable, recien }: { f: 
                 {k.anuladoEn ? <Pildora tono="aviso">{t('cobros.anulado')}</Pildora> : cambia && <AnularCobro empresaId={empresaId} id={k.id} alReves={k.importe < 0n} importe={euros(k.importe < 0n ? -k.importe : k.importe)} />}</li>
             ))}</ul>
           </Panel>}
+          {envio && <ListaEnvios hechos={envio.hechos} />}
+          {admiteUbl(f) && <Electronica url={`${base}/${f.id}/electronica`} codigo={f.codigo!} />}
           {f.emitidaEn && <p className="flex items-start gap-2 text-sm text-suave"><Lock size={15} className="mt-0.5 shrink-0" aria-hidden />{t('ventas.fija', { fecha: fechaHora(f.emitidaEn) })}</p>}
         </div>
       </div>

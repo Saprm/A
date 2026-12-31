@@ -9,6 +9,7 @@ import { entorno } from '@/config/entorno'
 import { avisosCopias, listarCopias } from '@/modulos/copias/servicio'
 import { D, euros, numero } from '@/modulos/dinero/calculo'
 import { fecha } from '@/modulos/dinero/fechas'
+import { porRecordar } from '@/modulos/envios/servicio'
 import { puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
 import { contratosPorRenovar, generarCuotas } from '@/modulos/previos/servicio'
 import { exigirEmpresa } from '@/modulos/sesion/servicio'
@@ -27,16 +28,18 @@ export default async function Inicio({ params }: { params: Promise<{ empresaId: 
   const administra = puedeTodo(rol, 'ajustes')
   const verCopias = !!usuario.esPropietario && !entorno.demostracion
   if (puedeTodo(rol, 'ventas')) await generarCuotas(contexto)
-  const [personas, resumen, avisos, copias, renovar] = await Promise.all([
+  const [personas, resumen, avisos, copias, renovar, recordar] = await Promise.all([
     administra ? listarMiembros(contexto) : null,
     puedeVer(rol, 'ventas') ? resumenInicio(contexto) : null,
     verCopias ? avisosCopias() : [],
     verCopias ? listarCopias() : [],
     puedeTodo(rol, 'ventas') ? contratosPorRenovar(contexto).then((x) => x.filas) : [],
+    puedeTodo(rol, 'ventas') ? porRecordar(contexto) : [],
   ])
   const facturas = `/e/${empresaId}/ventas/facturas`
   const ajustes = `/e/${empresaId}/ajustes/empresa`
   const pendientes = [
+    ...(recordar.length > 1 ? [[t('inicio.recordarVarias', { n: recordar.length }), `${facturas}?situacion=vencida`]] : recordar.map((x) => [t('inicio.recordar', { codigo: x.codigo, cliente: x.cliente }), `${facturas}/${x.id}?recordar=si`])),
     ...(resumen?.cuotas ? [[t(resumen.cuotas === 1 ? 'inicio.unaCuota' : 'inicio.cuotas', { n: resumen.cuotas }), `${facturas}?situacion=borrador`]] : []),
     ...renovar.map((x) => [t('inicio.renovar', { codigo: x.codigo!, cliente: x.cliente ?? '', fecha: fecha(x.fechaLimite!) }), `/e/${empresaId}/ventas/contratos/${x.id}`]),
     ...(administra && !e.nif ? [[t('inicio.faltaNif'), ajustes]] : []),

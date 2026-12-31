@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import type { Accion, Resultado } from '@/componentes/formulario'
 import { esquemaContacto, type DatosContacto } from '@/modulos/contactos/esquema'
+import { leerCampos } from '@/modulos/contactos/ficha'
 import { contactoConNif, crearContacto, editarContacto, obtenerContacto, papeleraContacto } from '@/modulos/contactos/servicio'
 import type { Contexto } from '@/db/conexion'
 import { revisarNifContacto } from '@/modulos/nif/calculo'
@@ -24,10 +25,13 @@ async function dudas(c: Contexto, v: DatosContacto, datos: FormData, id?: string
 async function guardar(empresaId: string, datos: FormData, id?: string) {
   const { contexto } = await exigirArea(empresaId, 'ventas', 'cambiar')
   const r = await procesar(esquemaContacto, datos, async (v) => {
+    const campos = await leerCampos(contexto, datos)
+    if (Object.keys(campos.errores).length) return conErrores(datos, campos.errores)
     const duda = await dudas(contexto, v, datos, id)
     if (duda) return duda
-    if (id) await editarContacto(contexto, id, v)
-    return { ok: true, mensaje: t('comun.guardado'), creado: { id: id ?? await crearContacto(contexto, v) } }
+    const todo = { ...v, campos: campos.valores }
+    if (id) await editarContacto(contexto, id, todo)
+    return { ok: true, mensaje: t('comun.guardado'), creado: { id: id ?? await crearContacto(contexto, todo) } }
   })
   if (r.ok) revalidatePath('/', 'layout')
   return r

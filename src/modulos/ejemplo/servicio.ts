@@ -12,6 +12,7 @@ import { convertir, generarCuotas, guardarPrevio, obtenerPrevio, terminarPrevio 
 import { crearProducto } from '@/modulos/productos/servicio'
 import { guardarTarifa, ponerPrecio } from '@/modulos/tarifas/servicio'
 import { esquemaBorrador } from '@/modulos/ventas/esquema'
+import { borrarArchivos } from '@/modulos/contactos/ficha'
 import { borrarPdfs } from '@/modulos/ventas/pdf'
 import { crearRectificativa, emitirFactura, guardarBorrador, listarSeries, obtenerFactura, registrarCobro } from '@/modulos/ventas/servicio'
 
@@ -138,4 +139,5 @@ export async function borrarEjemplo(c: Contexto) {
     await tx.execute(sql`select borrar_ejemplo(${c.empresaId})`)
   })
   await borrarPdfs(c.empresaId)
+  await borrarArchivos(c.empresaId)
 }

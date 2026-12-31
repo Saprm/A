@@ -25,9 +25,9 @@ import { datosCliente, emitir, guardar, papelera, type ClienteElegido, type Guar
 type Impuesto = { clave: string; clase: 'iva' | 'retencion'; nombre: string; porcentaje: string; recargo: string | null; /** Exportación, UE o inversión del sujeto pasivo. */ paraFuera: boolean; desde: string; hasta: string | null }
 type Linea = EntradaBorrador['lineas'][number] & { k: number }
 /** Lo que se edita vale para una factura y para los documentos de antes: a cada uno se le guarda lo suyo. */
-export type EntradaEditor = Omit<EntradaBorrador, 'clase'> & { fechaLimite?: string | null; /** Solo en contratos. */ cadaMeses?: number | null; avisoDias?: number }
+export type EntradaEditor = Omit<EntradaBorrador, 'clase'> & { fechaLimite?: string | null; /** Solo en contratos. */ cadaMeses?: number | null; avisoDias?: number; /** Solo en pedidos y albaranes: dónde se entrega. */ direccionId?: string | null }
 type Estado = Omit<EntradaEditor, 'lineas'> & { lineas: Linea[] }
-type Cliente = { id: string; nombre: string; recargo: boolean; zona: ZonaCliente; /** Nombre de su tarifa. */ tarifa?: string | null }
+type Cliente = { id: string; nombre: string; recargo: boolean; zona: ZonaCliente; /** Nombre de su tarifa. */ tarifa?: string | null; direcciones?: { id: string; nombre: string }[] }
 type Props = {
   clase: ClaseSerie; /** Solo en una rectificativa: con qué fecha se buscan los tipos de IVA. */ fechaImpuestos?: string; empresaId: string; id: string | null; inicial: EntradaEditor; cliente: Cliente | null; series: { id: string; nombre: string; prefijo: string }[]; impuestos: Impuesto[]
   faltas: Guardado['faltas']; administra: boolean
@@ -68,7 +68,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
       let g: Guardado
       try {
         const datos = { ...ahora, lineas: llenas.map(([l]) => l) }
-        g = previo ? await guardarDocumento(empresaId, idActual.current, { ...datos, clase: previo, fechaLimite: datos.fechaLimite ?? null, cadaMeses: datos.cadaMeses ?? null, avisoDias: datos.avisoDias ?? 30 }) : await guardar(empresaId, idActual.current, { ...datos, clase: tique ? 'simplificada' : 'factura' })
+        g = previo ? await guardarDocumento(empresaId, idActual.current, { ...datos, clase: previo, fechaLimite: datos.fechaLimite ?? null, cadaMeses: datos.cadaMeses ?? null, avisoDias: datos.avisoDias ?? 30, direccionId: datos.direccionId ?? null }) : await guardar(empresaId, idActual.current, { ...datos, clase: tique ? 'simplificada' : 'factura' })
       } catch (e) {
         if (String((e as { digest?: unknown })?.digest).startsWith('NEXT_')) throw e
         g = { id: idActual.current, faltas: [], errores: {}, mensaje: t('comun.errorInesperado') }
@@ -133,7 +133,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
     if (!k) return
     setTextoCliente(k.nombre)
     setCliente(k)
-    cambiar({ contactoId: k.id, formaPago: k.formaPago, plazos: [{ dias: k.dias, pct: '100' }], retencion: k.retencion })
+    cambiar({ contactoId: k.id, formaPago: k.formaPago, plazos: [{ dias: k.dias, pct: '100' }], retencion: k.retencion, direccionId: null })
   }
   const importePortes = portes === null ? null : leerNumero(portes)
   const ponerPortes = () => {
@@ -247,6 +247,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
             <div><label htmlFor="descuento" className={etiqueta}>{t(previo ? 'previos.descuentoGlobal' : 'ventas.descuentoGlobal')}</label><input id="descuento" inputMode="decimal" autoComplete="off" value={d.descuento} placeholder="0" aria-invalid={err('descuento') ? true : undefined} onChange={(e) => cambiar({ descuento: e.target.value })} className={estiloEntrada} /><Error_>{err('descuento')}</Error_>
               {Number(cifra(d.descuento)) > 0 && <ElegirDescuento id="descuento-tipo" valor={d.tipoDescuento} alElegir={(tipoDescuento) => cambiar({ tipoDescuento })} className="mt-2" />}</div>
             {previo && previo !== 'albaran' && !conContrato && <div><label htmlFor="limite" className={etiqueta}>{t(previo === 'pedido' ? 'previos.entrega' : 'previos.valido')}<span className="font-normal text-suave"> ({t('comun.opcional')})</span></label><input id="limite" type="date" value={d.fechaLimite ?? ''} onChange={(e) => cambiar({ fechaLimite: e.target.value || null })} className={estiloEntrada} /></div>}
+            {(previo === 'pedido' || previo === 'albaran') && !!cliente?.direcciones?.length && <div className="animate-aparecer"><label htmlFor="entrega" className={etiqueta}>{t('ficha.entrega')}</label><select id="entrega" value={d.direccionId ?? ''} onChange={(e) => cambiar({ direccionId: e.target.value || null })} className={estiloEntrada}><option value="">{t('ficha.entregaFiscal')}</option>{cliente.direcciones.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></div>}
             {!previo && <div><label htmlFor="operacion" className={etiqueta}>{t('ventas.fechaOperacion')}</label><input id="operacion" type="date" value={d.fechaOperacion ?? ''} onChange={(e) => cambiar({ fechaOperacion: e.target.value || null })} className={estiloEntrada} aria-describedby="operacion-ayuda" /><p id="operacion-ayuda" className="mt-1 text-sm text-suave">{t('ventas.fechaOperacionAyuda')}</p></div>}
             <label className="flex min-h-10 items-center gap-2.5 sm:col-span-2"><input type="checkbox" checked={d.preciosConIva} onChange={(e) => cambiar({ preciosConIva: e.target.checked })} className="size-5 accent-principal" />{t('ventas.preciosConIva')}</label>
             {!tique && <fieldset className="sm:col-span-2"><legend className="mb-1.5 font-medium">{t('ventas.vencimientos')}</legend>

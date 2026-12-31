@@ -5,27 +5,34 @@ import { Dato } from '@/componentes/listado'
 import { Titulo } from '@/componentes/pagina'
 import { Estado, EstadoDe } from '@/componentes/situacion'
 import { Aviso, estiloBoton, Panel } from '@/componentes/ui'
+import { entorno } from '@/config/entorno'
 import { impuestosEn, obtenerContacto } from '@/modulos/contactos/servicio'
-import { euros } from '@/modulos/dinero/calculo'
+import { listarCampos, obtenerFicha } from '@/modulos/contactos/ficha'
+import { enUnaLinea, type TipoCampo } from '@/modulos/contactos/tipos'
+import { euros, numero, paraEditar } from '@/modulos/dinero/calculo'
 import { fecha, hoy } from '@/modulos/dinero/fechas'
-import { PAISES } from '@/modulos/paises'
+import { esUE, PAISES } from '@/modulos/paises'
 import { listarPrevios } from '@/modulos/previos/servicio'
 import { RUTA_PREVIO, situacionPrevio } from '@/modulos/previos/tipos'
 import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
 import { situacion } from '@/modulos/ventas/calculo'
 import { listarTarifas } from '@/modulos/tarifas/servicio'
 import { listarFacturas } from '@/modulos/ventas/servicio'
-import { t } from '@/textos'
+import { fechaHora, tamano, t } from '@/textos'
+import { Archivos, Direcciones, Personas, Vies } from '../ficha'
 import { Eliminar, FormularioContacto, Recuperar } from '../controles'
 
 export const metadata = { title: t('contactos.titulo') }
+
+const verCampo = (tipo: TipoCampo, v: string, editar = false) => (!v ? '' : tipo === 'numero' ? (editar ? paraEditar : numero)(v) : tipo === 'fecha' && !editar ? fecha(v) : v)
 
 export default async function Contacto({ params }: { params: Promise<{ empresaId: string; contactoId: string }> }) {
   const { empresaId, contactoId } = await params
   const { contexto, cambia } = await exigirArea(empresaId, 'ventas')
   const k = await obtenerContacto(contexto, exigirId(contactoId))
   if (!k) notFound()
-  const [facturas, previos, impuestos, tarifas] = await Promise.all([listarFacturas(contexto, { contactoId }, 10), listarPrevios(contexto, { contactoId }, 10), impuestosEn(contexto, hoy()), listarTarifas(contexto)])
+  const [facturas, previos, impuestos, tarifas, propios, ficha] = await Promise.all([listarFacturas(contexto, { contactoId }, 10), listarPrevios(contexto, { contactoId }, 10), impuestosEn(contexto, hoy()), listarTarifas(contexto), listarCampos(contexto), obtenerFicha(contexto, contactoId)])
+  const suyo = { empresaId, contactoId, cambia: cambia && !k.eliminadoEn }
   const s = (v: string | null) => v ?? ''
   return (
     <div className="entrada flex flex-col gap-5">
@@ -35,14 +42,16 @@ export default async function Contacto({ params }: { params: Promise<{ empresaId
       {k.eliminadoEn && <div className="flex flex-wrap items-center gap-3"><Aviso tono="aviso">{t('contactos.enPapelera')}</Aviso>{cambia && <Recuperar empresaId={empresaId} id={k.id} />}</div>}
       <div className="grid items-start gap-5 lg:grid-cols-3">
         <Panel className="lg:col-span-2">
-          {cambia ? <FormularioContacto empresaId={empresaId} id={k.id} tarifas={tarifas} retenciones={impuestos.filter((x) => x.clase === 'retencion')} inicial={{
+          {cambia ? <FormularioContacto empresaId={empresaId} id={k.id} propios={propios} tarifas={tarifas} retenciones={impuestos.filter((x) => x.clase === 'retencion')} inicial={{
             esCliente: k.esCliente ? 'on' : '', esProveedor: k.esProveedor ? 'on' : '', tipo: k.tipo, pais: k.pais, recargo: k.recargo ? 'on' : '', razonSocial: k.razonSocial, nombreComercial: s(k.nombreComercial), nif: s(k.nif), direccion: s(k.direccion), codigoPostal: s(k.codigoPostal),
             municipio: s(k.municipio), provincia: s(k.provincia), email: s(k.email), telefono: s(k.telefono), formaPago: k.formaPago, diasVencimiento: String(k.diasVencimiento), iban: s(k.iban), retencion: s(k.retencion), tarifaId: s(k.tarifaId), etiquetas: k.etiquetas.join(', '), notas: s(k.notas),
+            ...Object.fromEntries(propios.map((x) => [`campo_${x.id}`, verCampo(x.tipo, k.campos[x.id] ?? '', true)])),
           }} /> : (
             <dl className="grid gap-4 sm:grid-cols-2">
               <Dato nombre={t('contactos.nif')}>{k.nif}</Dato><Dato nombre={t('contactos.tipo')}>{t(`tiposContacto.${k.tipo}`)}</Dato>
               <Dato nombre={t('contactos.domicilio')}>{[k.direccion, k.codigoPostal, k.municipio, k.provincia, k.pais === 'ES' ? null : PAISES[k.pais]].filter(Boolean).join(', ')}</Dato><Dato nombre={t('empresa.email')}>{k.email}</Dato>
               <Dato nombre={t('empresa.telefono')}>{k.telefono}</Dato><Dato nombre={t('contactos.formaPago')}>{t(`formasPago.${k.formaPago}`)}</Dato>{k.tarifa && <Dato nombre={t('tarifas.una')}>{k.tarifa}</Dato>}<Dato nombre={t('contactos.notas')}>{k.notas}</Dato>
+              {propios.map((x) => <Dato key={x.id} nombre={x.nombre}>{verCampo(x.tipo, k.campos[x.id] ?? '')}</Dato>)}
             </dl>
           )}
         </Panel>
@@ -52,6 +61,10 @@ export default async function Contacto({ params }: { params: Promise<{ empresaId
             <p className="mt-3 text-sm">{t('contactos.facturado')}: <span className="font-semibold tabular-nums">{euros(k.facturado)}</span></p>
             <p className="text-sm">{t('contactos.cuenta')}: <span className="font-semibold tabular-nums">{k.cuentaCliente ?? t('contactos.sinCuenta')}</span></p>
           </section>
+          {k.nif && k.pais !== 'ES' && esUE(k.pais) && <Vies {...suyo} valido={k.viesValido} nombre={k.viesNombre} fecha={k.viesEn && fechaHora(k.viesEn)} cambiado={!!k.viesNif && k.viesNif !== k.nif} />}
+          <Personas {...suyo} lista={ficha.personas} />
+          <Direcciones {...suyo} pais={k.pais} lista={ficha.direcciones.map((d) => ({ ...d, linea: enUnaLinea(d) }))} />
+          <Archivos {...suyo} prueba={entorno.demostracion} lista={ficha.adjuntos.map((a) => ({ id: a.id, nombre: a.nombre, detalle: `${tamano(a.bytes)}, ${fecha(hoy(a.creadoEn))}`, papelera: !!a.eliminadoEn }))} />
           <Panel>
             <h2 className="mb-1 text-lg font-semibold">{t('contactos.documentos')}</h2>
             {!facturas.filas.length && <p className="text-suave">{t('contactos.sinDocumentos')}</p>}

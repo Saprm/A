@@ -36,18 +36,28 @@ export const estiloEntrada = 'block min-h-10 w-full rounded-xl border border-con
 type PropsCampo = { nombre: string; etiqueta: string; ayuda?: string; error?: string; opcional?: boolean; className?: string; children?: ReactNode }
 
 /** Etiqueta, control, ayuda y error, unidos también para lectores de pantalla. */
-export function Campo({ nombre, etiqueta, ayuda, error, opcional, className, children, ...p }: PropsCampo & Omit<ComponentProps<'input'>, 'name' | 'children' | 'onChange'> & { onChange?: (e: { target: { value: string } }) => void }) {
-  const describe = [ayuda && `${nombre}-ayuda`, error && `${nombre}-error`].filter(Boolean).join(' ') || undefined
-  const comunes = { id: nombre, name: nombre, 'aria-invalid': error ? true : undefined, 'aria-describedby': describe }
+export function Campo({ nombre, id = nombre, etiqueta, ayuda, error, opcional, className, children, ...p }: PropsCampo & Omit<ComponentProps<'input'>, 'name' | 'children' | 'onChange'> & { /** Solo hace falta si en la misma página hay otro campo con ese nombre. */ id?: string; onChange?: (e: { target: { value: string } }) => void }) {
+  const describe = [ayuda && `${id}-ayuda`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
+  const comunes = { id, name: nombre, 'aria-invalid': error ? true : undefined, 'aria-describedby': describe }
   return (
     <div className={className}>
-      <label htmlFor={nombre} className="mb-1.5 block font-medium">
+      <label htmlFor={id} className="mb-1.5 block font-medium">
         {etiqueta}{opcional && <span className="font-normal text-suave"> ({t('comun.opcional')})</span>}
       </label>
       {children
         ? <select {...comunes} defaultValue={p.defaultValue as string} required={p.required} onChange={p.onChange as ComponentProps<'select'>['onChange']} className={estiloEntrada}>{children}</select>
         : <input {...comunes} {...p} className={estiloEntrada} />}
-      {ayuda && <p id={`${nombre}-ayuda`} className="mt-1.5 text-sm text-suave">{ayuda}</p>}
+      {ayuda && <p id={`${id}-ayuda`} className="mt-1.5 text-sm text-suave">{ayuda}</p>}
+      {error && <p id={`${id}-error`} className="mt-1.5 animate-temblar text-sm font-medium text-error">{error}</p>}
+    </div>
+  )
+}
+
+export function AreaTexto({ nombre, etiqueta, error, ...p }: { nombre: string; etiqueta: string; error?: string } & Omit<ComponentProps<'textarea'>, 'name'>) {
+  return (
+    <div>
+      <label htmlFor={nombre} className="mb-1.5 block font-medium">{etiqueta}</label>
+      <textarea id={nombre} name={nombre} aria-invalid={error ? true : undefined} aria-describedby={error && `${nombre}-error`} className={estiloEntrada} {...p} />
       {error && <p id={`${nombre}-error`} className="mt-1.5 animate-temblar text-sm font-medium text-error">{error}</p>}
     </div>
   )

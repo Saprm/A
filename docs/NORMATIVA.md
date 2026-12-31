@@ -22,12 +22,17 @@
 | Cuentas 706, 708 y 709: qué se apunta en cada una (quinta parte) | `modulos/contabilidad` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 31/12/2026 |
 | Una factura puede reunir entregas del mismo mes natural (art. 13), y a empresas se factura antes del día 16 del mes siguiente (art. 11 y 13). Fecha de la operación si es distinta (art. 6.1.i) | `modulos/previos` | RD 1619/2012, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696) | 31/12/2026 |
 | Portes dentro de la base imponible (art. 78.Dos.1.º). Suplidos fuera de ella: con mandato expreso y a nombre del cliente, hay que justificar su importe y no se deduce su IVA (art. 78.Tres.3.º) | `modulos/ventas/calculo.ts` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 31/12/2026 |
-| Cuenta 440, Deudores, para los suplidos. El Plan no nombra los suplidos: es una propuesta del programa | `modulos/contabilidad` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 31/12/2026 |
+| Cuenta 440, Deudores, para los suplidos. El Plan no nombra los suplidos: la eligió el usuario el 31/12/2026 | `modulos/contabilidad` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 31/12/2026 |
+| Factura electrónica entre empresas: norma EN 16931 y sintaxis UBL (art. 7). Las simplificadas quedan fuera (art. 4) | `modulos/ventas/ubl.ts` | RD 238/2026, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2026-7295) | 31/12/2026 |
+| Mensaje de factura electrónica y sus listas de códigos (anexo I). Leído, **aún sin aplicar** | fase 12 | Orden HAC/1028/2026, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2026-20587) | 31/12/2026 |
+| Verifactu y factura electrónica: el RDL 43/2026 une la fecha de Verifactu a la de la factura electrónica de las empresas pequeñas, el 6 de octubre de 2028. Convalidado el 24/12/2026 en el BOE | fase 12 | [RDL 43/2026](https://www.boe.es/buscar/act.php?id=BOE-A-2026-24701), [convalidación](https://www.boe.es/buscar/act.php?id=BOE-A-2026-27040) | 31/12/2026 |
 
 ## Sin fuente oficial
 
 - **Cálculo del carácter de control de las sociedades.** La Orden EHA/451/2008 dice que existe, pero no publica cómo se calcula. Se usa el método de uso general. Por eso, si no coincide, el programa avisa y deja continuar en vez de bloquear.
-- **Plazo de Verifactu.** Según la prensa ([Autónomos y Emprendedor](https://www.autonomosyemprendedor.es)), el RDL 43/2026, convalidado el 22/12/2026, lo aplaza hasta el 6/10/2028. No se ha leído en el BOE. No afecta todavía: los registros se guardan, no se envía nada y la factura no lleva QR ni la frase «VERI*FACTU».
+- **Reglas para los productores de programas.** El RD 238/2026 les da nueve meses desde la entrada en vigor de la Orden, hacia julio de 2027. Hay que volver a leerlo en la fase 12. No afecta todavía: los registros se guardan, no se envía nada y la factura no lleva QR ni la frase «VERI*FACTU».
+- **Reglas de validación españolas de la factura electrónica.** Las especificaciones técnicas de la Agencia Tributaria no se han podido abrir. El archivo cumple la norma europea, no se ha comprobado con la española.
+- **VIES.** Se usa el servicio de la Comisión Europea (`ec.europa.eu/taxation_customs/vies`). El formato de su respuesta se ha visto en un paquete de uso general, no en su documentación, y desde aquí no se ha podido preguntar de verdad. Probado solo con respuestas inventadas.
 - **Registros de anulación y de eventos de Verifactu.** Sin comprobar. El de eventos es un formato propio del programa.
 
 - **Tique con los datos del cliente en Verifactu.** El registro lo guarda como F2 con destinatario. Falta comprobar en las validaciones de la Agencia Tributaria si pide otra forma. No se envía nada hasta la fase 12.

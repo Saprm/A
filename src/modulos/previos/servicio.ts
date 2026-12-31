@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lte, sql } from 'drizzle-orm'
 import type { Contexto, Tx } from '@/db/conexion'
-import { contactos, documentosPrevios, documentosVenta, empresas, lineasPrevias, series } from '@/db/esquema'
+import { contactos, direcciones, documentosPrevios, documentosVenta, empresas, lineasPrevias, series } from '@/db/esquema'
 import { D } from '@/modulos/dinero/calculo'
 import { fecha as verFecha, hoy, sumarDias } from '@/modulos/dinero/fechas'
 import { NoSePuede } from '@/modulos/permisos/calculo'
@@ -10,6 +10,7 @@ import { conOrigen, conTipos, datosContacto, datosEmpresa, desglosar, exigirSeri
 import { documentosOrigen, origenesDe, refrescar } from '@/modulos/ventas/origenes'
 import { escribirBorrador } from '@/modulos/ventas/servicio'
 import { t } from '@/textos'
+import type { Entrega } from '@/modulos/contactos/tipos'
 import type { DatosPrevio } from './esquema'
 import { cuotaDesde, CONVERTIBLES, DESTINOS, ESTADO_LISTO, type Avance, type ClasePrevio, type Destino, type EstadoPrevio, type SituacionPrevio } from './tipos'
 
@@ -31,6 +32,18 @@ export const guardarPrevio = (c: Contexto, id: string | null, entrada: DatosPrev
   return escribirPrevio(tx, c, antes, entrada)
 })
 
+const conEntrega = (clase: ClasePrevio) => clase === 'pedido' || clase === 'albaran'
+/** Solo vale una dirección del cliente elegido: al cambiar de cliente, se vuelve a la suya. */
+async function suDireccion(tx: Tx, c: Contexto, d: Pick<DatosPrevio, 'contactoId' | 'direccionId'>) {
+  if (!d.direccionId || !d.contactoId) return null
+  const [r] = await tx.select({ id: direcciones.id }).from(direcciones).where(and(eq(direcciones.empresaId, c.empresaId), eq(direcciones.contactoId, d.contactoId), eq(direcciones.id, d.direccionId)))
+  return r?.id ?? null
+}
+async function entregaDe(tx: Tx, id: string | null): Promise<Entrega | null> {
+  const [r] = id ? await tx.select({ nombre: direcciones.nombre, direccion: direcciones.direccion, codigoPostal: direcciones.codigoPostal, municipio: direcciones.municipio, provincia: direcciones.provincia, pais: direcciones.pais }).from(direcciones).where(eq(direcciones.id, id)) : []
+  return r ?? null
+}
+
 async function escribirPrevio(tx: Tx, c: Contexto, antes: Documento | null, entrada: DatosPrevio, enlazar = false) {
   const clase = antes?.clase ?? entrada.clase
   await exigirSerie(tx, c, entrada.serieId, clase)
@@ -38,7 +51,7 @@ async function escribirPrevio(tx: Tx, c: Contexto, antes: Documento | null, entr
   const { lineas: _, clase: __, ...campos } = entrada
   void _; void __
   const { lineas, importes, ...calculado } = valorar(entrada, await impuestosDe(tx, entrada.fecha), conRecargo)
-  const valores = { ...campos, ...calculado, conRecargo, actualizadoEn: new Date() }
+  const valores = { ...campos, ...calculado, conRecargo, direccionId: conEntrega(clase) ? await suDireccion(tx, c, entrada) : null, actualizadoEn: new Date() }
   const id = antes?.id
   const [doc] = id
     ? await tx.update(documentosPrevios).set(valores).where(eq(documentosPrevios.id, id)).returning({ id: documentosPrevios.id })
@@ -80,7 +93,7 @@ export const terminarPrevio = (c: Contexto, id: string) => conPermiso(c, 'ventas
   if (d.clase === 'contrato' && !proxima) throw new NoSePuede(t('contratos.sinCuotas'))
   const codigo = d.codigo ?? (await numerar(tx, c, serie!, d.fecha)).codigo
   await tx.update(documentosPrevios).set({
-    estado: ESTADO_LISTO[d.clase], codigo, proxima, emisor: datosEmpresa(empresa!), cliente: datosContacto(contacto!), desglose: desglosar(calcular(conTipos(lineas, impuestos), opciones(d)), impuestos), actualizadoEn: new Date(),
+    estado: ESTADO_LISTO[d.clase], codigo, proxima, emisor: datosEmpresa(empresa!), cliente: datosContacto(contacto!), entrega: await entregaDe(tx, d.direccionId), desglose: desglosar(calcular(conTipos(lineas, impuestos), opciones(d)), impuestos), actualizadoEn: new Date(),
   }).where(eq(documentosPrevios.id, id))
   await refrescar(tx, lineas.map((l) => l.origenId))
   return { codigo }
@@ -115,7 +128,7 @@ export const cambiarEstado = (c: Contexto, id: string, estado: EstadoPrevio) => 
     // Solo quedan enlaces desde la papelera: se sueltan, porque estas líneas pueden cambiar
     for (const tabla of ['lineas_venta', 'lineas_previas']) await tx.execute(sql`update ${sql.raw(tabla)} set origen_id = null where origen_id in (select id from lineas_previas where documento_id = ${id})`)
   }
-  await tx.update(documentosPrevios).set({ estado, ...(estado === 'borrador' ? { emisor: null, cliente: null, desglose: null } : {}), ...(estado === 'pausado' ? { proxima: null } : estado === 'activo' ? { proxima: siguienteCuota(d) } : {}), actualizadoEn: new Date() }).where(eq(documentosPrevios.id, id))
+  await tx.update(documentosPrevios).set({ estado, ...(estado === 'borrador' ? { emisor: null, cliente: null, entrega: null, desglose: null } : {}), ...(estado === 'pausado' ? { proxima: null } : estado === 'activo' ? { proxima: siguienteCuota(d) } : {}), actualizadoEn: new Date() }).where(eq(documentosPrevios.id, id))
   await refrescar(tx, await origenesDe(tx, d.clase, id), estado === 'confirmado')
 })
 
@@ -152,7 +165,7 @@ export const obtenerPrevio = (c: Contexto, id: string) => conPermiso(c, 'ventas'
   const [contacto] = d.contactoId ? await tx.select().from(contactos).where(eq(contactos.id, d.contactoId)) : []
   const impuestos = d.estado === 'borrador' ? await impuestosDe(tx, d.fecha) : null
   return {
-    ...d, lineas, contacto: contacto ?? null, emisor: d.emisor ?? datosEmpresa(empresa!), cliente: d.cliente ?? (contacto ? datosContacto(contacto) : null),
+    ...d, lineas, contacto: contacto ?? null, entrega: d.entrega ?? (d.estado === 'borrador' ? await entregaDe(tx, d.direccionId) : null), emisor: d.emisor ?? datosEmpresa(empresa!), cliente: d.cliente ?? (contacto ? datosContacto(contacto) : null),
     desglose: d.desglose ?? desglosar(calcular(conTipos(lineas, impuestos!), opciones(d)), impuestos!), faltas: impuestos ? queFalta(d, lineas, impuestos) : [],
     origenes: await documentosOrigen(tx, lineas.map((l) => l.origenId)), derivados: d.clase === 'contrato' ? await cuotas(tx, id) : await derivados(tx, id),
     destinos: CONVERTIBLES.includes(d.estado) && d.tomado !== 'todo' ? DESTINOS[d.clase] : [], pasos: PASOS[d.clase][d.estado] ?? [],
@@ -195,7 +208,7 @@ export const convertir = (c: Contexto, ids: string[], destino: Destino) => conPe
   const dia = hoy(), ultima = docs.at(-1)!.fecha
   const comun = { contactoId: p.contactoId, serieId: serie!.id, fecha: dia, descuento: p.descuento, tipoDescuento: p.tipoDescuento, preciosConIva: p.preciosConIva, retencion: p.retencion, formaPago: p.formaPago, plazos: p.plazos, lineas }
   const propias = docs.length === 1 ? p.notas : null
-  if (destino !== 'factura') return { clase: destino, id: await escribirPrevio(tx, c, null, { ...comun, clase: destino, fechaLimite: null, cadaMeses: null, avisoDias: 30, notas: propias }, true) }
+  if (destino !== 'factura') return { clase: destino, id: await escribirPrevio(tx, c, null, { ...comun, clase: destino, fechaLimite: null, cadaMeses: null, avisoDias: 30, direccionId: p.direccionId, notas: propias }, true) }
   const referencia = t('previos.referencia', { documentos: docs.map((d) => t('previos.referenciaUno', { clase: t(`clases.${d.clase}`).toLowerCase(), codigo: d.codigo!, fecha: verFecha(d.fecha) })).join('; ') })
   // Si se entregó otro día, la factura tiene que decirlo (artículo 6.1.i)
   const fechaOperacion = p.clase === 'albaran' && ultima < dia ? ultima : null
@@ -250,7 +263,7 @@ export const renovarContrato = (c: Contexto, id: string, x: { fin: string | null
   // Un suplido se cobra por lo que costó: no sube
   const lineas = (await lineasDe(tx, id)).map((l) => ({ ...l, origenId: undefined, precio: l.tipo === 'suplido' ? l.precio : new D(l.precio).times(subir).toDecimalPlaces(Math.max(2, new D(l.precio).decimalPlaces())).toString() }))
   const { contactoId, serieId, fecha, descuento, tipoDescuento, preciosConIva, retencion, formaPago, plazos, notas, cadaMeses, avisoDias } = d
-  await escribirPrevio(tx, c, d, { clase: 'contrato', contactoId, serieId, fecha, fechaLimite: x.fin, descuento, tipoDescuento, preciosConIva, retencion, formaPago, plazos, notas, cadaMeses, avisoDias, lineas })
+  await escribirPrevio(tx, c, d, { clase: 'contrato', contactoId, serieId, fecha, fechaLimite: x.fin, descuento, tipoDescuento, preciosConIva, retencion, formaPago, plazos, notas, cadaMeses, avisoDias, direccionId: null, lineas })
   const ahora = await bloquear(tx, c, id), impuestos = await impuestosDe(tx, fecha > hoy() ? fecha : hoy())
   // Si ya había terminado, sigue donde se quedó
   const proxima = d.estado === 'pausado' ? null : siguienteCuota({ ...ahora, proxima: d.proxima ?? d.ultimaCuota })

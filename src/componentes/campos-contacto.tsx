@@ -1,15 +1,17 @@
 'use client'
 import { useState } from 'react'
+import type { TipoCampo } from '@/modulos/contactos/tipos'
 import { PAISES } from '@/modulos/paises'
 import { FORMAS_PAGO, TIPOS_CONTACTO } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
 import type { Resultado } from './formulario'
 import { Campo, cx, estiloEntrada } from './ui'
 
+export type CampoPropio = { id: string; nombre: string; tipo: TipoCampo }
 export type OpcionImpuesto = { clave: string; nombre: string }
 
 /** `breve` deja solo lo necesario para emitir una factura. */
-export function CamposContacto({ r, inicial = {}, retenciones = [], tarifas = [], breve }: { r: Resultado; inicial?: Record<string, string>; retenciones?: OpcionImpuesto[]; tarifas?: { id: string; nombre: string }[]; breve?: boolean }) {
+export function CamposContacto({ r, inicial = {}, retenciones = [], tarifas = [], propios = [], breve }: { r: Resultado; /** Campos inventados por la empresa. */ propios?: CampoPropio[]; inicial?: Record<string, string>; retenciones?: OpcionImpuesto[]; tarifas?: { id: string; nombre: string }[]; breve?: boolean }) {
   const e = r.errores ?? {}
   const v = r.valores ?? inicial
   const [pais, setPais] = useState(v.pais || 'ES')
@@ -67,6 +69,9 @@ export function CamposContacto({ r, inicial = {}, retenciones = [], tarifas = []
               <textarea id="notas" name="notas" rows={3} defaultValue={v.notas} className={estiloEntrada} />{e.notas && <p className="mt-1.5 text-sm font-medium text-error">{e.notas}</p>}</div>
           </div>
         </fieldset>
+        {propios.length > 0 && <fieldset><legend className={leyenda}>{t('ficha.propios')}</legend>
+          <div className={grupo}>{propios.map((x) => <Campo key={x.id} {...campo(`campo_${x.id}`)} etiqueta={x.nombre} opcional type={x.tipo === 'fecha' ? 'date' : 'text'} inputMode={x.tipo === 'numero' ? 'decimal' : undefined} autoComplete="off" className="sm:col-span-3" />)}</div>
+        </fieldset>}
       </>}
     </>
   )

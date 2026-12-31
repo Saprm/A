@@ -22,7 +22,11 @@
     "claveActual": "La contraseña actual no es correcta.", "claveIgual": "Elige una contraseña distinta de la actual.",
     "conexion": "El programa no responde. Comprueba que está en marcha y vuelve a probar.", "porcentajeDescuento": "Escribe un porcentaje entre 0,01 y 100.", "pais": "Elige un país.",
     "recargoSociedad": "Las sociedades limitadas y anónimas no pueden estar en recargo de equivalencia.", "recargoFuera": "El recargo de equivalencia solo existe en España.",
-    "subida": "Escribe un porcentaje entre -50 y 100."
+    "subida": "Escribe un porcentaje entre -50 y 100.", "numero": "Escribe un número. Ejemplo: 12,5", "nombreCorreo": "El nombre no puede llevar comillas ni los signos < y >.",
+    "servidor": "Escribe el servidor de salida. Ejemplo: smtp.miproveedor.es", "paraVacio": "Escribe al menos una dirección de correo.", "paraMuchos": "Se puede enviar a 10 direcciones como mucho.",
+    "para": "Alguna dirección no está completa. Ejemplo: ana@empresa.es", "mensaje": "Escribe el mensaje.", "asunto": "Escribe el asunto.",
+    "recibeSinEmail": "Para recibir los documentos hace falta su email.", "nombreDireccion": "Ponle un nombre para reconocerla.", "direccion": "Escribe la dirección.",
+    "municipio": "Escribe el municipio."
   },
   "nif": {
     "forma_mal_entidad": "El NIF de una empresa es una letra, 7 cifras y una cifra o letra final. Ejemplo: B12345674", "forma_mal": "El NIF de una sociedad es una letra y 8 cifras. Ejemplo: B12345674",
@@ -87,11 +91,12 @@
     "ordenarTexto": "Marca las que quieres ver y colócalas en tu orden.", "subir": "Subir {nombre}", "bajar": "Bajar {nombre}", "mostrar": "Mostrar {nombre}", "tarjetas": "Resumen",
     "copias": "Copias de seguridad", "ultimaCopia": "Última copia", "nunca": "Todavía ninguna", "verCopias": "Ver las copias",
     "ayuda": "Esta es la portada de la empresa que tienes abierta. Arriba ves cuál es, y debajo, lo que falta por completar. Ejemplo: si aún no has puesto el NIF, aparece aquí y al pulsarlo vas directamente al dato. Las cifras de facturado van sin IVA; las de cobros, con todo incluido.",
-    "unaCuota": "Revisar y emitir 1 factura de un contrato", "cuotas": "Revisar y emitir {n} facturas de contratos", "renovar": "El contrato {codigo} de {cliente} acaba el {fecha}"
+    "unaCuota": "Revisar y emitir 1 factura de un contrato", "cuotas": "Revisar y emitir {n} facturas de contratos", "renovar": "El contrato {codigo} de {cliente} acaba el {fecha}",
+    "recordar": "{codigo}, de {cliente}, ha vencido. ¿Le recuerdas el pago?", "recordarVarias": "{n} facturas vencidas sin recordar el pago"
   },
   "ajustes": {
     "titulo": "Ajustes", "empresa": "Empresa", "facturas": "Facturas", "contabilidad": "Contabilidad", "usuarios": "Usuarios", "historial": "Historial", "copias": "Copias de seguridad",
-    "secciones": "Secciones de ajustes"
+    "secciones": "Secciones de ajustes", "correo": "Correo", "contactos": "Contactos"
   },
   "ajustesEmpresa": {
     "texto": "Estos datos identifican a la empresa.", "papelera": "Enviar a la papelera", "papeleraTexto": "La empresa deja de aparecer, pero no se borra nada y se puede recuperar.",
@@ -124,7 +129,11 @@
     "cobros_cambiar": "ha anulado el cobro del", "documentos_previos_crear": "ha creado un borrador de", "documentos_previos_cambiar": "ha cambiado el documento",
     "lineas_previas_crear": "ha añadido la línea", "lineas_previas_cambiar": "ha cambiado la línea", "lineas_previas_borrar": "ha quitado la línea", "tarifas_crear": "ha creado la tarifa",
     "tarifas_cambiar": "ha cambiado la tarifa", "precios_tarifa_crear": "ha puesto en una tarifa el precio", "precios_tarifa_cambiar": "ha cambiado en una tarifa el precio a",
-    "precios_tarifa_borrar": "ha quitado de una tarifa el precio"
+    "precios_tarifa_borrar": "ha quitado de una tarifa el precio", "personas_crear": "ha añadido a la persona", "personas_cambiar": "ha cambiado los datos de",
+    "personas_borrar": "ha quitado a la persona", "direcciones_crear": "ha añadido la dirección", "direcciones_cambiar": "ha cambiado la dirección", "direcciones_borrar": "ha quitado la dirección",
+    "campos_propios_crear": "ha creado el campo", "campos_propios_cambiar": "ha cambiado el campo", "campos_propios_borrar": "ha quitado el campo", "adjuntos_crear": "ha añadido el archivo",
+    "adjuntos_cambiar": "ha movido a la papelera o recuperado el archivo", "correo_empresa_crear": "ha configurado el correo", "correo_empresa_cambiar": "ha cambiado el correo",
+    "correo_empresa_borrar": "ha quitado el correo"
   },
   "origenes": { "web": "Web", "movil": "Móvil", "tarea": "Tarea automática", "ia": "IA", "mcp": "MCP", "sistema": "Programa" },
   "campos": {
@@ -142,7 +151,9 @@
     "clase": "Tipo de documento", "rectifica_id": "Factura que corrige", "motivo": "Motivo de la corrección", "tipo_factura": "Clave de factura", "con_recargo": "Con recargo de equivalencia",
     "cuota_recargo": "Recargo", "tique_amplio": "Tiques de hasta 3.000 €", "fecha_limite": "Válido hasta o entrega prevista", "origen_id": "Sale de", "tomado": "Pasado a otro documento",
     "servido": "Entregado", "facturado": "Facturado", "tarifa_id": "Tarifa", "suplidos": "Suplidos", "contrato_id": "Contrato", "cada_meses": "Cada cuántos meses", "aviso_dias": "Días de aviso",
-    "proxima": "Próxima factura", "ultima_cuota": "Última cuota hecha"
+    "proxima": "Próxima factura", "ultima_cuota": "Última cuota hecha", "cargo": "Cargo", "recibe": "Recibe los documentos", "bytes": "Tamaño", "huella": "Huella del archivo", "servidor": "Servidor",
+    "puerto": "Puerto", "usuario": "Usuario", "clave_cifrada": "Contraseña", "campos": "Campos propios", "vies_nif": "NIF comprobado", "vies_valido": "Está en VIES", "vies_nombre": "Nombre en VIES",
+    "vies_en": "Fecha de la comprobación", "direccion_id": "Dirección de entrega", "entrega": "Se entrega en"
   },
   "copias": {
     "texto": "Cada copia guarda todas las empresas en un archivo cifrado. Se hace una al día, en cuanto el ordenador está encendido.", "hacer": "Hacer una copia ahora",
@@ -367,7 +378,8 @@
     "ivaIncluido": "Los precios y los importes de las líneas llevan el IVA incluido.", "simplificada": "Factura simplificada {codigo}", "rectificativa": "Factura rectificativa {codigo}",
     "nifIva": "NIF-IVA", "identificador": "Identificación fiscal", "rectifica": "Rectifica la factura {codigo}, del {fecha}", "rectificaMotivo": "Motivo: {motivo}", "noSujeta": "No sujeta",
     "recargo": "Recargo de equivalencia {pct} %", "totalRectificado": "Total rectificado", "lineasNegativas": "Los importes son la diferencia respecto a la factura rectificada.",
-    "inversionCorta": "Inversión s. p.", "noEsFactura": "Este documento no es una factura.", "firma": "Recibido por (nombre, fecha y firma):", "cadaCuota": "Se factura así: {cada}."
+    "inversionCorta": "Inversión s. p.", "noEsFactura": "Este documento no es una factura.", "firma": "Recibido por (nombre, fecha y firma):", "cadaCuota": "Se factura así: {cada}.",
+    "entrega": "Se entrega en"
   },
   "noEncontrado": { "titulo": "Esta pantalla no existe o no tienes acceso", "texto": "Puede que la dirección esté mal escrita o que la empresa esté en la papelera.", "boton": "Ir al inicio" },
   "fallo": { "titulo": "Esta pantalla ha fallado", "texto": "Tus datos guardados no se han perdido. Vuelve a intentarlo. Si sigue igual, cuéntaselo a Claude.", "boton": "Volver a intentarlo" },
@@ -483,5 +495,91 @@
     "precio": "Precio sin IVA", "poner": "Poner el precio", "enCatalogo": "En el catálogo", "quitarPrecio": "Quitar el precio de {nombre}", "quitar": "Quitar la tarifa",
     "quitarTitulo": "¿Quitar la tarifa «{nombre}»?", "quitarTexto": "Sus clientes vuelven a los precios del catálogo. Los documentos ya hechos no cambian."
   },
-  "periodos": { "m1": "Cada mes", "m2": "Cada 2 meses", "m3": "Cada 3 meses", "m6": "Cada 6 meses", "m12": "Cada año" }
+  "periodos": { "m1": "Cada mes", "m2": "Cada 2 meses", "m3": "Cada 3 meses", "m6": "Cada 6 meses", "m12": "Cada año" },
+  "ubl": {
+    "suplido": "Suplido: importe pagado en nombre y por cuenta del cliente (artículo 78.Tres.3.º de la Ley 37/1992).",
+    "recargo": "El IVA del {iva} % ({cuota}) va junto al recargo de equivalencia del {pct} % ({recargo}).", "retencion": "Retención de IRPF del {pct} %: {importe}, ya restada de lo que hay que pagar.",
+    "rectifica": "Rectifica la factura {codigo}, de {fecha}. Motivo: {motivo}.", "plazo": "{fecha}: {importe}", "contado": "Pago al contado", "descuento": "Descuento",
+    "descuentoLinea": "Descuento del {pct} %"
+  },
+  "mensajes": {
+    "saludo": "Hola:", "firma": "Un saludo,\n{empresa}", "transferencia": "El pago puede hacerse por transferencia a la cuenta {iban}, indicando el número {codigo}.",
+    "asuntoFactura": "Factura {codigo} de {empresa}", "emailFactura": "Adjunto la factura {codigo}, de {fecha}, por un total de {total}.",
+    "whatsappFactura": "La factura {codigo}, de {fecha}, es de {total}.", "vence": "Vence el {vence}.", "asuntoRectificativa": "Factura rectificativa {codigo} de {empresa}",
+    "emailRectificativa": "Adjunto la factura rectificativa {codigo}, de {fecha}, que corrige la {original}. Su total es de {total}.",
+    "whatsappRectificativa": "La factura rectificativa {codigo}, de {fecha}, corrige la {original}. Su total es de {total}.", "asuntoPrevio": "{clase} {codigo} de {empresa}",
+    "emailPrevio": "Adjunto {documento} {codigo}, de {fecha}, por un total de {total}.", "whatsappPrevio": "Aquí va {documento} {codigo}, de {fecha}, por un total de {total}.",
+    "valido": "Es válido hasta el {limite}.", "un_presupuesto": "el presupuesto", "un_proforma": "la proforma", "un_pedido": "el pedido", "un_albaran": "el albarán", "un_contrato": "el contrato",
+    "asuntoRecordatorio": "Recordatorio de pago: factura {codigo}",
+    "recordatorio": "La factura {codigo}, de {fecha}, venció el {vence}, hace {dias} días, y quedan por pagar {pendiente}. Si el pago ya está en camino, no hace falta hacer nada.",
+    "recordatorioAyer": "La factura {codigo}, de {fecha}, venció ayer y quedan por pagar {pendiente}. Si el pago ya está en camino, no hace falta hacer nada.",
+    "cierre": "Si hay algún problema con la factura, se puede responder a este mensaje.", "asuntoRecordatorio2": "Factura {codigo} pendiente de pago",
+    "recordatorio2": "El {anterior} enviamos un recordatorio de la factura {codigo}. Venció el {vence}, hace {dias} días, y siguen pendientes {pendiente}.",
+    "cierre2": "Por favor, responde a este mensaje diciendo qué día se hará el pago."
+  },
+  "envios": {
+    "boton": "Enviar", "titulo": "Enviar {codigo}", "recordar": "Recordar el pago", "recordarTitulo": "Recordar el pago de {codigo}",
+    "recordarTexto": "Este es el texto que proponemos. Cámbialo si quieres: no sale nada hasta que tú lo envías.", "porDonde": "Por dónde se envía", "email": "Email", "whatsapp": "WhatsApp",
+    "para": "Para", "paraAyuda": "Varios, separados por comas.", "anadir": "Añadir {nombre}", "asunto": "Asunto", "mensaje": "Mensaje", "copia": "Enviarme una copia",
+    "adjunto": "Lleva adjunto {archivo}.", "enviar": "Enviar el email", "enviando": "Enviando…", "enviado": "Enviado a {para}.", "sinCorreo": "Aún no has dicho desde qué cuenta de correo se envía.",
+    "configurar": "Configurar el correo", "pideAdministrador": "Pídeselo a quien administra la empresa: está en Ajustes, Correo.", "propuesta": "Así quedaría el mensaje:", "telefono": "Teléfono",
+    "telefonoMal": "Escribe un móvil español de 9 cifras, o el número con su prefijo. Ejemplo: +49 1512 3456789", "abrir": "Abrir WhatsApp",
+    "sinPdf": "WhatsApp no deja adjuntar el documento desde aquí. Descárgalo y añádelo tú a la conversación:", "descargar": "Descargar {archivo}", "hechos": "Envíos", "por_email": "Email a {para}",
+    "por_whatsapp": "WhatsApp abierto para {para}", "recordatorio": "Recordatorio de pago", "quien": "{fecha}, {nombre}", "borrador": "Solo se puede enviar un documento terminado.",
+    "noVencida": "Esta factura no tiene nada vencido que recordar."
+  },
+  "correo": {
+    "titulo": "Correo", "texto": "La cuenta desde la que se envían tus facturas, presupuestos y recordatorios.",
+    "ayuda": "Se usa tu propio correo: el cliente ve tu dirección y te responde a ti. No tiene ningún coste. Ejemplo: con Gmail, escribe tu dirección y una contraseña de aplicación, que es distinta de la que usas para entrar.",
+    "proveedor": "Tu correo es", "gmail": "Gmail o Google Workspace", "otro": "De otra empresa", "direccion": "Dirección de correo", "nombre": "Nombre que verá el cliente", "clave": "Contraseña",
+    "claveGmail": "Contraseña de aplicación", "claveGuardada": "Hay una guardada. Escríbela solo si quieres cambiarla.",
+    "claveGmailAyuda": "Google la crea aparte, con 16 letras. Necesitas tener activada la verificación en dos pasos.", "crearClave": "Crear la contraseña de aplicación en Google",
+    "claveAyuda": "La que usas para leer tu correo, salvo que tu proveedor te dé otra para los programas.", "servidor": "Servidor de salida (SMTP)",
+    "servidorAyuda": "Búscalo en la ayuda de tu proveedor como «servidor SMTP». Ejemplo: smtp.miproveedor.es", "puerto": "Puerto", "usuario": "Usuario",
+    "usuarioAyuda": "Si lo dejas vacío, es tu dirección de correo.", "guardar": "Guardar y comprobar", "comprobando": "Comprobando…", "guardado": "Hemos podido entrar en tu correo. Ya puedes enviar.",
+    "probar": "Enviarme una prueba", "probado": "Prueba enviada a {direccion}. Mira tu correo.", "quitar": "Quitar la cuenta", "quitarTitulo": "¿Quitar esta cuenta de correo?",
+    "quitarTexto": "No se podrá enviar nada por email hasta que pongas otra. Lo ya enviado se conserva.",
+    "seguridad": "La contraseña se guarda cifrada y nadie puede verla, tampoco tú. Si algún día restauras una copia, seguirá funcionando.",
+    "demostracion": "En esta web de prueba el email está apagado: el sitio donde está alojada no deja enviar correo, y aquí no conviene escribir una contraseña de verdad. Funcionará cuando el programa esté instalado en tu ordenador.",
+    "sinCuenta": "Configura primero tu correo en Ajustes, Correo.", "claveIlegible": "No se puede leer la contraseña guardada del correo. Vuelve a escribirla en Ajustes, Correo.",
+    "faltaClave": "Escribe la contraseña.", "malaClave": "El correo no acepta ese usuario y contraseña. Con Gmail tiene que ser una contraseña de aplicación.",
+    "rechazado": "El servidor de correo ha rechazado el mensaje. Comprueba las direcciones.",
+    "sinConexion": "No se puede conectar con el servidor de correo. Comprueba el servidor, el puerto y tu conexión a internet.",
+    "fallo": "No se ha podido enviar. Vuelve a intentarlo dentro de un rato.", "pruebaAsunto": "Prueba de correo",
+    "pruebaTexto": "Si lees esto, el programa ya puede enviar tus facturas por email desde esta cuenta."
+  },
+  "electronica": {
+    "titulo": "Factura electrónica", "texto": "Un archivo que leen los programas de contabilidad, según la norma europea EN 16931. Antes de dártelo se comprueba con las reglas oficiales.",
+    "descargar": "Descargar el archivo XML", "preparando": "Comprobando…", "correcta": "Correcta: cumple las reglas oficiales europeas.",
+    "fallo": "Esta factura no pasa las reglas oficiales, así que no se ha descargado. Este es el motivo:"
+  },
+  "ficha": {
+    "noExiste": "Este contacto ya no existe.", "personas": "Personas", "personasTexto": "Con quién hablas en esta empresa.", "sinPersonas": "Aún no hay nadie.", "anadirPersona": "Añadir persona",
+    "nombre": "Nombre", "cargo": "Cargo", "recibe": "Recibe las facturas y los presupuestos", "recibeCorto": "Recibe los documentos", "guardar": "Guardar", "editar": "Editar a {nombre}",
+    "quitar": "Quitar", "quitarDe": "Quitar {nombre}", "quitarPersonaTitulo": "¿Quitar a {nombre}?", "quitarTexto": "Lo que ya se le envió se conserva.", "direcciones": "Otras direcciones",
+    "direccionesTexto": "Se pueden elegir como lugar de entrega en pedidos y albaranes.", "sinDirecciones": "Solo tiene su domicilio fiscal.", "anadirDireccion": "Añadir dirección",
+    "nombreDireccion": "Cómo la llamas", "nombreDireccionAyuda": "Ejemplo: almacén de Getafe", "quitarDireccionTitulo": "¿Quitar la dirección «{nombre}»?",
+    "quitarDireccionTexto": "Los pedidos y albaranes terminados conservan la suya.", "entrega": "Se entrega en", "entregaFiscal": "Su domicilio fiscal", "archivos": "Archivos",
+    "sinArchivos": "Contratos, condiciones firmadas o lo que quieras tener a mano.", "anadirArchivo": "Añadir archivo", "elegir": "Archivo", "archivoAyuda": "8 MB como mucho.",
+    "subir": "Guardar el archivo", "subiendo": "Guardando…", "archivo": "archivo", "archivoVacio": "Elige un archivo que no esté vacío.", "archivoGrande": "El archivo pasa de 8 MB.",
+    "archivoPapelera": "Enviar «{nombre}» a la papelera", "enPapelera": "En la papelera", "recuperar": "Recuperar «{nombre}»",
+    "archivosPrueba": "En esta web de prueba los archivos se borran cada vez que se actualiza el programa.", "propios": "Otros datos"
+  },
+  "vies": {
+    "titulo": "NIF en Europa (VIES)", "texto": "Antes de venderle sin IVA, comprueba que su NIF-IVA está en el registro de la Comisión Europea.", "comprobar": "Comprobar ahora",
+    "otraVez": "Volver a comprobar", "comprobando": "Preguntando…", "valido": "Está en el registro", "noValido": "No está en el registro", "aNombre": "A nombre de {nombre}.",
+    "cuando": "Comprobado el {fecha}.", "cambiado": "El NIF ha cambiado desde la última comprobación.",
+    "sinRespuesta": "El registro europeo no contesta ahora mismo. No se ha guardado nada: vuelve a probar dentro de un rato.",
+    "soloUe": "Solo se comprueban los NIF-IVA de otros países de la Unión Europea.",
+    "consejo": "Si no está, no se le puede facturar sin IVA como operación con la Unión Europea. Pídele que revise su número."
+  },
+  "camposPropios": {
+    "seccion": "Contactos", "titulo": "Campos propios", "texto": "Datos que quieras apuntar de tus contactos y que el programa no pide.",
+    "ayuda": "Cada campo que crees aparece en la ficha de todos tus contactos. Ejemplo: «Número de socio», de tipo número, o «Fecha del contrato», de tipo fecha.",
+    "vacio": "Aún no has creado ninguno.", "nuevo": "Nuevo campo", "nombre": "Nombre del campo", "tipo": "Qué se escribe", "crear": "Crear el campo",
+    "creado": "Campo creado. Ya aparece en las fichas.", "quitarTitulo": "¿Quitar el campo «{nombre}»?",
+    "quitarTexto": "Desaparecerá de todas las fichas, con lo que hubiera escrito en él. Queda apuntado en el historial.", "repetido": "Ya hay un campo con ese nombre.",
+    "muchos": "Se pueden crear 20 campos como mucho."
+  },
+  "tiposCampo": { "texto": "Texto", "numero": "Número", "fecha": "Fecha" }
 }

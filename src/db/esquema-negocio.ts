@@ -4,6 +4,8 @@ import {
 } from 'drizzle-orm/pg-core'
 import { CLASES_FACTURA, CLASES_SERIE, FORMAS_PAGO, MEDIOS_COBRO, MOTIVOS, TIPOS_CONTACTO, TIPOS_DESCUENTO, TIPOS_LINEA, TIPOS_PRODUCTO } from '../modulos/ventas/tipos'
 import type { Fiscal, GrupoIva } from '../modulos/ventas/tipos'
+import { TIPOS_CAMPO, type Entrega } from '../modulos/contactos/tipos'
+import { CANALES, CLASES_ENVIO } from '../modulos/envios/tipos'
 import { AVANCES, CLASES_PREVIO, ESTADOS_PREVIO } from '../modulos/previos/tipos'
 import { empresas } from './esquema'
 
@@ -79,6 +81,13 @@ export const contactos = pgTable('contactos', {
   notas: text('notas'),
   /** Subcuenta propia (43000001). Se crea con su primera factura. */
   cuentaCliente: text('cuenta_cliente'),
+  /** Lo escrito en los campos inventados por la empresa, por el id de cada campo. */
+  campos: jsonb('campos').$type<Record<string, string>>().notNull().default({}),
+  /** Última respuesta del registro europeo VIES, y para qué número fue. */
+  viesNif: text('vies_nif'),
+  viesValido: boolean('vies_valido'),
+  viesNombre: text('vies_nombre'),
+  viesEn: momento('vies_en'),
   creadoEn: creadoEn(),
   actualizadoEn: actualizadoEn(),
   eliminadoEn: eliminadoEn(),
@@ -92,6 +101,70 @@ export const contactos = pgTable('contactos', {
   check('contactos_uso', sql`${t.esCliente} or ${t.esProveedor}`),
   check('contactos_pais', sql`${t.pais} ~ '^[A-Z]{2}$'`),
   check('contactos_dias', sql`${t.diasVencimiento} between 0 and 365`),
+])
+
+/** Con quién se habla en cada contacto. */
+export const personas = pgTable('personas', {
+  id: id(),
+  empresaId: empresaId(),
+  contactoId: uuid('contacto_id').notNull(),
+  nombre: text('nombre').notNull(),
+  cargo: text('cargo'),
+  email: text('email'),
+  telefono: text('telefono'),
+  /** Sale ya puesta al enviar facturas y presupuestos. */
+  recibe: boolean('recibe').notNull().default(false),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [
+  index('personas_contacto').on(t.empresaId, t.contactoId),
+  foreignKey({ name: 'personas_de_contacto', columns: [t.empresaId, t.contactoId], foreignColumns: [contactos.empresaId, contactos.id] }),
+])
+
+/** Otros sitios del contacto, además de su domicilio fiscal: donde se entrega un pedido o un albarán. */
+export const direcciones = pgTable('direcciones', {
+  id: id(),
+  empresaId: empresaId(),
+  contactoId: uuid('contacto_id').notNull(),
+  nombre: text('nombre').notNull(),
+  direccion: text('direccion').notNull(),
+  codigoPostal: text('codigo_postal'),
+  municipio: text('municipio').notNull(),
+  provincia: text('provincia'),
+  pais: text('pais').notNull().default('ES'),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [
+  index('direcciones_contacto').on(t.empresaId, t.contactoId),
+  foreignKey({ name: 'direcciones_de_contacto', columns: [t.empresaId, t.contactoId], foreignColumns: [contactos.empresaId, contactos.id] }),
+  check('direcciones_pais', sql`${t.pais} ~ '^[A-Z]{2}$'`),
+])
+
+/** Campos que la empresa inventa para la ficha de sus contactos. */
+export const camposPropios = pgTable('campos_propios', {
+  id: id(),
+  empresaId: empresaId(),
+  nombre: text('nombre').notNull(),
+  tipo: text('tipo', { enum: TIPOS_CAMPO }).notNull(),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [unique('campos_nombre').on(t.empresaId, t.nombre), check('campos_tipo', sql`${t.tipo} in (${lista(TIPOS_CAMPO)})`)])
+
+/** Archivos de un contacto. El contenido está en la carpeta de datos. */
+export const adjuntos = pgTable('adjuntos', {
+  id: id(),
+  empresaId: empresaId(),
+  contactoId: uuid('contacto_id').notNull(),
+  nombre: text('nombre').notNull(),
+  bytes: integer('bytes').notNull(),
+  /** SHA-256 del contenido, para saber si el archivo se ha estropeado. */
+  huella: text('huella').notNull(),
+  creadoEn: creadoEn(),
+  /** Con fecha, está en la papelera. */
+  eliminadoEn: eliminadoEn(),
+}, (t) => [
+  index('adjuntos_contacto').on(t.empresaId, t.contactoId),
+  foreignKey({ name: 'adjuntos_de_contacto', columns: [t.empresaId, t.contactoId], foreignColumns: [contactos.empresaId, contactos.id] }),
 ])
 
 export const productos = pgTable('productos', {
@@ -358,6 +431,9 @@ export const documentosPrevios = pgTable('documentos_previos', {
   /** Fecha de la próxima factura. Vacía si no quedan más. */
   proxima: date('proxima'),
   ultimaCuota: date('ultima_cuota'),
+  /** Pedidos y albaranes: a qué dirección del cliente se lleva, y su copia al terminarlo. */
+  direccionId: uuid('direccion_id'),
+  entrega: jsonb('entrega').$type<Entrega>(),
   creadoEn: creadoEn(),
   actualizadoEn: actualizadoEn(),
   eliminadoEn: eliminadoEn(),
@@ -467,3 +543,40 @@ export const eventosFacturacion = pgTable('eventos_facturacion', {
   huella: text('huella').notNull(),
   huellaAnterior: text('huella_anterior').notNull(),
 }, (t) => [unique('eventos_secuencia').on(t.empresaId, t.secuencia)])
+
+// ─── Envíos ───
+
+/** Cuenta de correo desde la que envía la empresa. La contraseña se guarda cifrada. */
+export const correoEmpresa = pgTable('correo_empresa', {
+  empresaId: uuid('empresa_id').primaryKey().references(() => empresas.id),
+  direccion: text('direccion').notNull(),
+  nombre: text('nombre').notNull(),
+  servidor: text('servidor').notNull(),
+  puerto: integer('puerto').notNull(),
+  usuario: text('usuario').notNull(),
+  claveCifrada: text('clave_cifrada').notNull(),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [check('correo_puerto', sql`${t.puerto} between 1 and 65535`)])
+
+/** Lo que se ha enviado a los clientes. Solo se añade. */
+export const envios = pgTable('envios', {
+  id: id(),
+  empresaId: empresaId(),
+  documentoId: uuid('documento_id'),
+  previoId: uuid('previo_id'),
+  clase: text('clase', { enum: CLASES_ENVIO }).notNull(),
+  canal: text('canal', { enum: CANALES }).notNull(),
+  para: text('para').notNull(),
+  asunto: text('asunto'),
+  texto: text('texto').notNull(),
+  usuarioNombre: text('usuario_nombre'),
+  creadoEn: creadoEn(),
+}, (t) => [
+  index('envios_documento').on(t.empresaId, t.documentoId),
+  index('envios_previo').on(t.empresaId, t.previoId),
+  foreignKey({ name: 'envios_de_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
+  foreignKey({ name: 'envios_de_previo', columns: [t.empresaId, t.previoId], foreignColumns: [documentosPrevios.empresaId, documentosPrevios.id] }),
+  check('envios_uno', sql`(${t.documentoId} is null) <> (${t.previoId} is null)`),
+  check('envios_clase', sql`${t.clase} in (${lista(CLASES_ENVIO)}) and ${t.canal} in (${lista(CANALES)})`),
+])

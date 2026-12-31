@@ -12,8 +12,9 @@ const config: NextConfig = {
   distDir: process.env.CUADRA_DIST || '.next',
   poweredByHeader: false,
   // Volver a una pantalla recién vista es inmediato. Cualquier cambio guardado vacía esta memoria
-  experimental: { staleTimes: { dynamic: 30 } },
-  serverExternalPackages: ['pg', 'pg-boss', 'pdfkit'],
+  // Un archivo adjunto llega a 8 MB
+  experimental: { staleTimes: { dynamic: 30 }, serverActions: { bodySizeLimit: '9mb' } },
+  serverExternalPackages: ['pg', 'pg-boss', 'pdfkit', 'beleglint', 'nodemailer'],
   headers: async () => [{ source: '/:ruta*', headers: cabeceras }],
 }
 export default config

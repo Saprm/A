@@ -34,6 +34,9 @@ export const fueraDeLaUE = (pais: string, codigoPostal: string | null) => !esUE(
 /** Grecia usa EL en su número de IVA. */
 const prefijo = (pais: string) => (pais === 'GR' ? 'EL' : pais)
 
+/** Separa las letras del país del resto del número de IVA. */
+export const partirNifIva = (nif: string, pais: string) => ({ pais: prefijo(pais), numero: normalizarNifPais(nif, pais).slice(prefijo(pais).length) })
+
 /** Número de IVA de otro país de la Unión: con las letras delante, aunque se escriba sin ellas. */
 export function normalizarNifPais(nif: string, pais: string) {
   if (pais === 'ES' || !esUE(pais) || !nif || nif.startsWith(prefijo(pais))) return nif

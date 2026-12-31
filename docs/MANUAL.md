@@ -1,6 +1,6 @@
 # Manual de uso
 
-Fase 1: facturas, cobros y sus asientos.
+Fase 2: ventas completas, con sus cobros y sus asientos.
 
 ## Abrir el programa
 
@@ -34,7 +34,7 @@ Pulsa el nombre de tu empresa, arriba, luego **Ver todas las empresas** y **Crea
 5. Se guarda sola como **borrador**. Puedes cambiarla o enviarla a la papelera cuando quieras.
 6. Pulsa **Emitir**. Recibe su número y se hace el asiento.
 
-**Una factura emitida ya no se puede cambiar.** Es una obligación legal. Se corrige con otra factura, la rectificativa, que llega en la fase 2. Repásala antes de emitir.
+**Una factura emitida ya no se puede cambiar.** Es una obligación legal. Se corrige con otra factura, la rectificativa (mira «Corregir una factura»). Repásala antes de emitir.
 
 Desde la factura puedes **Descargar el PDF** o **Duplicar** para hacer otra parecida.
 
@@ -73,7 +73,7 @@ Si tu cliente es una tienda en este régimen, márcalo en su ficha. El recargo s
 
 En **Ventas** hay una pestaña para cada documento. Ninguno, salvo la factura, cambia tu contabilidad.
 
-1. Haz el presupuesto en **Nuevo, Presupuesto** y pulsa **Dar por enviado**. Descarga el PDF y mándaselo al cliente.
+1. Haz el presupuesto en **Nuevo, Presupuesto** y pulsa **Dar por enviado**. Con **Enviar** se lo mandas al cliente.
 2. Cuando diga que sí, pulsa **Hacer el pedido**. También puedes ir directamente al albarán o a la factura con **Otro paso**.
 3. En el pedido, pulsa **Hacer el albarán** cada vez que entregues algo. Si entregas solo una parte, baja las cantidades: el pedido recuerda lo que falta.
 4. En el albarán, pulsa **Hacer la factura**. Para juntar varios, márcalos en la lista de albaranes. Tienen que ser del mismo cliente y del mismo mes.
@@ -104,9 +104,41 @@ Para dar otros precios a algunos clientes. En **Productos**, abre **Tarifas** y 
 
 Un **suplido** es algo que pagas en nombre de tu cliente, con el recibo a su nombre, como una tasa. En la línea, elige el tipo **Suplido**: se suma al total sin IVA. Guarda siempre el recibo.
 
+## Preparar tu correo
+
+Se usa tu propio correo, sin coste. En **Ajustes, Correo**:
+
+- **Gmail:** escribe tu dirección y una **contraseña de aplicación**. El botón **Crear la contraseña de aplicación en Google** te lleva a donde se crea. Hace falta tener la verificación en dos pasos de Google.
+- **Otro correo:** pide a tu proveedor su «servidor SMTP».
+- **Outlook o Microsoft 365:** puede no funcionar. Microsoft está quitando la entrada con contraseña a los programas.
+
+Al guardar se comprueba que funciona. Pulsa **Enviarme una prueba** para verlo.
+
+## Enviar un documento
+
+En la factura, el presupuesto, el pedido o el albarán, pulsa **Enviar**.
+
+- **Email:** el mensaje ya está escrito y lleva el PDF. Cámbialo si quieres y pulsa **Enviar el email**.
+- **WhatsApp:** se abre la conversación con el mensaje puesto. El PDF lo añades tú, y el mensaje sale cuando lo envías.
+
+Debajo, en **Envíos**, queda apuntado cuándo y a quién.
+
+## Recordar un pago
+
+Si una factura vence sin cobrarse, **Inicio** te lo dice. Al pulsarlo se abre un recordatorio ya escrito. No sale nada hasta que tú lo envías. Si pasan 14 días y sigue sin cobrar, te propone un segundo.
+
+## Factura electrónica
+
+En la factura, **Descargar el archivo XML**. Es la misma factura en un formato que leen otros programas. Se comprueba con las reglas europeas antes de dártela. Los tiques no la tienen. Todavía no se envía a ninguna plataforma.
+
 ## Contactos y productos
 
-- **Contactos:** tus clientes y proveedores. En la ficha de cada uno ves sus facturas y lo que te debe.
+- **Contactos:** tus clientes y proveedores. En la ficha de cada uno ves sus facturas y lo que te debe. También puedes añadir:
+  - **Personas:** marca quién recibe las facturas y su email saldrá ya puesto al enviar.
+  - **Otras direcciones:** para elegir dónde se entrega un pedido o un albarán.
+  - **Archivos:** contratos o condiciones firmadas, de 8 MB como mucho.
+  - **Campos propios:** datos que inventas tú en **Ajustes, Contactos**, como «Número de socio».
+  - **NIF en Europa:** en clientes de otro país de la Unión, comprueba su número antes de venderles sin IVA.
 - **Productos:** lo que vendes, con su precio sin IVA y su IVA.
 
 ## Contabilidad

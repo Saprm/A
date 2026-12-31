@@ -85,6 +85,20 @@
       "when": 1798745150710,
       "tag": "0011_tarifas_contratos_reglas",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798746709320,
+      "tag": "0012_envios_ficha",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798746709842,
+      "tag": "0013_envios_ficha_reglas",
+      "breakpoints": true
     }
   ]
 }

@@ -4,12 +4,13 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import { randomBytes } from 'node:crypto'
 import { eq } from 'drizzle-orm'
 import { entorno } from '@/config/entorno'
-import { bd, cerrarBd } from '@/db/conexion'
-import { usuarios } from '@/db/esquema'
+import { bd, cerrarBd, conEmpresa } from '@/db/conexion'
+import { correoEmpresa, usuarios } from '@/db/esquema'
 import { conDueno } from '@/db/migrar'
 import { agruparClave } from '@/modulos/copias/calculo'
 import { restaurar } from '@/modulos/copias/restaurar'
 import { abrirCopia, avisosCopias, carpetaCopias, copiaDelDia, ErrorCarpeta, guardarSegundaUbicacion, hacerCopia, listarCopias } from '@/modulos/copias/servicio'
+import { cifrar, descifrar } from '@/modulos/correo/cifrado'
 import type { DatosEmpresa } from '@/modulos/empresas/esquema'
 import { crearEmpresa, editarEmpresa, obtenerEmpresa } from '@/modulos/empresas/servicio'
 import { listarHistorial } from '@/modulos/historial/servicio'
@@ -74,22 +75,26 @@ it('la descarga no permite salirse de la carpeta', async () => {
 })
 
 it('restaura datos, archivos, historial y secreto, y conserva lo que había', async () => {
+  await conEmpresa(c, (tx) => tx.insert(correoEmpresa).values({ empresaId: c.empresaId, direccion: 'a@prueba.es', nombre: 'A', servidor: 'smtp.prueba.es', puerto: 465, usuario: 'a@prueba.es', claveCifrada: cifrar('clave del correo', c.empresaId) }))
   const copia = await hacerCopia('manual')
   const historialAntes = (await listarHistorial(c)).filas.length
   const secreto = entorno.secreto
   await editarEmpresa(c, datos('Después SL'))
   await fs.writeFile(adjunto(), 'cambiado')
   // Como si fuera otro ordenador, con otro secreto
-  const cambiado = (await fs.readFile('.env.pruebas', 'utf8')).replace(secreto, 'otro'.repeat(10))
-  await fs.writeFile('.env.pruebas', cambiado)
+  const cambiado = (await fs.readFile(process.env.CUADRA_ENV!, 'utf8')).replace(secreto, 'otro'.repeat(10))
+  await fs.writeFile(process.env.CUADRA_ENV!, cambiado)
   process.env.BETTER_AUTH_SECRET = 'otro'.repeat(10)
 
   const r = await restaurar(copia.ruta, { clave: agruparClave(entorno.claveCopias) })
 
   expect(r.reiniciar).toBe(true)
   expect(entorno.secreto).toBe(secreto)
-  expect(await fs.readFile('.env.pruebas', 'utf8')).toContain(secreto)
+  expect(await fs.readFile(process.env.CUADRA_ENV!, 'utf8')).toContain(secreto)
   expect(await fs.readFile(adjunto(), 'utf8')).toBe('original')
+  // La contraseña del correo se sigue abriendo, como promete la pantalla
+  const [correo] = await conEmpresa(c, (tx) => tx.select().from(correoEmpresa))
+  expect(descifrar(correo!.claveCifrada, c.empresaId)).toBe('clave del correo')
   // El programa sigue funcionando sin reiniciarlo, con los mismos permisos
   expect((await obtenerEmpresa(c))?.razonSocial).toBe('Antes SL')
   expect((await listarHistorial(c)).filas).toHaveLength(historialAntes)

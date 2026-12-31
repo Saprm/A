@@ -26,6 +26,7 @@ export async function prepararPruebas(archivo: string, baseDatos: string, puerto
 }
 
 export default async function prepararIntegracion() {
-  const { limpiar } = await prepararPruebas('.env.pruebas', 'cuadra_pruebas')
+  const parte = Number(process.env.PARTE)
+  const { limpiar } = await prepararPruebas(parte ? `.env.pruebas-${parte}` : '.env.pruebas', parte ? `cuadra_parte${parte}` : 'cuadra_pruebas')
   return limpiar
 }

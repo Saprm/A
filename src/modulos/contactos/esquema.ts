@@ -42,3 +42,15 @@ export const esquemaContacto = z.object({
   if (r === 'letra_mal') ctx.addIssue({ code: 'custom', path: ['nif'], message: t('nif.letra_mal') })
 })
 export type DatosContacto = z.output<typeof esquemaContacto>
+
+export const esquemaPersona = z.object({
+  nombre: z.string().trim().min(1, t('errores.nombre')).max(150, t('errores.largo', { max: 150 })), cargo: opcional(100),
+  email: opcional(200).refine((v) => !v || z.email().safeParse(v).success, t('errores.email')), telefono: opcional(30), recibe: marcado,
+}).superRefine((v, ctx) => { if (v.recibe && !v.email) ctx.addIssue({ code: 'custom', path: ['email'], message: t('errores.recibeSinEmail') }) })
+export type DatosPersona = z.output<typeof esquemaPersona>
+
+export const esquemaDireccion = z.object({
+  nombre: z.string().trim().min(1, t('errores.nombreDireccion')).max(100, t('errores.largo', { max: 100 })), direccion: z.string().trim().min(1, t('errores.direccion')).max(200, t('errores.largo', { max: 200 })),
+  codigoPostal: opcional(12), municipio: z.string().trim().min(1, t('errores.municipio')).max(100, t('errores.largo', { max: 100 })), provincia: opcional(100), pais: z.string().default('ES').refine((v) => v in PAISES, t('errores.pais')),
+})
+export type DatosDireccion = z.output<typeof esquemaDireccion>

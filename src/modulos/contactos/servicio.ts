@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import type { Contexto } from '@/db/conexion'
-import { contactos, tarifas, tiposImpuesto } from '@/db/esquema'
+import { contactos, direcciones, tarifas, tiposImpuesto } from '@/db/esquema'
 import { conPermiso } from '@/modulos/permisos/servicio'
 import type { DatosContacto } from './esquema'
 
@@ -14,10 +14,10 @@ export const contactoConNif = (c: Contexto, nif: string, salvo?: string) => conP
   return r ?? null
 })
 
-export const crearContacto = (c: Contexto, d: DatosContacto) => conPermiso(c, 'ventas', 'cambiar', async (tx) =>
+export const crearContacto = (c: Contexto, d: DatosContacto & { campos?: Record<string, string> }) => conPermiso(c, 'ventas', 'cambiar', async (tx) =>
   (await tx.insert(contactos).values({ empresaId: c.empresaId, ...d }).returning({ id: contactos.id }))[0]!.id)
 
-export const editarContacto = (c: Contexto, id: string, d: Partial<DatosContacto> & { eliminadoEn?: Date | null }) => conPermiso(c, 'ventas', 'cambiar', async (tx) => {
+export const editarContacto = (c: Contexto, id: string, d: Partial<DatosContacto> & { campos?: Record<string, string>; eliminadoEn?: Date | null }) => conPermiso(c, 'ventas', 'cambiar', async (tx) => {
   await tx.update(contactos).set({ ...d, actualizadoEn: new Date() }).where(and(eq(contactos.empresaId, c.empresaId), eq(contactos.id, id)))
 })
 export const papeleraContacto = (c: Contexto, id: string, dentro: boolean) => editarContacto(c, id, { eliminadoEn: dentro ? new Date() : null })
@@ -28,7 +28,8 @@ export const obtenerContacto = (c: Contexto, id: string) => conPermiso(c, 'venta
   const [tarifa] = r.tarifaId ? await tx.select({ nombre: tarifas.nombre }).from(tarifas).where(eq(tarifas.id, r.tarifaId)) : []
   const { rows: [s] } = await tx.execute<{ pendiente: string; facturado: string; n: number }>(sql`
     select coalesce(sum(pendiente), 0) as pendiente, coalesce(sum(base) filter (where estado = 'emitida'), 0) as facturado, count(*)::int as n from ventas_resumen where contacto_id = ${id}`)
-  return { ...r, tarifa: tarifa?.nombre ?? null, pendiente: BigInt(s!.pendiente), facturado: BigInt(s!.facturado), documentos: s!.n }
+  const otras = await tx.select({ id: direcciones.id, nombre: direcciones.nombre }).from(direcciones).where(and(eq(direcciones.empresaId, c.empresaId), eq(direcciones.contactoId, id))).orderBy(asc(direcciones.nombre))
+  return { ...r, direcciones: otras, tarifa: tarifa?.nombre ?? null, pendiente: BigInt(s!.pendiente), facturado: BigInt(s!.facturado), documentos: s!.n }
 })
 
 export type FiltroContactos = { q?: string; uso?: 'cliente' | 'proveedor'; orden?: 'nombre' | 'pendiente'; pagina?: number; papelera?: boolean }

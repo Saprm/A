@@ -10,6 +10,7 @@ import { esUE, PAISES } from '@/modulos/paises'
 import { t } from '@/textos'
 import { textoLimite } from '@/modulos/previos/tipos'
 import type { Previo } from '@/modulos/previos/servicio'
+import { enUnaLinea, type Entrega } from '@/modulos/contactos/tipos'
 import type { Factura } from './servicio'
 import { descuentosDe } from './textos'
 import type { Fiscal, GrupoIva } from './tipos'
@@ -28,7 +29,7 @@ const dibujable = (s: string) => s.replace(SIN_DIBUJO, (l) => ({ ł: 'l', Ł: 'L
 const domicilio = (f: Fiscal) => [f.direccion, [f.codigoPostal, f.municipio].filter(Boolean).join(' '), f.provincia !== f.municipio ? f.provincia : null, f.pais && f.pais !== 'ES' ? PAISES[f.pais] : null].filter(Boolean) as string[]
 
 type Dibujable = Pick<Factura, 'codigo' | 'emisor' | 'cliente' | 'fecha' | 'lineas' | 'desglose' | 'preciosConIva' | 'cuotaRetencion' | 'retencionPct' | 'total' | 'notas' | 'formaPago' | 'descuento' | 'tipoDescuento' | 'base' | 'cuotaIva' | 'suplidos'>
-  & { titulo: string; final: boolean; creado: Date | null; fechas: [string, string][]; rectifica?: { codigo: string; fecha: string; motivo: string }; vencimientos: { fecha: string; importe: bigint }[]; clienteOpcional?: boolean; legales?: string[]; sinPrecios?: boolean; firma?: boolean }
+  & { titulo: string; final: boolean; creado: Date | null; fechas: [string, string][]; rectifica?: { codigo: string; fecha: string; motivo: string }; vencimientos: { fecha: string; importe: bigint }[]; clienteOpcional?: boolean; legales?: string[]; sinPrecios?: boolean; firma?: boolean; entrega?: Entrega | null }
 
 /** Dibuja la factura solo con su copia fija: la misma factura da siempre el mismo documento. */
 export const dibujarPdf = (f: Factura) => dibujar({
@@ -97,6 +98,10 @@ async function dibujar(f: Dibujable): Promise<Buffer> {
   }
   // Un tique puede no llevar cliente
   y = Math.max(parte(t('pdf.de'), f.emisor, MARGEN), f.cliente || !f.clienteOpcional ? parte(t('pdf.para'), f.cliente, MARGEN + ANCHO / 2 + 12) : 0) + 22
+  if (f.entrega) {
+    letra(8.5, color, 'fuerte'); y = escribir(t('pdf.entrega'), MARGEN, y - 10, ANCHO) + 1
+    letra(9.5); y = escribir(`${f.entrega.nombre}: ${enUnaLinea(f.entrega)}`, MARGEN, y, ANCHO) + 16
+  }
 
   // Líneas
   const conDescuento = f.lineas.some((l) => Number(l.descuento) !== 0)

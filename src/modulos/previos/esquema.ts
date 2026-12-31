@@ -8,6 +8,8 @@ import { CLASES_PREVIO, PERIODOS } from './tipos'
 export const esquemaPrevio = esquemaBorrador.omit({ clase: true, fechaOperacion: true }).extend({ clase: z.enum(CLASES_PREVIO), fechaLimite: fecha.nullable(),
   /** Solo en contratos. */
   cadaMeses: z.number().refine((n) => (PERIODOS as readonly number[]).includes(n)).nullable().default(null), avisoDias: z.number().int(t('errores.dias')).min(0, t('errores.dias')).max(365, t('errores.dias')).default(30),
+  /** Solo en pedidos y albaranes: otra dirección del cliente. */
+  direccionId: z.uuid().nullable().default(null),
 })
 export type EntradaPrevio = z.input<typeof esquemaPrevio>
 export type DatosPrevio = z.output<typeof esquemaPrevio>

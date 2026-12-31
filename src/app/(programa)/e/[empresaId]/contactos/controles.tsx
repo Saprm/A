@@ -1,5 +1,5 @@
 'use client'
-import { CamposContacto, type OpcionImpuesto } from '@/componentes/campos-contacto'
+import { CamposContacto, type CampoPropio, type OpcionImpuesto } from '@/componentes/campos-contacto'
 import { Confirmar } from '@/componentes/confirmar'
 import { Formulario } from '@/componentes/formulario'
 import { Boton } from '@/componentes/ui'
@@ -7,10 +7,10 @@ import { t } from '@/textos'
 import { useTransition } from 'react'
 import { crear, editar, papelera } from './acciones'
 
-export function FormularioContacto({ empresaId, id, inicial, retenciones, tarifas }: { empresaId: string; id?: string; inicial: Record<string, string>; retenciones: OpcionImpuesto[]; tarifas: { id: string; nombre: string }[] }) {
+export function FormularioContacto({ empresaId, id, inicial, retenciones, tarifas, propios }: { propios: CampoPropio[]; empresaId: string; id?: string; inicial: Record<string, string>; retenciones: OpcionImpuesto[]; tarifas: { id: string; nombre: string }[] }) {
   return (
     <Formulario accion={id ? editar.bind(null, empresaId, id) : crear.bind(null, empresaId)} boton={t(id ? 'comun.guardar' : 'contactos.crear')} enviando={id ? undefined : t('contactos.creando')} borrador={id ? undefined : `contacto-${empresaId}`}>
-      {(r) => <CamposContacto r={r} inicial={inicial} retenciones={retenciones} tarifas={tarifas} />}
+      {(r) => <CamposContacto r={r} inicial={inicial} retenciones={retenciones} tarifas={tarifas} propios={propios} />}
     </Formulario>
   )
 }
