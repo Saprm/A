@@ -36,6 +36,6 @@ Programa web de gestión y contabilidad para empresas españolas. Todo lo decidi
 | `npm run usuario:clave -- <email>` | Contraseña nueva para quien la haya olvidado |
 | `npm run tipos` / `npm run lint` / `npm test` / `npm run e2e` | Comprobaciones |
 
-Instalación en Windows: `docs/INSTALACION.md`. Diseño elegido: C, «Amplia».
+Instalación en Windows: `docs/INSTALACION.md`. Diseño elegido: C, «Amplia», pero compacto: al usuario no le gusta lo grande.
 
 Mantén al día: `docs/PROGRESO.md`, `docs/DECISIONES.md`, `docs/NORMATIVA.md` y `docs/MANUAL.md`.

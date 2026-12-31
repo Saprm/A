@@ -77,12 +77,12 @@ export function DosPasos({ activa }: { activa: boolean }) {
     <>
       <h2 className={h2}>{t('cuenta.dosPasos')}</h2><p className="mt-1 mb-5 text-suave">{t('cuenta.dosPasosTexto')}</p>
       {hecho && <Aviso tono="correcto" className="mb-5">{hecho}</Aviso>}
-      {activa && !hecho && <p className="mb-5 flex items-center gap-2.5 text-correcto"><CircleCheck size={20} aria-hidden />{t('cuenta.activa')}</p>}
+      {activa && !hecho && <p className="mb-5 flex items-center gap-2.5 text-correcto"><CircleCheck size={17} aria-hidden />{t('cuenta.activa')}</p>}
       {alta ? (
         <div className="flex flex-col gap-5">
           <p>{t('cuenta.escanea')}</p>
           <Image src={alta.qr} alt={t('cuenta.qr')} width={220} height={220} unoptimized className="rounded-xl" />
-          <a href={alta.uri} className="inline-flex min-h-11 items-center self-start font-semibold text-principal underline sm:hidden">{t('cuenta.abrirApp')}</a>
+          <a href={alta.uri} className="inline-flex min-h-10 items-center self-start font-semibold text-principal underline sm:hidden">{t('cuenta.abrirApp')}</a>
           <div><p className="mb-2 text-suave">{t('cuenta.aMano')}</p><Copiar texto={alta.clave} /></div>
           <div><p className="mb-2">{t('cuenta.guardaReserva')}</p><Copiar texto={alta.codigos.join('  ')} /></div>
           <Formulario accion={terminar} boton={t('cuenta.terminar')}>{(r) => <Campo nombre="codigo" etiqueta={t('cuenta.escribeCodigo')} inputMode="numeric" autoComplete="one-time-code" error={r.errores?.codigo} required />}</Formulario>

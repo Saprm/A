@@ -14,7 +14,7 @@ export function Titulo({ titulo, texto, ayuda, children }: { titulo: string; tex
         {texto && <p className="mt-1.5 max-w-prose text-suave">{texto}</p>}
       </div>
       <div className="flex flex-wrap gap-2.5">
-        <Dialogo titulo={t('comun.ayuda')} descripcion={ayuda} disparador={<Boton><CircleQuestionMark size={18} aria-hidden />{t('comun.ayuda')}</Boton>}>{null}</Dialogo>
+        <Dialogo titulo={t('comun.ayuda')} descripcion={ayuda} disparador={<Boton><CircleQuestionMark size={16} aria-hidden />{t('comun.ayuda')}</Boton>}>{null}</Dialogo>
         {children}
       </div>
     </div>

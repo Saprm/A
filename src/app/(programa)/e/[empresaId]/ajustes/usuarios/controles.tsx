@@ -18,7 +18,7 @@ export function Anadir({ empresaId }: { empresaId: string }) {
   const cerrar = (a: boolean) => { setAbierto(a); if (!a) { setAlta(undefined); router.refresh() } }
   return (
     <Dialogo titulo={alta?.clave ? t('usuarios.claveTitulo', { nombre: alta.nombre }) : t('usuarios.anadir')} abierto={abierto} alCambiar={cerrar}
-      disparador={<Boton tono="principal"><UserPlus size={18} aria-hidden />{t('usuarios.anadir')}</Boton>}>
+      disparador={<Boton tono="principal"><UserPlus size={16} aria-hidden />{t('usuarios.anadir')}</Boton>}>
       {alta ? (
         <div className="flex flex-col gap-4">
           <p>{alta.clave ? t('usuarios.claveTexto') : t('usuarios.conocida', { nombre: alta.nombre })}</p>
@@ -50,7 +50,7 @@ function ElegirRol({ inicial, error }: { inicial: Rol; error?: string }) {
       <legend className="mb-1.5 font-medium">{t('usuarios.rol')}</legend>
       <div className="flex flex-col gap-1">
         {ROLES.map((r) => (
-          <label key={r} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl px-3 py-2 transition-colors duration-200 hover:bg-tinte has-checked:bg-tinte">
+          <label key={r} className="flex min-h-10 cursor-pointer items-start gap-3 rounded-xl px-3 py-2 transition-colors duration-200 hover:bg-tinte has-checked:bg-tinte">
             <input type="radio" name="rol" value={r} defaultChecked={r === inicial} className="mt-1 size-4 accent-principal" />
             <span><span className="block font-medium">{t(`roles.${r}`)}</span><span className="block text-sm text-suave">{t(`rolesAyuda.${r}`)}</span></span>
           </label>

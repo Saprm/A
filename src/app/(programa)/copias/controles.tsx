@@ -15,7 +15,7 @@ export function CopiarAhora() {
   return (
     <div className="flex flex-wrap items-center gap-4">
       <Boton tono="principal" disabled={pendiente} onClick={() => empezar(async () => { setR({}); setR(await copiarAhora().catch(() => ({ mensaje: t('copias.fallo') }))); router.refresh() })}>
-        <HardDriveDownload size={18} aria-hidden />{t(pendiente ? 'copias.haciendo' : 'copias.hacer')}
+        <HardDriveDownload size={16} aria-hidden />{t(pendiente ? 'copias.haciendo' : 'copias.hacer')}
       </Boton>
       {r.mensaje && <Aviso tono={r.ok ? 'correcto' : 'error'}>{r.mensaje}</Aviso>}
     </div>
@@ -39,7 +39,7 @@ export function ClaveRecuperacion({ guardada }: { guardada: boolean }) {
   return (
     <>
       <h2 className="text-lg font-semibold">{t('copias.claveTitulo')}</h2><p className="mt-1 mb-5 text-suave">{t('copias.claveTexto')}</p>
-      {guardada && <p className="mb-5 flex items-center gap-2.5 text-correcto"><CircleCheck size={20} className="shrink-0" aria-hidden />{t('copias.claveConfirmada')}</p>}
+      {guardada && <p className="mb-5 flex items-center gap-2.5 text-correcto"><CircleCheck size={17} className="shrink-0" aria-hidden />{t('copias.claveConfirmada')}</p>}
       {clave ? (
         <div className="flex flex-col items-start gap-4">
           <Copiar texto={clave} />

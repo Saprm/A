@@ -36,13 +36,13 @@ export default async function Inicio({ params }: { params: Promise<{ empresaId: 
   const ultima = copias.find((c) => c.correcta)
   const datos = [[t('inicio.tipo'), t(`tipos.${e.tipo}`)], [t('inicio.nif'), e.nif ?? t('empresas.sinNif')], [t('inicio.rol'), t(`roles.${rol}`)], ...(personas ? [[t('inicio.personas'), String(personas.length)]] : [])] as [string, string][]
   return (
-    <div className="entrada flex flex-col gap-6">
+    <div className="entrada flex flex-col gap-5">
       <Titulo titulo={t(`inicio.${saludo}`, { nombre: usuario.name.split(' ')[0]! })} texto={dia.charAt(0).toUpperCase() + dia.slice(1)} ayuda={t('inicio.ayuda')} />
-      <div className="grid gap-6 lg:grid-cols-5">
-        <section className="flex flex-col justify-between gap-8 rounded-panel bg-principal p-6 text-sobre-principal sm:p-8 lg:col-span-3">
+      <div className="grid gap-5 lg:grid-cols-5">
+        <section className="flex flex-col justify-between gap-8 rounded-panel bg-principal p-6 text-sobre-principal sm:p-6 lg:col-span-3">
           <div>
             <h2 className="text-lg">{t('inicio.empresaAbierta')}</h2>
-            <p className="mt-1.5 text-3xl font-semibold tracking-tight text-balance break-words sm:text-5xl">{e.nombreComercial ?? e.razonSocial}</p>
+            <p className="mt-1.5 text-2xl font-semibold tracking-tight text-balance break-words sm:text-3xl">{e.nombreComercial ?? e.razonSocial}</p>
             {e.nombreComercial && <p className="mt-2 text-lg">{e.razonSocial}</p>}
           </div>
           <dl className="flex flex-wrap gap-x-9 gap-y-4">{datos.map(([k, v]) => <div key={k}><dt className="text-sm">{k}</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums">{v}</dd></div>)}</dl>
@@ -50,8 +50,8 @@ export default async function Inicio({ params }: { params: Promise<{ empresaId: 
         <Panel className="lg:col-span-2">
           <h2 className="mb-2 text-lg font-semibold">{t('inicio.pendiente')}</h2>
           {pendientes.length === 0
-            ? <p className="flex items-center gap-2.5 text-correcto"><CircleCheck size={20} aria-hidden />{t('inicio.nadaPendiente')}</p>
-            : <ul className="divide-y divide-linea">{pendientes.map(([texto, href]) => <li key={texto}><Link href={href} className="group flex min-h-12 items-center gap-3 rounded-lg py-2.5 transition-colors duration-150 hover:text-principal"><span className="flex-1">{texto}</span><Flecha size={18} /></Link></li>)}</ul>}
+            ? <p className="flex items-center gap-2.5 text-correcto"><CircleCheck size={17} aria-hidden />{t('inicio.nadaPendiente')}</p>
+            : <ul className="divide-y divide-linea">{pendientes.map(([texto, href]) => <li key={texto}><Link href={href} className="group flex min-h-10 items-center gap-3 rounded-lg py-2.5 transition-colors duration-150 hover:text-principal"><span className="flex-1">{texto}</span><Flecha size={16} /></Link></li>)}</ul>}
         </Panel>
       </div>
       {verCopias && (

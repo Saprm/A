@@ -9,7 +9,7 @@ import { t } from '@/textos'
 export const cx = (...c: ClassValue[]) => twMerge(clsx(c))
 
 export const estiloBoton = cva(
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 font-semibold pulsable disabled:opacity-60',
+  'inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 py-2 font-semibold pulsable disabled:opacity-60',
   {
     variants: {
       tono: {
@@ -28,10 +28,10 @@ export function Boton({ tono, className, type = 'button', ...p }: ComponentProps
 }
 
 export function Panel({ className, ...p }: ComponentProps<'section'>) {
-  return <section className={cx('rounded-panel bg-panel p-5 sm:p-7', className)} {...p} />
+  return <section className={cx('rounded-panel bg-panel p-5 sm:p-6', className)} {...p} />
 }
 
-export const estiloEntrada = 'block min-h-11 w-full rounded-xl border border-control bg-panel px-3.5 py-2 text-texto transition-[border-color,box-shadow] duration-200 hover:border-principal focus:border-principal focus:shadow-[0_0_0_4px_var(--tinte)] aria-invalid:border-2 aria-invalid:border-error'
+export const estiloEntrada = 'block min-h-10 w-full rounded-xl border border-control bg-panel px-3.5 py-2 text-texto transition-[border-color,box-shadow] duration-200 hover:border-principal focus:border-principal focus:shadow-[0_0_0_4px_var(--tinte)] aria-invalid:border-2 aria-invalid:border-error'
 
 type PropsCampo = { nombre: string; etiqueta: string; ayuda?: string; error?: string; opcional?: boolean; className?: string; children?: ReactNode }
 
@@ -58,7 +58,7 @@ const tonosAviso = { correcto: 'bg-correcto-fondo text-correcto', aviso: 'bg-avi
 export function Aviso({ tono, children, className }: { tono: keyof typeof tonosAviso; children: ReactNode; className?: string }) {
   return (
     <p role={tono === 'error' ? 'alert' : 'status'} className={cx('flex items-start gap-2.5 rounded-xl px-4 py-3 font-medium', tono === 'error' ? 'animate-temblar' : 'animate-aparecer', tonosAviso[tono], className)}>
-      {tono === 'correcto' && <CircleCheck size={20} className="mt-0.5 shrink-0 animate-brotar" aria-hidden />}<span className="min-w-0">{children}</span>
+      {tono === 'correcto' && <CircleCheck size={17} className="mt-0.5 shrink-0 animate-brotar" aria-hidden />}<span className="min-w-0">{children}</span>
     </p>
   )
 }
@@ -76,4 +76,4 @@ export function Logo({ className }: { className?: string }) {
   )
 }
 
-export const estiloTitulo = 'text-3xl font-semibold tracking-tight sm:text-4xl'
+export const estiloTitulo = 'text-2xl font-semibold tracking-tight sm:text-3xl'

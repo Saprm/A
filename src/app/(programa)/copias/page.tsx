@@ -13,11 +13,11 @@ export default async function Copias() {
   const graves = avisos.filter((a) => a === 'ultima_fallida' || a === 'atrasada' || a === 'segunda_fallida')
   const celda = 'border-b border-linea py-3 pr-4'
   return (
-    <div className="entrada flex flex-col gap-6">
+    <div className="entrada flex flex-col gap-5">
       <Titulo titulo={t('ajustes.copias')} texto={t('copias.texto')} ayuda={t('copias.ayuda')} />
       {graves.map((a) => <Aviso key={a} tono="error">{t(`avisosCopias.${a}`)}</Aviso>)}
       <CopiarAhora />
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         <Panel><SegundaUbicacion actual={segunda ?? ''} /></Panel>
         <Panel><ClaveRecuperacion guardada={!avisos.includes('clave_sin_guardar')} /></Panel>
       </div>
@@ -36,7 +36,7 @@ export default async function Copias() {
                   <td className={celda}><Pildora tono={c.correcta ? 'correcto' : 'error'}>{t(c.correcta ? 'copias.correcta' : 'copias.fallida')}</Pildora></td>
                   <td className={celda}>{c.segunda && <Pildora tono={c.segunda === 'correcta' ? 'correcto' : c.segunda === 'error' ? 'error' : 'aviso'}>{t(`segundas.${c.segunda}`)}</Pildora>}</td>
                   <td className={`${celda} text-right`}>{c.bytes !== null && tamano(c.bytes)}</td>
-                  <td className={`${celda} pr-0 text-right`}>{c.archivo && <a href={`/api/copias/${c.archivo}`} download className="inline-flex min-h-11 items-center rounded-full px-3 font-semibold text-principal hover:bg-tinte" aria-label={`${t('copias.descargar')}: ${fechaHora(c.fecha)}`}>{t('copias.descargar')}</a>}</td>
+                  <td className={`${celda} pr-0 text-right`}>{c.archivo && <a href={`/api/copias/${c.archivo}`} download className="inline-flex min-h-10 items-center rounded-full px-3 font-semibold text-principal hover:bg-tinte" aria-label={`${t('copias.descargar')}: ${fechaHora(c.fecha)}`}>{t('copias.descargar')}</a>}</td>
                 </tr>
               ))}</tbody>
             </table>

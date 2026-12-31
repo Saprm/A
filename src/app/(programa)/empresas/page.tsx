@@ -14,13 +14,13 @@ export const metadata = { title: t('empresas.titulo') }
 export default async function Empresas() {
   const c = await contextoUsuario()
   const [empresas, papelera] = await Promise.all([listarEmpresas(c), listarPapelera(c)])
-  const crear = <Link href="/empresas/nueva" className={cx(estiloBoton({ tono: 'principal' }))}><Plus size={18} aria-hidden />{t('empresas.crear')}</Link>
+  const crear = <Link href="/empresas/nueva" className={cx(estiloBoton({ tono: 'principal' }))}><Plus size={16} aria-hidden />{t('empresas.crear')}</Link>
   return (
-    <div className="entrada flex flex-col gap-6">
+    <div className="entrada flex flex-col gap-5">
       <Titulo titulo={t('empresas.titulo')} texto={empresas.length ? t('empresas.texto') : undefined} ayuda={t('empresas.ayuda')}>{empresas.length > 0 && crear}</Titulo>
       {empresas.length === 0
-        ? <Panel className="flex flex-col items-start gap-3 sm:p-10">
-            <Building2 size={36} className="text-principal" aria-hidden />
+        ? <Panel className="flex flex-col items-start gap-3 sm:p-8">
+            <Building2 size={28} className="text-principal" aria-hidden />
             <h2 className="text-xl font-semibold">{t('empresas.vacio')}</h2><p className="max-w-prose text-suave">{t('empresas.vacioTexto')}</p><div className="mt-2">{crear}</div>
           </Panel>
         : <ul className="entrada grid gap-4 md:grid-cols-2">

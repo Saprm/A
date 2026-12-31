@@ -38,7 +38,7 @@
   --color-correcto-fondo: var(--correcto-fondo);
   --color-aviso-fondo: var(--aviso-fondo);
   --color-error-fondo: var(--error-fondo);
-  --radius-panel: 20px;
+  --radius-panel: 16px;
   /* Todas entre 150 y 250 ms, como pide la especificación */
   --ease-suave: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-rebote: cubic-bezier(0.3, 1.5, 0.6, 1);
@@ -58,7 +58,14 @@
 }
 
 @layer base {
-  body { background: var(--fondo); color: var(--texto); font-size: 16px; line-height: 1.5; }
+  /* Tamaño de todo el programa: letra, botones y espacios dependen de esta cifra. 87.5 % = 14 px */
+  html { font-size: 87.5%; }
+  @media (pointer: coarse) {
+    html { font-size: 93.75%; }
+    /* Por debajo de 16 px, el iPhone amplía la pantalla al escribir */
+    input, select, textarea { font-size: 16px; }
+  }
+  body { background: var(--fondo); color: var(--texto); font-size: 1rem; line-height: 1.5; }
   h1, h2, h3 { text-wrap: balance; }
   html { interpolate-size: allow-keywords; -webkit-tap-highlight-color: transparent; }
   a, button, summary, label { touch-action: manipulation; }

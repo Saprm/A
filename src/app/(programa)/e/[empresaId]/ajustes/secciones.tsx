@@ -16,7 +16,7 @@ export function Secciones({ empresaId, copias }: { empresaId: string; copias: bo
       <FondoActivo activa={ruta} className="rounded-full" />
       {secciones.map(([href, nombre]) => (
         <Link key={href} href={href} onClick={alPulsar(href)} data-marcada={ruta === href || undefined} aria-current={ruta === href ? 'page' : undefined}
-          className={cx('relative flex min-h-11 items-center rounded-full px-4 pulsable font-medium whitespace-nowrap', ruta === href ? 'font-semibold text-principal' : 'text-suave hover:bg-tinte')}><Latido>{nombre}</Latido></Link>
+          className={cx('relative flex min-h-10 items-center rounded-full px-4 pulsable font-medium whitespace-nowrap', ruta === href ? 'font-semibold text-principal' : 'text-suave hover:bg-tinte')}><Latido>{nombre}</Latido></Link>
       ))}
     </nav>
   )

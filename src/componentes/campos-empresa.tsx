@@ -17,7 +17,7 @@ export function CamposEmpresa({ r, inicial = {} }: { r: Resultado; inicial?: Rec
           <Campo {...campo('tipo')} etiqueta={t('empresa.tipo')} className="sm:col-span-3">{TIPOS_EMPRESA.map((x) => <option key={x} value={x}>{t(`tipos.${x}`)}</option>)}</Campo>
           <div className="sm:col-span-3">
             <Campo {...campo('nif')} etiqueta={t('empresa.nif')} opcional ayuda={t('empresa.nifAyuda')} autoComplete="off" />
-            {v.nifDudoso && <label className="mt-2 flex min-h-11 items-center gap-2.5"><input type="checkbox" name="nifConfirmado" value={v.nifDudoso} className="size-5 accent-principal" />{t('nif.confirmar')}</label>}
+            {v.nifDudoso && <label className="mt-2 flex min-h-10 items-center gap-2.5"><input type="checkbox" name="nifConfirmado" value={v.nifDudoso} className="size-5 accent-principal" />{t('nif.confirmar')}</label>}
           </div>
           <Campo {...campo('razonSocial')} etiqueta={t('empresa.razonSocial')} ayuda={t('empresa.razonSocialAyuda')} autoComplete="organization" required className="sm:col-span-3" />
           <Campo {...campo('nombreComercial')} etiqueta={t('empresa.nombreComercial')} opcional className="sm:col-span-3" />
