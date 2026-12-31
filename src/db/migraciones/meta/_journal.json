@@ -15,6 +15,20 @@
       "when": 1798503457657,
       "tag": "0001_seguridad",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798726512201,
+      "tag": "0002_ventas",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798726614890,
+      "tag": "0003_ventas_seguridad",
+      "breakpoints": true
     }
   ]
 }

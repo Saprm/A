@@ -1,0 +1,305 @@
+import { sql } from 'drizzle-orm'
+import {
+  bigint, bigserial, boolean, check, date, foreignKey, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, unique, uuid,
+} from 'drizzle-orm/pg-core'
+import { FORMAS_PAGO, MEDIOS_COBRO, TIPOS_CONTACTO, TIPOS_PRODUCTO } from '../modulos/ventas/tipos'
+import type { Fiscal, GrupoIva } from '../modulos/ventas/tipos'
+import { empresas } from './esquema'
+
+const lista = (valores: readonly string[]) => sql.raw(valores.map((v) => `'${v}'`).join(', '))
+const momento = (n: string) => timestamp(n, { withTimezone: true })
+const id = () => uuid('id').primaryKey().defaultRandom()
+const empresaId = () => uuid('empresa_id').notNull().references(() => empresas.id)
+const creadoEn = () => momento('creado_en').notNull().defaultNow()
+const actualizadoEn = () => momento('actualizado_en').notNull().defaultNow()
+const eliminadoEn = () => momento('eliminado_en')
+/** Importes finales: siempre céntimos enteros. */
+const centimos = (n: string) => bigint(n, { mode: 'bigint' })
+const decimal = (n: string) => numeric(n, { precision: 18, scale: 6 })
+const porcentaje = (n: string) => numeric(n, { precision: 7, scale: 4 })
+
+// ─── Tablas oficiales, comunes a todas las empresas ───
+
+/** Tipos con fecha de inicio y fin: un documento usa los vigentes en su fecha. */
+export const tiposImpuesto = pgTable('tipos_impuesto', {
+  clave: text('clave').notNull(),
+  desde: date('desde').notNull(),
+  hasta: date('hasta'),
+  clase: text('clase', { enum: ['iva', 'retencion'] }).notNull(),
+  nombre: text('nombre').notNull(),
+  porcentaje: porcentaje('porcentaje').notNull(),
+  /** Frase que la ley pide escribir en la factura, si la hay. */
+  mencion: text('mencion'),
+  orden: integer('orden').notNull(),
+  fuente: text('fuente').notNull(),
+}, (t) => [primaryKey({ columns: [t.clave, t.desde] })])
+
+export const planCuentas = pgTable('plan_cuentas', {
+  plan: text('plan', { enum: ['pymes', 'normal'] }).notNull(),
+  codigo: text('codigo').notNull(),
+  nombre: text('nombre').notNull(),
+}, (t) => [primaryKey({ columns: [t.plan, t.codigo] })])
+
+// ─── Contactos y productos ───
+
+export const contactos = pgTable('contactos', {
+  id: id(),
+  empresaId: empresaId(),
+  esCliente: boolean('es_cliente').notNull().default(true),
+  esProveedor: boolean('es_proveedor').notNull().default(false),
+  tipo: text('tipo', { enum: TIPOS_CONTACTO }).notNull(),
+  razonSocial: text('razon_social').notNull(),
+  nombreComercial: text('nombre_comercial'),
+  nif: text('nif'),
+  direccion: text('direccion'),
+  codigoPostal: text('codigo_postal'),
+  municipio: text('municipio'),
+  provincia: text('provincia'),
+  email: text('email'),
+  telefono: text('telefono'),
+  formaPago: text('forma_pago', { enum: FORMAS_PAGO }).notNull().default('transferencia'),
+  diasVencimiento: integer('dias_vencimiento').notNull().default(0),
+  iban: text('iban'),
+  retencion: text('retencion'),
+  etiquetas: text('etiquetas').array().notNull().default(sql`'{}'::text[]`),
+  notas: text('notas'),
+  /** Subcuenta propia (43000001). Se crea con su primera factura. */
+  cuentaCliente: text('cuenta_cliente'),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+  eliminadoEn: eliminadoEn(),
+}, (t) => [
+  unique('contactos_de_empresa').on(t.empresaId, t.id),
+  unique('contactos_cuenta_cliente').on(t.empresaId, t.cuentaCliente),
+  index('contactos_nif').on(t.empresaId, t.nif),
+  index('contactos_nombre').on(t.empresaId, t.razonSocial),
+  check('contactos_tipo', sql`${t.tipo} in (${lista(TIPOS_CONTACTO)})`),
+  check('contactos_uso', sql`${t.esCliente} or ${t.esProveedor}`),
+  check('contactos_dias', sql`${t.diasVencimiento} between 0 and 365`),
+])
+
+export const productos = pgTable('productos', {
+  id: id(),
+  empresaId: empresaId(),
+  tipo: text('tipo', { enum: TIPOS_PRODUCTO }).notNull(),
+  referencia: text('referencia'),
+  nombre: text('nombre').notNull(),
+  descripcion: text('descripcion'),
+  precio: decimal('precio').notNull(),
+  iva: text('iva').notNull(),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+  eliminadoEn: eliminadoEn(),
+}, (t) => [
+  unique('productos_de_empresa').on(t.empresaId, t.id),
+  index('productos_nombre').on(t.empresaId, t.nombre),
+  check('productos_tipo', sql`${t.tipo} in (${lista(TIPOS_PRODUCTO)})`),
+])
+
+// ─── Contabilidad ───
+
+/** Subcuentas en uso. El cuadro oficial está en plan_cuentas. */
+export const cuentas = pgTable('cuentas', {
+  empresaId: empresaId(),
+  codigo: text('codigo').notNull(),
+  nombre: text('nombre').notNull(),
+  activa: boolean('activa').notNull().default(true),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [primaryKey({ columns: [t.empresaId, t.codigo] }), check('cuentas_codigo', sql`${t.codigo} ~ '^[1-9][0-9]{3,11}$'`)])
+
+/** Último número usado de cada serie, de asientos y de subcuentas. */
+export const contadores = pgTable('contadores', {
+  empresaId: empresaId(),
+  clave: text('clave').notNull(),
+  anio: integer('anio').notNull(),
+  ultimo: integer('ultimo').notNull(),
+}, (t) => [primaryKey({ columns: [t.empresaId, t.clave, t.anio] })])
+
+export const TIPOS_ASIENTO = ['factura_emitida', 'cobro', 'anulacion_cobro'] as const
+export type TipoAsiento = (typeof TIPOS_ASIENTO)[number]
+
+export const asientos = pgTable('asientos', {
+  id: id(),
+  empresaId: empresaId(),
+  ejercicio: integer('ejercicio').notNull(),
+  numero: integer('numero').notNull(),
+  fecha: date('fecha').notNull(),
+  tipo: text('tipo', { enum: TIPOS_ASIENTO }).notNull(),
+  concepto: text('concepto').notNull(),
+  documentoId: uuid('documento_id').notNull(),
+  creadoEn: creadoEn(),
+}, (t) => [
+  unique('asientos_de_empresa').on(t.empresaId, t.id),
+  unique('asientos_numero').on(t.empresaId, t.ejercicio, t.numero),
+  index('asientos_fecha').on(t.empresaId, t.fecha),
+  foreignKey({ name: 'asientos_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
+  check('asientos_tipo', sql`${t.tipo} in (${lista(TIPOS_ASIENTO)})`),
+  check('asientos_ejercicio', sql`${t.ejercicio} = extract(year from ${t.fecha})`),
+])
+
+export const apuntes = pgTable('apuntes', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  empresaId: empresaId(),
+  asientoId: uuid('asiento_id').notNull(),
+  orden: integer('orden').notNull(),
+  cuenta: text('cuenta').notNull(),
+  debe: centimos('debe').notNull(),
+  haber: centimos('haber').notNull(),
+}, (t) => [
+  index('apuntes_cuenta').on(t.empresaId, t.cuenta),
+  index('apuntes_asiento').on(t.asientoId),
+  foreignKey({ name: 'apuntes_de_asiento', columns: [t.empresaId, t.asientoId], foreignColumns: [asientos.empresaId, asientos.id] }),
+  foreignKey({ name: 'apuntes_de_cuenta', columns: [t.empresaId, t.cuenta], foreignColumns: [cuentas.empresaId, cuentas.codigo] }),
+  check('apuntes_un_lado', sql`(${t.debe} > 0 and ${t.haber} = 0) or (${t.haber} > 0 and ${t.debe} = 0)`),
+])
+
+// ─── Ventas ───
+
+export const series = pgTable('series', {
+  id: id(),
+  empresaId: empresaId(),
+  nombre: text('nombre').notNull(),
+  /** Delante del año: con «F», las facturas de 2027 son F27-0001, F27-0002... */
+  prefijo: text('prefijo').notNull(),
+  predeterminada: boolean('predeterminada').notNull().default(false),
+  activa: boolean('activa').notNull().default(true),
+  ultimaFecha: date('ultima_fecha'),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [
+  unique('series_de_empresa').on(t.empresaId, t.id),
+  unique('series_prefijo').on(t.empresaId, t.prefijo),
+  check('series_forma', sql`${t.prefijo} ~ '^[A-Z]{1,5}$'`),
+])
+
+export const documentosVenta = pgTable('documentos_venta', {
+  id: id(),
+  empresaId: empresaId(),
+  estado: text('estado', { enum: ['borrador', 'emitida'] }).notNull().default('borrador'),
+  serieId: uuid('serie_id').notNull(),
+  anio: integer('anio'),
+  numero: integer('numero'),
+  codigo: text('codigo'),
+  fecha: date('fecha').notNull(),
+  fechaOperacion: date('fecha_operacion'),
+  contactoId: uuid('contacto_id'),
+  descuento: porcentaje('descuento').notNull().default('0'),
+  preciosConIva: boolean('precios_con_iva').notNull().default(false),
+  retencion: text('retencion'),
+  retencionPct: porcentaje('retencion_pct').notNull().default('0'),
+  formaPago: text('forma_pago', { enum: FORMAS_PAGO }).notNull().default('transferencia'),
+  /** Reparto del cobro: porcentaje y días desde la fecha de la factura. */
+  plazos: jsonb('plazos').$type<{ dias: number; pct: string }[]>().notNull().default([{ dias: 0, pct: '100' }]),
+  notas: text('notas'),
+  base: centimos('base').notNull().default(sql`0`),
+  cuotaIva: centimos('cuota_iva').notNull().default(sql`0`),
+  cuotaRetencion: centimos('cuota_retencion').notNull().default(sql`0`),
+  /** Lo que paga el cliente: base + IVA - retención. */
+  total: centimos('total').notNull().default(sql`0`),
+  /** Al emitir se guarda copia fija de todo lo que sale en la factura. */
+  desglose: jsonb('desglose').$type<GrupoIva[]>(),
+  emisor: jsonb('emisor').$type<Fiscal>(),
+  cliente: jsonb('cliente').$type<Fiscal>(),
+  emitidaEn: momento('emitida_en'),
+  asientoId: uuid('asiento_id'),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+  eliminadoEn: eliminadoEn(),
+}, (t) => [
+  unique('documentos_de_empresa').on(t.empresaId, t.id),
+  unique('documentos_numero').on(t.empresaId, t.serieId, t.anio, t.numero),
+  unique('documentos_codigo').on(t.empresaId, t.codigo),
+  index('documentos_fecha').on(t.empresaId, t.fecha),
+  index('documentos_contacto').on(t.empresaId, t.contactoId),
+  foreignKey({ name: 'documentos_serie', columns: [t.empresaId, t.serieId], foreignColumns: [series.empresaId, series.id] }),
+  foreignKey({ name: 'documentos_contacto_fk', columns: [t.empresaId, t.contactoId], foreignColumns: [contactos.empresaId, contactos.id] }),
+  check('documentos_estado', sql`${t.estado} in ('borrador', 'emitida')`),
+  // Emitida: con todo. Borrador: sin número, porque el definitivo se asigna al emitir
+  check('documentos_emitida', sql`case ${t.estado} when 'emitida'
+    then num_nulls(${t.anio}, ${t.numero}, ${t.codigo}, ${t.contactoId}, ${t.desglose}, ${t.emisor}, ${t.cliente}, ${t.emitidaEn}, ${t.asientoId}) = 0 and ${t.eliminadoEn} is null and ${t.total} > 0
+    else num_nonnulls(${t.numero}, ${t.codigo}, ${t.emitidaEn}, ${t.asientoId}) = 0 end`),
+  check('documentos_total', sql`${t.total} = ${t.base} + ${t.cuotaIva} - ${t.cuotaRetencion}`),
+])
+
+export const lineasVenta = pgTable('lineas_venta', {
+  id: id(),
+  empresaId: empresaId(),
+  documentoId: uuid('documento_id').notNull(),
+  orden: integer('orden').notNull(),
+  productoId: uuid('producto_id'),
+  tipo: text('tipo', { enum: TIPOS_PRODUCTO }).notNull().default('servicio'),
+  concepto: text('concepto').notNull(),
+  cantidad: decimal('cantidad').notNull(),
+  precio: decimal('precio').notNull(),
+  descuento: porcentaje('descuento').notNull().default('0'),
+  iva: text('iva').notNull(),
+  ivaPct: porcentaje('iva_pct').notNull(),
+  importe: centimos('importe').notNull(),
+}, (t) => [
+  index('lineas_documento').on(t.documentoId),
+  foreignKey({ name: 'lineas_de_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
+  foreignKey({ name: 'lineas_producto', columns: [t.empresaId, t.productoId], foreignColumns: [productos.empresaId, productos.id] }),
+])
+
+export const vencimientos = pgTable('vencimientos', {
+  id: id(),
+  empresaId: empresaId(),
+  documentoId: uuid('documento_id').notNull(),
+  orden: integer('orden').notNull(),
+  fecha: date('fecha').notNull(),
+  importe: centimos('importe').notNull(),
+}, (t) => [
+  index('vencimientos_documento').on(t.documentoId),
+  index('vencimientos_fecha').on(t.empresaId, t.fecha),
+  foreignKey({ name: 'vencimientos_de_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
+])
+
+export const cobros = pgTable('cobros', {
+  id: id(),
+  empresaId: empresaId(),
+  documentoId: uuid('documento_id').notNull(),
+  fecha: date('fecha').notNull(),
+  importe: centimos('importe').notNull(),
+  medio: text('medio', { enum: MEDIOS_COBRO }).notNull(),
+  asientoId: uuid('asiento_id').notNull(),
+  anuladoEn: momento('anulado_en'),
+  asientoAnulacionId: uuid('asiento_anulacion_id'),
+  creadoEn: creadoEn(),
+}, (t) => [
+  index('cobros_documento').on(t.documentoId),
+  index('cobros_fecha').on(t.empresaId, t.fecha),
+  foreignKey({ name: 'cobros_de_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
+  foreignKey({ name: 'cobros_asiento', columns: [t.empresaId, t.asientoId], foreignColumns: [asientos.empresaId, asientos.id] }),
+  foreignKey({ name: 'cobros_asiento_anulacion', columns: [t.empresaId, t.asientoAnulacionId], foreignColumns: [asientos.empresaId, asientos.id] }),
+  check('cobros_importe', sql`${t.importe} > 0`),
+  check('cobros_medio', sql`${t.medio} in (${lista(MEDIOS_COBRO)})`),
+  check('cobros_anulado', sql`(${t.anuladoEn} is null) = (${t.asientoAnulacionId} is null)`),
+])
+
+// ─── Registros de facturación (Orden HAC/1177/2024). Preparado, sin enviar nada ───
+
+export const registrosFacturacion = pgTable('registros_facturacion', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  empresaId: empresaId(),
+  secuencia: integer('secuencia').notNull(),
+  tipo: text('tipo', { enum: ['alta', 'anulacion'] }).notNull(),
+  documentoId: uuid('documento_id').notNull(),
+  datos: jsonb('datos').$type<Record<string, unknown>>().notNull(),
+  huella: text('huella').notNull(),
+  huellaAnterior: text('huella_anterior').notNull(),
+}, (t) => [
+  unique('registros_secuencia').on(t.empresaId, t.secuencia),
+  foreignKey({ name: 'registros_de_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
+])
+
+export const eventosFacturacion = pgTable('eventos_facturacion', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  empresaId: empresaId(),
+  secuencia: integer('secuencia').notNull(),
+  tipo: text('tipo', { enum: ['inicio', 'cadena_correcta', 'cadena_rota'] }).notNull(),
+  detalle: text('detalle'),
+  generadoEn: text('generado_en').notNull(),
+  huella: text('huella').notNull(),
+  huellaAnterior: text('huella_anterior').notNull(),
+}, (t) => [unique('eventos_secuencia').on(t.empresaId, t.secuencia)])

@@ -101,12 +101,23 @@ export const empresas = pgTable('empresas', {
   provincia: text('provincia'),
   email: text('email'),
   telefono: text('telefono'),
+  /** Cuadro de cuentas y longitud de las subcuentas. No cambian después del primer asiento. */
+  plan: text('plan', { enum: ['pymes', 'normal'] }).notNull().default('pymes'),
+  longitudCuenta: integer('longitud_cuenta').notNull().default(8),
+  iban: text('iban'),
+  /** Imagen incrustada (data:image/png;base64,...), para que viaje con la copia de seguridad. */
+  logo: text('logo'),
+  colorFactura: text('color_factura'),
+  pieFactura: text('pie_factura'),
+  /** Datos inventados: la única clase de empresa que se puede borrar de verdad. */
+  esEjemplo: boolean('es_ejemplo').notNull().default(false),
   creadoEn: creado(),
   actualizadoEn: actualizado(),
   /** Con fecha, está en la papelera. */
   eliminadoEn: fecha('eliminado_en'),
 }, (t) => [
   check('empresas_tipo', sql`${t.tipo} in (${lista(TIPOS_EMPRESA)})`),
+  check('empresas_plan', sql`${t.plan} in ('pymes', 'normal') and ${t.longitudCuenta} between 6 and 12`),
   check('empresas_razon_social', sql`length(trim(${t.razonSocial})) > 0`),
 ])
 
@@ -163,3 +174,5 @@ export const copias = pgTable('copias', {
   error: text('error'),
   segundaUbicacion: text('segunda_ubicacion', { enum: ['correcta', 'error', 'sin_configurar'] }).notNull(),
 }, (t) => [check('copias_tipo', sql`${t.tipo} in (${lista(TIPOS_COPIA)})`)])
+
+export * from './esquema-negocio'
