@@ -24,3 +24,19 @@
 | 31/12/2026 | Animaciones en botones, menús, ventanas, avisos y cambios de pantalla, de 150 a 250 ms, en `globals.css` y `src/componentes/movimiento.tsx` | Lo pidió el usuario al probar la fase 0. Se quitan solas si el dispositivo pide menos movimiento | Sí |
 | 31/12/2026 | Al pulsar se marca la opción y aparece el hueco de la pantalla sin esperar al servidor; las pantallas vistas se recuerdan 30 segundos | El usuario notaba retraso: se tardaba entre 830 y 1.111 ms con un servidor lento, y ahora unos 30. Cualquier cambio guardado vacía lo recordado | Sí |
 | 31/12/2026 | Todo un 12 % más pequeño en ordenador y un 6 % en móvil, con títulos, botones y espacios más compactos. La cifra única está en `globals.css` (`html { font-size }`) | Al usuario le parecía todo demasiado grande | Sí |
+| 31/12/2026 | El PDF se dibuja con una biblioteca ligera (pdfkit) y no con un navegador | Se hace al momento, no obliga a instalar un navegador entero y sale igual en cualquier equipo | Sí |
+| 31/12/2026 | El PDF de una factura emitida se guarda como archivo, entra en las copias y, si falta, se rehace idéntico con los datos fijados al emitir | La factura no puede cambiar aunque después cambien el cliente, el logo o la empresa | Sí |
+| 31/12/2026 | Los productos van a la cuenta 700 y los servicios a la 705 | Es la cuenta que corresponde a cada uno. Elegir otra por producto llega en la fase 4 | Sí |
+| 31/12/2026 | Los asientos se numeran por orden de creación dentro de cada año | Un asiento con fecha anterior no obliga a renumerar | Sí |
+| 31/12/2026 | Anular un cobro no borra nada: añade el asiento contrario con fecha de hoy | Queda constancia de lo ocurrido | Sí |
+| 31/12/2026 | Para emitir hacen falta NIF y domicilio completos de las dos partes, y la fecha no puede ser futura ni anterior a la última emitida de la serie | Contenido obligatorio de la factura y numeración correlativa | Sí |
+| 31/12/2026 | Un NIF dudoso o repetido avisa y deja continuar | Puede haber casos legítimos, y el control de sociedades no tiene fuente oficial | Sí |
+| 31/12/2026 | Solo clientes con NIF español | Los extranjeros necesitan los tratamientos de IVA de la fase 2 | Sí |
+| 31/12/2026 | Registro encadenado de cada factura, sin enviarlo a Hacienda | Lo pide la especificación. Se conecta en la fase 12 | Sí |
+| 31/12/2026 | Los listados se exportan en CSV, que abre Excel | Es lo más sencillo. Excel y PDF llegan con los informes | Sí |
+| 31/12/2026 | Sin campana de avisos: lo vencido sale en Inicio | De momento no habría otros avisos | Sí |
+| 31/12/2026 | Las tarjetas de Inicio elegidas se recuerdan en cada dispositivo | En el móvil y en el ordenador pueden interesar cosas distintas | Sí |
+| 31/12/2026 | La comparación con el mes pasado llega hasta el mismo día | Comparar medio mes con uno entero engaña | Sí |
+| 31/12/2026 | Solo se pueden borrar de verdad las empresas de ejemplo | Las demás van a la papelera | Sí |
+| 31/12/2026 | Las tablas que solo admiten añadir (asientos, apuntes, registros) no van al historial | Ya no se pueden cambiar ni borrar: el historial repetiría lo mismo | Sí |
+| 31/12/2026 | El cuadro oficial de cuentas se muestra plegado por grupos | Son entre 779 y 913 cuentas | Sí |

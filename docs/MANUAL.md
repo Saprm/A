@@ -1,6 +1,6 @@
 # Manual de uso
 
-Fase 0. Todavía no hay facturas: llegan en la fase 1.
+Fase 1: facturas, cobros y sus asientos.
 
 ## Abrir el programa
 
@@ -15,6 +15,54 @@ Para tenerla como una aplicación más, en Edge o Chrome abre el menú del naveg
 1. Escribe tu nombre, tu email y una contraseña de al menos 10 caracteres. Serás la persona propietaria: solo tú gestionas las copias.
 2. Pulsa **Crear una empresa**. Solo son obligatorios el tipo y el nombre fiscal.
 3. En **Inicio** verás qué falta por completar. Pulsa cada línea para ir directamente.
+
+## Probar sin miedo
+
+Al crear una empresa puedes pulsar **Crear una empresa de ejemplo**. Trae clientes, facturas y cobros inventados. Se borra entera desde Ajustes, Empresa.
+
+## Antes de tu primera factura
+
+1. En Ajustes, Empresa, pon el NIF y la dirección completa. Son obligatorios en una factura.
+2. En Ajustes, Facturas, elige el logo y el color, y escribe tu IBAN si cobras por transferencia.
+
+## Hacer una factura
+
+1. Pulsa **Nuevo**, arriba, y elige la factura.
+2. Escribe el cliente. Si no existe, el botón de al lado lo crea sin salir de la factura.
+3. Escribe el concepto, la cantidad y el precio sin IVA. Si el producto está en tu catálogo, elígelo y se rellena solo.
+4. Se guarda sola como **borrador**. Puedes cambiarla o enviarla a la papelera cuando quieras.
+5. Pulsa **Emitir**. Recibe su número y se hace el asiento.
+
+**Una factura emitida ya no se puede cambiar.** Es una obligación legal. Se corrige con otra factura, la rectificativa, que llega en la fase 2. Repásala antes de emitir.
+
+Desde la factura puedes **Descargar el PDF** o **Duplicar** para hacer otra parecida.
+
+## Cobrar
+
+1. Abre la factura y pulsa **Registrar un cobro**.
+2. Aparece lo que falta. Si solo te han pagado una parte, escribe esa parte.
+3. Elige si ha entrado en el banco o en la caja.
+
+Si te equivocas, pulsa **Anular** junto al cobro. La factura vuelve a tener ese importe pendiente.
+
+## Contactos y productos
+
+- **Contactos:** tus clientes y proveedores. En la ficha de cada uno ves sus facturas y lo que te debe.
+- **Productos:** lo que vendes, con su precio sin IVA y su IVA.
+
+## Contabilidad
+
+Los asientos se hacen solos al emitir y al cobrar.
+
+- **Asientos:** todos, del más reciente al más antiguo. Pulsa **¿Por qué?** en cualquiera para leer qué ha pasado y por qué va cada cuenta en su sitio.
+- **Mayor:** el movimiento y el saldo de una cuenta. La de un cliente se queda a cero cuando te ha pagado todo.
+- **Plan de cuentas:** las que usas y el cuadro oficial.
+
+El plan (pymes o normal) se elige al crear la empresa. Se puede cambiar en Ajustes, Contabilidad, hasta que haya asientos.
+
+## Registro de facturas
+
+En Ajustes, Facturas, **Comprobar el registro** revisa que nadie haya cambiado una factura a escondidas. No se envía nada a Hacienda.
 
 ## Empresas
 
@@ -52,7 +100,7 @@ Pulsa el círculo con tu inicial, arriba a la derecha. Ahí cambias tu nombre y 
 
 ## Atajos y aspecto
 
-- **Ctrl+K** abre el buscador de pantallas y empresas.
+- **Ctrl+K** busca facturas, contactos, productos, pantallas y empresas.
 - El botón de la luna o el sol cambia entre tema claro y oscuro.
 - El botón de abajo a la izquierda pliega el menú.
 

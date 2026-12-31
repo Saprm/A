@@ -2,7 +2,7 @@
 
 Programa web de gestión y contabilidad para empresas españolas. Todo lo decidido está en `docs/ESPECIFICACION.md`: **léelo entero antes de escribir código**.
 
-**Fase actual: 0 (preparación).** No empieces la 1 hasta que el usuario pruebe la 0 y diga que está bien.
+**Fase actual: 1 (factura, cobro y asiento).** No empieces la 2 hasta que el usuario pruebe la 1 y diga que está bien. De la 0 falta instalar en sufian-HP.
 
 ## Reglas cortas
 
@@ -19,7 +19,7 @@ Programa web de gestión y contabilidad para empresas españolas. Todo lo decidi
 - `src/modulos/<modulo>/servicio.ts` es la única vía para cambiar datos. Web, tareas, IA y MCP pasan por ahí.
 - Toda consulta de negocio va dentro de `conEmpresa(contexto, tx => ...)` o `conUsuario(...)`: fijan la persona y la empresa para la seguridad por filas de PostgreSQL.
 - El programa se conecta como `cuadra_app`, que no puede saltarse esa seguridad. `cuadra_dueno` solo se usa para migraciones y copias.
-- Cada tabla de negocio nueva necesita: `empresa_id`, política de filas y disparador de historial. Copia el patrón de `src/db/migraciones/0001_seguridad.sql`. Una prueba falla si se olvida.
+- Cada tabla de negocio nueva necesita: `empresa_id`, política de filas y disparador de historial (salvo las que solo admiten añadir, como asientos y apuntes). Copia el patrón de `src/db/migraciones/0003_ventas_seguridad.sql`. Una prueba falla si se olvida.
 - Dinero: `bigint` en céntimos y `decimal.js`. Nunca `number`.
 - Textos en `src/textos/es.json`. Nombre, logo y color en `src/config/marca.ts`.
 

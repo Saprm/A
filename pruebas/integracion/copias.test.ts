@@ -13,6 +13,11 @@ import { abrirCopia, avisosCopias, carpetaCopias, copiaDelDia, ErrorCarpeta, gua
 import type { DatosEmpresa } from '@/modulos/empresas/esquema'
 import { crearEmpresa, editarEmpresa, obtenerEmpresa } from '@/modulos/empresas/servicio'
 import { listarHistorial } from '@/modulos/historial/servicio'
+import { listarCuentas } from '@/modulos/contabilidad/servicio'
+import { crearEjemplo } from '@/modulos/ejemplo/servicio'
+import { comprobarCadena } from '@/modulos/facturacion/servicio'
+import { pdfFactura } from '@/modulos/ventas/pdf'
+import { listarFacturas, obtenerFactura } from '@/modulos/ventas/servicio'
 import { crearPropietario } from '@/modulos/usuarios/servicio'
 
 const datos = (razonSocial: string): DatosEmpresa => ({ tipo: 'sl', razonSocial, nombreComercial: null, nif: null, direccion: null, codigoPostal: null, municipio: null, provincia: null, email: null, telefono: null })
@@ -97,6 +102,25 @@ it('restaura datos, archivos, historial y secreto, y conserva lo que había', as
   expect(rows).toEqual([{ razon_social: 'Después SL' }])
   expect((await fs.readdir(carpetaCopias())).some((f) => f.includes('antes_de_restaurar'))).toBe(true)
 })
+
+it('restaura facturas, cobros, asientos, registros y PDF', async () => {
+  const e = { ...c, empresaId: await crearEjemplo({ usuarioId: c.usuarioId, origen: 'web' }) }
+  const foto = async () => ({ facturas: await listarFacturas(e, {}), cuentas: await listarCuentas(e, {}) })
+  const antes = await foto()
+  const id = antes.facturas.filas.find((f) => f.codigo)!.id
+  const pdf = await pdfFactura((await obtenerFactura(e, id))!)
+  const ruta = path.join(entorno.datos, 'archivos/facturas', e.empresaId, `${id}.pdf`)
+  const copia = await hacerCopia('manual')
+  await fs.rm(ruta)
+  await restaurar(copia.ruta)
+  expect(await foto()).toEqual(antes)
+  expect((await fs.readFile(ruta)).equals(pdf)).toBe(true)
+  expect(await comprobarCadena(e)).toMatchObject({ bien: true, registros: 11 })
+  const suma = antes.cuentas.reduce((n, x) => n + x.debe - x.haber, 0n)
+  expect(suma).toBe(0n)
+  // Sigue sin poderse tocar lo emitido
+  await expect(conDueno(entorno.bdDueno, (x) => x.query('update documentos_venta set total = 1 where id = $1', [id]))).rejects.toThrow()
+}, 30_000)
 
 it('una copia dañada o con otra clave no toca nada', async () => {
   const copia = await hacerCopia('manual')

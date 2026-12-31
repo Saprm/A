@@ -48,6 +48,9 @@ export function FondoActivo({ activa, className }: { activa: string; className: 
       if (e) Object.assign(fondo.style, { width: `${e.offsetWidth}px`, height: `${e.offsetHeight}px`, transform: `translate(${e.offsetLeft}px, ${e.offsetTop}px)` })
     }
     colocar()
+    // En el móvil el menú se desplaza: la opción marcada tiene que quedar a la vista
+    const marcada = nav.querySelector<HTMLElement>('[data-marcada]')
+    if (marcada && (marcada.offsetLeft < nav.scrollLeft || marcada.offsetLeft + marcada.offsetWidth > nav.scrollLeft + nav.clientWidth)) nav.scrollTo({ left: marcada.offsetLeft - (nav.clientWidth - marcada.offsetWidth) / 2 })
     // La primera vez aparece ya en su sitio; después se desliza
     const cuadro = requestAnimationFrame(() => fondo.classList.add('deslizable'))
     const observador = new ResizeObserver(colocar)

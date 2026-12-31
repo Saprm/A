@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 import { Filtros } from '@/componentes/filtros'
 import type { Parametros } from '@/componentes/listado'
@@ -9,6 +10,10 @@ import { t } from '@/textos'
 import { AnadirCuenta } from './controles'
 
 export const metadata = { title: t('contabilidad.plan') }
+
+const Cuentas = ({ filas }: { filas: { codigo: string; nombre: string }[] }) => (
+  <ul>{filas.map((x) => <li key={x.codigo} className={`flex gap-3 py-1 ${x.codigo.length < 3 ? 'mt-1.5 font-semibold' : ''}`} style={{ paddingLeft: `${(x.codigo.length - 1) * 0.9}rem` }}><span className="tabular-nums">{x.codigo}</span><span className="min-w-0 break-words">{x.nombre}</span></li>)}</ul>
+)
 
 export default async function Plan({ params, searchParams }: { params: Promise<{ empresaId: string }>; searchParams: Promise<Parametros> }) {
   const { empresaId } = await params
@@ -29,7 +34,14 @@ export default async function Plan({ params, searchParams }: { params: Promise<{
       <Panel>
         <h2 className="mb-1 text-lg font-semibold">{t('cuentas.oficial')} <span className="font-normal text-suave">({t(`cuentas.${empresa.plan}`)})</span></h2>
         {!oficial.length && <p className="text-suave">{t('comun.sinResultados')}</p>}
-        <ul>{oficial.map((x) => <li key={x.codigo} className={`flex gap-3 py-1 ${x.codigo.length === 1 ? 'mt-3 text-lg font-semibold' : x.codigo.length === 2 ? 'mt-1.5 font-semibold' : ''}`} style={{ paddingLeft: `${(x.codigo.length - 1) * 0.9}rem` }}><span className="tabular-nums">{x.codigo}</span><span className="min-w-0 break-words">{x.nombre}</span></li>)}</ul>
+        {q ? <Cuentas filas={oficial} /> : (
+          <div className="divide-y divide-linea">{oficial.filter((g) => g.codigo.length === 1).map((g) => (
+            <details key={g.codigo} className="group">
+              <summary className="flex list-none items-center gap-3 rounded py-2.5 font-semibold hover:text-principal"><span className="tabular-nums">{g.codigo}</span><span className="min-w-0 flex-1 break-words">{g.nombre}</span><ChevronDown aria-hidden className="size-4 shrink-0 text-suave transition-transform duration-200 group-open:rotate-180" /></summary>
+              <div className="pb-3"><Cuentas filas={oficial.filter((x) => x.codigo.length > 1 && x.codigo.startsWith(g.codigo))} /></div>
+            </details>
+          ))}</div>
+        )}
       </Panel>
     </>
   )
