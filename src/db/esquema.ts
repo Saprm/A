@@ -109,6 +109,8 @@ export const empresas = pgTable('empresas', {
   logo: text('logo'),
   colorFactura: text('color_factura'),
   pieFactura: text('pie_factura'),
+  /** Hasta 3.000 € en vez de 400 €: comercio minorista, hostelería y demás del artículo 4.2 del RD 1619/2012. */
+  tiqueAmplio: boolean('tique_amplio').notNull().default(false),
   /** Datos inventados: la única clase de empresa que se puede borrar de verdad. */
   esEjemplo: boolean('es_ejemplo').notNull().default(false),
   creadoEn: creado(),

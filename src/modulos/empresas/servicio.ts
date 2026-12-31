@@ -5,13 +5,18 @@ import { empresas, miembros, series } from '@/db/esquema'
 import { SinPermiso } from '@/modulos/permisos/calculo'
 import type { DatosEmpresa } from './esquema'
 
+/** Las rectificativas y las simplificadas llevan series aparte (RD 1619/2012). */
+const SERIES = [
+  { nombre: 'Facturas', prefijo: 'F', clase: 'factura' }, { nombre: 'Facturas simplificadas', prefijo: 'S', clase: 'simplificada' }, { nombre: 'Rectificativas', prefijo: 'R', clase: 'rectificativa' },
+] as const
+
 /** Crea la empresa y deja a quien la crea como administrador. */
 export async function crearEmpresa(c: ContextoUsuario, datos: DatosEmpresa, extra: { plan?: 'pymes' | 'normal'; esEjemplo?: boolean } = {}): Promise<string> {
   const id = randomUUID()
   await conEmpresa({ ...c, empresaId: id }, async (tx) => {
     await tx.insert(empresas).values({ id, ...datos, ...extra })
     await tx.insert(miembros).values({ empresaId: id, usuarioId: c.usuarioId, rol: 'administrador' })
-    await tx.insert(series).values({ empresaId: id, nombre: 'Facturas', prefijo: 'F', predeterminada: true })
+    await tx.insert(series).values(SERIES.map((s) => ({ ...s, empresaId: id, predeterminada: true })))
   })
   return id
 }
@@ -56,6 +61,6 @@ export const enviarAPapelera = (c: Contexto) => cambiar(c, { eliminadoEn: new Da
 export const recuperarEmpresa = (c: Contexto) => cambiar(c, { eliminadoEn: null })
 
 /** Lo que sale en las facturas nuevas. Las emitidas llevan su copia fija. */
-export const editarFacturacion = (c: Contexto, d: { iban: string | null; colorFactura: string | null; pieFactura: string | null; logo?: string | null }) => cambiar(c, d)
+export const editarFacturacion = (c: Contexto, d: { iban: string | null; colorFactura: string | null; pieFactura: string | null; tiqueAmplio: boolean; logo?: string | null }) => cambiar(c, d)
 /** La base de datos lo rechaza (CU006) si ya hay cuentas abiertas. */
 export const editarPlan = (c: Contexto, d: { plan: 'pymes' | 'normal'; longitudCuenta: number }) => cambiar(c, d)

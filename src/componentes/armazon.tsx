@@ -1,5 +1,5 @@
 'use client'
-import { BookOpen, Building2, Check, ChevronsUpDown, FileText, House, LogOut, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Sun, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, Check, ChevronsUpDown, FileText, House, LogOut, Moon, Package, ReceiptText, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Sun, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { DropdownMenu } from 'radix-ui'
@@ -123,7 +123,7 @@ function MenuNuevo({ empresa }: { empresa: NonNullable<Props['empresa']> }) {
 }
 
 const accionesNuevo = (e: NonNullable<Props['empresa']>) => [
-  ...(e.crea.ventas ? [{ href: `/e/${e.id}/ventas/facturas/nueva`, nombre: t('menu.nuevaFactura'), Icono: FileText }, { href: `/e/${e.id}/contactos/nuevo`, nombre: t('menu.nuevoContacto'), Icono: UserRoundPlus }] : []),
+  ...(e.crea.ventas ? [{ href: `/e/${e.id}/ventas/facturas/nueva`, nombre: t('menu.nuevaFactura'), Icono: FileText }, { href: `/e/${e.id}/ventas/facturas/nueva?tipo=tique`, nombre: t('menu.nuevoTique'), Icono: ReceiptText }, { href: `/e/${e.id}/contactos/nuevo`, nombre: t('menu.nuevoContacto'), Icono: UserRoundPlus }] : []),
   ...(e.crea.productos ? [{ href: `/e/${e.id}/productos/nuevo`, nombre: t('menu.nuevoProducto'), Icono: Package }] : []),
 ]
 

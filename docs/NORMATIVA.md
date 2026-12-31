@@ -12,12 +12,22 @@
 | Cuadro de cuentas normal (RD 1514/2007, cuarta parte) | `0004_plan_cuentas.sql` | [BOE, texto consolidado](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19884-consolidado.pdf) | 31/12/2026 |
 | Los descuentos concedidos antes o en el momento de la venta no entran en la base del IVA (art. 78.Tres.2.º de la Ley 37/1992) | `modulos/ventas/calculo.ts` | [BOE, texto consolidado](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 31/12/2026 |
 | La cuenta 706 es para descuentos por pronto pago «no incluidos en factura»; la 709, para rappels (RD 1515/2007, quinta parte) | `modulos/contabilidad` | [BOE, texto consolidado](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 31/12/2026 |
+| Factura simplificada: hasta 400 € con IVA, o 3.000 € en las actividades del art. 4.2; casos en que no se permite (art. 4.4) y contenido (art. 7) | `modulos/ventas/faltas.ts` | RD 1619/2012, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696) | 31/12/2026 |
+| Series aparte para rectificativas (art. 6.1.a) y para simplificadas (art. 7.1.a) | `modulos/empresas`, `0007` | RD 1619/2012, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696) | 31/12/2026 |
+| Rectificativas: cuándo, identificación de la original, importes por diferencia y plazo de cuatro años (art. 15) | `modulos/ventas` | RD 1619/2012, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696) | 31/12/2026 |
+| Causas de modificación de la base: devoluciones, descuentos posteriores (art. 80) | `modulos/ventas` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 31/12/2026 |
+| Recargo de equivalencia: 5,2, 1,4 y 0,5 % (art. 161); solo productos y comerciantes minoristas que no sean sociedades (art. 156) | tabla `tipos_impuesto`, `modulos/contactos` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 31/12/2026 |
+| Exportación (art. 21), entregas a la UE (art. 25), servicios a empresas de fuera (art. 69) e inversión del sujeto pasivo (art. 84.Uno.2.º). Canarias, Ceuta y Melilla quedan fuera del IVA (art. 3) | tabla `tipos_impuesto`, `modulos/paises.ts` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 31/12/2026 |
+| Claves F1, F2, R1, R4 y R5, calificación de la operación y régimen | `modulos/facturacion` | Orden HAC/1177/2024, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2024-22138) | 31/12/2026 |
+| Cuentas 706, 708 y 709: qué se apunta en cada una (quinta parte) | `modulos/contabilidad` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 31/12/2026 |
 
 ## Sin fuente oficial
 
 - **Cálculo del carácter de control de las sociedades.** La Orden EHA/451/2008 dice que existe, pero no publica cómo se calcula. Se usa el método de uso general. Por eso, si no coincide, el programa avisa y deja continuar en vez de bloquear.
 - **Plazo de Verifactu.** Según la prensa ([Autónomos y Emprendedor](https://www.autonomosyemprendedor.es)), el RDL 43/2026, convalidado el 22/12/2026, lo aplaza hasta el 6/10/2028. No se ha leído en el BOE. No afecta todavía: los registros se guardan, no se envía nada y la factura no lleva QR ni la frase «VERI*FACTU».
 - **Registros de anulación y de eventos de Verifactu.** Sin comprobar. El de eventos es un formato propio del programa.
+
+- **Tique con los datos del cliente en Verifactu.** El registro lo guarda como F2 con destinatario. Falta comprobar en las validaciones de la Agencia Tributaria si pide otra forma. No se envía nada hasta la fase 12.
 
 ## Erratas del BOE en el cuadro de cuentas
 

@@ -46,6 +46,29 @@ Desde la factura puedes **Descargar el PDF** o **Duplicar** para hacer otra pare
 
 Si te equivocas, pulsa **Anular** junto al cobro. La factura vuelve a tener ese importe pendiente.
 
+## Corregir una factura
+
+Una factura emitida no se cambia: se hace otra que la corrige.
+
+1. Abre la factura y pulsa **Corregir**.
+2. Elige qué ha pasado: devolución, descuento, error, IVA equivocado o datos del cliente equivocados.
+3. Sale un borrador con todo en negativo. Deja solo lo que corriges. Ejemplo: vendiste 10 tazas y te devuelven 3, pon -3.
+4. Pulsa **Emitir**. La factura original queda con el importe que toca.
+
+Si el cliente ya había pagado, en la factura aparece **Devolver el dinero**.
+
+## Tiques
+
+En **Nuevo, Tique**. No hace falta cliente y los precios ya llevan el IVA. Puede llegar a 400 €, o a 3.000 € en tiendas, bares y otras actividades: se cambia en **Ajustes, Facturas**.
+
+## Vender a otros países
+
+Pon el país y su número fiscal en la ficha del cliente. En cada línea de la factura elige el IVA que corresponde: «Entrega a la UE», «Servicio a la UE», «Exportación» o «Servicio fuera de la UE». El motivo legal se escribe solo en la factura. Para Canarias, Ceuta y Melilla se usan los dos últimos.
+
+## Recargo de equivalencia
+
+Si tu cliente es una tienda en este régimen, márcalo en su ficha. El recargo se añade solo a los productos.
+
 ## Contactos y productos
 
 - **Contactos:** tus clientes y proveedores. En la ficha de cada uno ves sus facturas y lo que te debe.

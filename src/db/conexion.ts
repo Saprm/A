@@ -12,7 +12,8 @@ const global_ = globalThis as unknown as { cuadraPool?: pg.Pool; cuadraBd?: Bd }
 
 function pool(): pg.Pool {
   if (!global_.cuadraPool) {
-    global_.cuadraPool = new pg.Pool({ connectionString: entorno.bd, max: 10, connectionTimeoutMillis: 5000 })
+    // Sin JIT: compilar cada consulta tarda más que ejecutarla, porque aquí son cortas
+    global_.cuadraPool = new pg.Pool({ connectionString: entorno.bd, max: 10, connectionTimeoutMillis: 5000, options: '-c jit=off' })
     // Al restaurar una copia se cortan las conexiones: sin esto, el programa se cerraría.
     global_.cuadraPool.on('error', (e) => console.error('Conexión con la base de datos perdida:', e.message))
   }

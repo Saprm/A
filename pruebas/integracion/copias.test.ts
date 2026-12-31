@@ -115,7 +115,7 @@ it('restaura facturas, cobros, asientos, registros y PDF', async () => {
   await restaurar(copia.ruta)
   expect(await foto()).toEqual(antes)
   expect((await fs.readFile(ruta)).equals(pdf)).toBe(true)
-  expect(await comprobarCadena(e)).toMatchObject({ bien: true, registros: 11 })
+  expect(await comprobarCadena(e)).toMatchObject({ bien: true, registros: 16 })
   const suma = antes.cuentas.reduce((n, x) => n + x.debe - x.haber, 0n)
   expect(suma).toBe(0n)
   // Sigue sin poderse tocar lo emitido

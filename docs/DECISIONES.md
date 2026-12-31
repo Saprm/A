@@ -31,7 +31,6 @@
 | 31/12/2026 | Anular un cobro no borra nada: añade el asiento contrario con fecha de hoy | Queda constancia de lo ocurrido | Sí |
 | 31/12/2026 | Para emitir hacen falta NIF y domicilio completos de las dos partes, y la fecha no puede ser futura ni anterior a la última emitida de la serie | Contenido obligatorio de la factura y numeración correlativa | Sí |
 | 31/12/2026 | Un NIF dudoso o repetido avisa y deja continuar | Puede haber casos legítimos, y el control de sociedades no tiene fuente oficial | Sí |
-| 31/12/2026 | Solo clientes con NIF español | Los extranjeros necesitan los tratamientos de IVA de la fase 2 | Sí |
 | 31/12/2026 | Registro encadenado de cada factura, sin enviarlo a Hacienda | Lo pide la especificación. Se conecta en la fase 12 | Sí |
 | 31/12/2026 | Los listados se exportan en CSV, que abre Excel | Es lo más sencillo. Excel y PDF llegan con los informes | Sí |
 | 31/12/2026 | Sin campana de avisos: lo vencido sale en Inicio | De momento no habría otros avisos | Sí |
@@ -41,3 +40,15 @@
 | 31/12/2026 | Las tablas que solo admiten añadir (asientos, apuntes, registros) no van al historial | Ya no se pueden cambiar ni borrar: el historial repetiría lo mismo | Sí |
 | 31/12/2026 | El cuadro oficial de cuentas se muestra plegado por grupos | Son entre 779 y 913 cuentas | Sí |
 | 31/12/2026 | Se puede elegir el tipo de descuento (comercial, pronto pago, rappel, promoción u otro) en cada línea y en toda la factura. Sale en el resumen, en la ficha y en el PDF, y no cambia el asiento | Lo pidió el usuario. El apartado 7 de la especificación dice que el descuento dentro de la factura reduce el ingreso, y que las cuentas 706 y 709 son para los concedidos después | Sí |
+| 31/12/2026 | La fase 2 se publica en cuatro partes | Son muchas cosas: así el usuario prueba cada una según llega | Sí |
+| 31/12/2026 | Las rectificativas van siempre por diferencias, con signo, y nacen con todo en negativo para dejar solo lo que se corrige | La ley permite las dos formas. Esta enseña justo lo que cambia y no toca la original | Sí |
+| 31/12/2026 | Cada rectificativa corrige una sola factura | Un rappel de varias facturas se hace factura a factura. La ley permite juntarlas: se añadirá si hace falta | Sí |
+| 31/12/2026 | El saldo lo lleva la factura original. Si ya estaba cobrada, se registra el dinero devuelto | Un solo sitio donde mirar lo que debe el cliente, igual que la cuenta 430 | Sí |
+| 31/12/2026 | Devolución y descuento posterior van a la 708, pronto pago a la 706 y rappel a la 709. Un error se corrige en la 700 o 705 | Plan General de Contabilidad, quinta parte. Un error no es una devolución | Sí |
+| 31/12/2026 | Las rectificativas por impago o concurso no están | Tienen plazos y avisos a Hacienda propios (art. 80 Tres y Cuatro). Encajan con los impuestos, en la fase 5 | Sí |
+| 31/12/2026 | Cambiar un tique por una factura completa no está. Se corrige el tique entero y se hace la factura | Poco frecuente, y ya hay una forma correcta de hacerlo | Sí |
+| 31/12/2026 | Los tiques sin cliente van a la subcuenta general de clientes, 43000000 | No hay a quién abrirle una propia | Sí |
+| 31/12/2026 | El límite de los tiques empieza en 400 € y se cambia a 3.000 € en Ajustes | Depende de la actividad, y 400 € siempre es correcto | Sí |
+| 31/12/2026 | El recargo de equivalencia se marca en la ficha del cliente y se aplica solo en líneas de producto | Artículos 156 y 161 de la Ley 37/1992. El 1,75 % del tabaco no se ofrece | Sí |
+| 31/12/2026 | El programa avisa si vendes fuera con IVA español, pero no lo cambia solo | Puede ser correcto, por ejemplo con un particular | Sí |
+| 31/12/2026 | PostgreSQL sin compilación de consultas (JIT) | Con 20.000 facturas tardaba más en compilar que en buscar | Sí |

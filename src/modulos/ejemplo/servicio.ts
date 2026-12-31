@@ -10,7 +10,7 @@ import { conPermiso } from '@/modulos/permisos/servicio'
 import { crearProducto } from '@/modulos/productos/servicio'
 import { esquemaBorrador } from '@/modulos/ventas/esquema'
 import { borrarPdfs } from '@/modulos/ventas/pdf'
-import { emitirFactura, guardarBorrador, listarSeries, obtenerFactura, registrarCobro } from '@/modulos/ventas/servicio'
+import { crearRectificativa, emitirFactura, guardarBorrador, listarSeries, obtenerFactura, registrarCobro } from '@/modulos/ventas/servicio'
 
 /** NIF inventado, con su control bien calculado para que el programa no avise. */
 const nif = (raiz: string) => raiz + [...'0123456789'].find((d) => controlSociedadCuadra(raiz + d))!
@@ -22,6 +22,7 @@ const CLIENTES = [
   { razonSocial: 'Hotel Mirador SA', nif: nif('A0000002'), tipo: 'empresa', dias: 60, ...domicilio('Avenida del Mar 3', '03001', 'Alicante'), etiquetas: ['hostelería', 'mayorista'] },
   { razonSocial: 'Lucía Ferrer Pons', nif: '00000000T', tipo: 'autonomo', dias: 0, ...domicilio('Calle Colón 45', '46004', 'Valencia'), etiquetas: [] },
   { razonSocial: 'Tostadores del Turia SL', nif: nif('B0000003'), tipo: 'empresa', dias: 15, ...domicilio('Polígono Norte, nave 8', '46980', 'Paterna', 'Valencia'), etiquetas: ['mayorista'] },
+  { razonSocial: 'Cafés do Porto Lda', nif: 'PT500000000', pais: 'PT', tipo: 'empresa', dias: 30, ...domicilio('Rua das Flores 21', '4050-262', 'Oporto', ''), etiquetas: ['mayorista'] },
 ] as const
 
 const PRODUCTOS = [
@@ -57,7 +58,7 @@ export async function crearEjemplo(u: ContextoUsuario): Promise<string> {
   const serieId = (await listarSeries(c))[0]!.id
   const clientes: string[] = [], productos: string[] = []
   for (const { dias, etiquetas, ...x } of CLIENTES) {
-    clientes.push(await crearContacto(c, { ...x, etiquetas: [...etiquetas], diasVencimiento: dias, esCliente: true, esProveedor: false, nombreComercial: null, email: null, telefono: null, formaPago: 'transferencia', iban: null, retencion: null, notas: null } satisfies DatosContacto))
+    clientes.push(await crearContacto(c, { pais: 'ES', recargo: false, ...x, etiquetas: [...etiquetas], diasVencimiento: dias, esCliente: true, esProveedor: false, nombreComercial: null, email: null, telefono: null, formaPago: 'transferencia', iban: null, retencion: null, notas: null } satisfies DatosContacto))
   }
   for (const p of PRODUCTOS) productos.push(await crearProducto(c, { ...p, descripcion: null }))
   const borrador = (cliente: number, fecha: string, lineas: [number, string][]) => guardarBorrador(c, null, esquemaBorrador.parse({
@@ -75,6 +76,28 @@ export async function crearEjemplo(u: ContextoUsuario): Promise<string> {
     }
   }
   await borrador(1, dia, [[0, '30']])
+  // Una venta a Portugal, dos tiques y una devolución de algo ya cobrado
+  const serieTiques = (await listarSeries(c)).find((s) => s.clase === 'simplificada')!.id
+  const suelta = async (d: { clase: 'factura' | 'simplificada'; cliente: number | null; hace: number; iva?: string; lineas: [number, string][] }) => {
+    const id = await guardarBorrador(c, null, esquemaBorrador.parse({
+      clase: d.clase, contactoId: d.cliente === null ? null : clientes[d.cliente], serieId: d.clase === 'factura' ? serieId : serieTiques, fecha: sumarDias(dia, -d.hace), fechaOperacion: null, descuento: '0', preciosConIva: false, retencion: null,
+      formaPago: d.clase === 'factura' ? 'transferencia' : 'tarjeta', plazos: [{ dias: d.cliente === null ? 0 : CLIENTES[d.cliente]!.dias, pct: '100' }], notas: '',
+      lineas: d.lineas.map(([p, cantidad]) => ({ productoId: productos[p], tipo: PRODUCTOS[p]!.tipo, concepto: PRODUCTOS[p]!.nombre, cantidad, precio: PRODUCTOS[p]!.precio, descuento: '0', iva: d.iva ?? PRODUCTOS[p]!.iva })),
+    }))
+    await emitirFactura(c, id)
+    return id
+  }
+  await suelta({ clase: 'factura', cliente: 4, hace: 2, iva: 'ue_bienes', lineas: [[0, '60']] })
+  for (const [hace, linea] of [[2, [2, '3']], [1, [0, '1']]] as [number, [number, string]][]) {
+    const id = await suelta({ clase: 'simplificada', cliente: null, hace, lineas: [linea] })
+    await registrarCobro(c, id, { fecha: sumarDias(dia, -hace), importe: (await obtenerFactura(c, id))!.total, medio: 'caja' })
+  }
+  const vendida = await suelta({ clase: 'factura', cliente: 3, hace: 1, lineas: [[1, '2']] })
+  await registrarCobro(c, vendida, { fecha: dia, importe: (await obtenerFactura(c, vendida))!.total, medio: 'banco' })
+  const devuelta = await crearRectificativa(c, vendida, { motivo: 'devolucion', porcentaje: null })
+  const v = (await obtenerFactura(c, devuelta))!
+  await guardarBorrador(c, devuelta, esquemaBorrador.parse({ ...v, clase: undefined, notas: '', lineas: [{ ...v.lineas[0]!, cantidad: '-1' }] }))
+  await emitirFactura(c, devuelta)
   return empresaId
 }
 

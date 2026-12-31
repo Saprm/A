@@ -1,4 +1,6 @@
 'use client'
+import { useState } from 'react'
+import { PAISES } from '@/modulos/paises'
 import { FORMAS_PAGO, TIPOS_CONTACTO } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
 import type { Resultado } from './formulario'
@@ -10,6 +12,8 @@ export type OpcionImpuesto = { clave: string; nombre: string }
 export function CamposContacto({ r, inicial = {}, retenciones = [], breve }: { r: Resultado; inicial?: Record<string, string>; retenciones?: OpcionImpuesto[]; breve?: boolean }) {
   const e = r.errores ?? {}
   const v = r.valores ?? inicial
+  const [pais, setPais] = useState(v.pais || 'ES')
+  const espana = pais === 'ES'
   const campo = (nombre: string) => ({ nombre, defaultValue: v[nombre], error: e[nombre] })
   const grupo = 'grid gap-4 sm:grid-cols-6'
   const leyenda = 'mb-3 text-lg font-semibold'
@@ -21,8 +25,9 @@ export function CamposContacto({ r, inicial = {}, retenciones = [], breve }: { r
           <Campo {...campo('razonSocial')} etiqueta={t('contactos.razonSocial')} required className="sm:col-span-3" autoComplete="off" />
           {!breve && <Campo {...campo('nombreComercial')} etiqueta={t('contactos.nombreComercial')} opcional className="sm:col-span-3" autoComplete="off" />}
           <Campo {...campo('tipo')} etiqueta={t('contactos.tipo')} className={breve ? 'sm:col-span-3' : 'sm:col-span-2'}>{TIPOS_CONTACTO.map((x) => <option key={x} value={x}>{t(`tiposContacto.${x}`)}</option>)}</Campo>
-          <div className={breve ? 'sm:col-span-6' : 'sm:col-span-2'}>
-            <Campo {...campo('nif')} etiqueta={t('contactos.nif')} opcional ayuda={t('contactos.nifAyuda')} autoComplete="off" />
+          <Campo nombre="pais" defaultValue={pais} onChange={(x) => setPais(x.target.value)} error={e.pais} etiqueta={t('contactos.pais')} className={breve ? 'sm:col-span-3' : 'sm:col-span-2'}><option value="ES">{PAISES.ES}</option>{Object.entries(PAISES).filter(([k]) => k !== 'ES').map(([k, n]) => <option key={k} value={k}>{n}</option>)}</Campo>
+          <div className={breve ? 'sm:col-span-3' : 'sm:col-span-2'}>
+            <Campo {...campo('nif')} etiqueta={t('contactos.nif')} opcional ayuda={t(espana ? 'contactos.nifAyuda' : 'contactos.nifFuera')} autoComplete="off" />
             {v.nifDudoso && <label className={cx(casilla, 'mt-2')}><input type="checkbox" name="nifConfirmado" value={v.nifDudoso} className="size-5 accent-principal" />{t(v.nifRepetido ? 'contactos.repetidoConfirmar' : 'nif.confirmar')}</label>}
           </div>
           {breve ? <input type="hidden" name="esCliente" value="on" /> : (
@@ -36,7 +41,7 @@ export function CamposContacto({ r, inicial = {}, retenciones = [], breve }: { r
       <fieldset><legend className={breve ? 'sr-only' : leyenda}>{t('contactos.domicilio')}</legend>
         <div className={grupo}>
           <Campo {...campo('direccion')} etiqueta={t('empresa.direccion')} opcional autoComplete="off" className="sm:col-span-6" />
-          <Campo {...campo('codigoPostal')} etiqueta={t('empresa.codigoPostal')} opcional inputMode="numeric" autoComplete="off" className="sm:col-span-2" />
+          <Campo {...campo('codigoPostal')} etiqueta={t('empresa.codigoPostal')} opcional inputMode={espana ? 'numeric' : undefined} autoComplete="off" className="sm:col-span-2" />
           <Campo {...campo('municipio')} etiqueta={t('empresa.municipio')} opcional autoComplete="off" className="sm:col-span-2" />
           <Campo {...campo('provincia')} etiqueta={t('empresa.provincia')} opcional autoComplete="off" className="sm:col-span-2" />
         </div>
@@ -53,6 +58,8 @@ export function CamposContacto({ r, inicial = {}, retenciones = [], breve }: { r
             <Campo {...campo('formaPago')} etiqueta={t('contactos.formaPago')} className="sm:col-span-2">{FORMAS_PAGO.map((x) => <option key={x} value={x}>{t(`formasPago.${x}`)}</option>)}</Campo>
             <Campo {...campo('diasVencimiento')} etiqueta={t('contactos.dias')} ayuda={t('contactos.diasAyuda')} inputMode="numeric" className="sm:col-span-2" />
             <Campo {...campo('retencion')} etiqueta={t('contactos.retencion')} className="sm:col-span-2"><option value="">{t('contactos.sinRetencion')}</option>{retenciones.map((x) => <option key={x.clave} value={x.clave}>{x.nombre}</option>)}</Campo>
+            {espana && <div className="sm:col-span-6"><label className={casilla}><input type="checkbox" name="recargo" defaultChecked={v.recargo === 'on'} aria-describedby="recargo-ayuda" aria-invalid={e.recargo ? true : undefined} className="size-5 accent-principal" />{t('contactos.recargo')}</label>
+              <p id="recargo-ayuda" className="text-sm text-suave">{t('contactos.recargoAyuda')}</p>{e.recargo && <p className="mt-1 text-sm font-medium text-error">{e.recargo}</p>}</div>}
             <Campo {...campo('iban')} etiqueta={t('contactos.iban')} opcional autoComplete="off" className="sm:col-span-3" />
             <Campo {...campo('etiquetas')} etiqueta={t('contactos.etiquetas')} opcional ayuda={t('contactos.etiquetasAyuda')} autoComplete="off" className="sm:col-span-3" />
             <div className="sm:col-span-6"><label htmlFor="notas" className="mb-1.5 block font-medium">{t('contactos.notas')}<span className="font-normal text-suave"> ({t('comun.opcional')})</span></label>

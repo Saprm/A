@@ -4,12 +4,14 @@ import { redirect } from 'next/navigation'
 import type { Accion, Resultado } from '@/componentes/formulario'
 import { obtenerContacto } from '@/modulos/contactos/servicio'
 import { euros } from '@/modulos/dinero/calculo'
+import { zonaCliente, type ZonaCliente } from '@/modulos/paises'
 import { NoSePuede, SinPermiso } from '@/modulos/permisos/calculo'
 import { procesar } from '@/modulos/sesion/acciones'
 import { exigirArea } from '@/modulos/sesion/servicio'
-import { esquemaBorrador, esquemaCobro, type EntradaBorrador } from '@/modulos/ventas/esquema'
+import { esquemaBorrador, esquemaCobro, esquemaRectificar, type EntradaBorrador } from '@/modulos/ventas/esquema'
 import { pdfFactura } from '@/modulos/ventas/pdf'
-import { anularCobro, emitirFactura, guardarBorrador, obtenerFactura, papeleraFactura, registrarCobro, type Falta } from '@/modulos/ventas/servicio'
+import { anularCobro, emitirFactura, guardarBorrador, obtenerFactura, papeleraFactura, crearRectificativa, devolverDinero, registrarCobro } from '@/modulos/ventas/servicio'
+import { textoFalta, type Falta } from '@/modulos/ventas/faltas'
 import { t } from '@/textos'
 
 const seguir = (empresaId: string) => exigirArea(empresaId, 'ventas', 'cambiar')
@@ -29,7 +31,7 @@ export async function guardar(empresaId: string, id: string | null, datos: Entra
   try {
     const nuevo = await guardarBorrador(contexto, id, v.data)
     const f = (await obtenerFactura(contexto, nuevo))!
-    return { id: nuevo, errores: {}, faltas: f.faltas.map((cual) => ({ cual, texto: t(`faltas.${cual}`, { fecha: f.serie.ultimaFecha?.split('-').reverse().join('/') ?? '' }) })) }
+    return { id: nuevo, errores: {}, faltas: f.faltas.map((cual) => ({ cual, texto: textoFalta(cual, f) })) }
   } catch (e) {
     return { id, faltas: [], errores: {}, mensaje: decir(e) }
   }
@@ -65,6 +67,25 @@ export async function cobrar(empresaId: string, id: string, ...[, datos]: Parame
   return r
 }
 
+export async function devolver(empresaId: string, id: string, ...[, datos]: Parameters<Accion>): ReturnType<Accion> {
+  const { contexto } = await seguir(empresaId)
+  const r = await procesar(esquemaCobro, datos, async (v) => {
+    const { queda } = await devolverDinero(contexto, id, v)
+    return { ok: true, mensaje: queda > 0n ? t('devoluciones.quedan', { importe: euros(queda) }) : t('devoluciones.hecha') }
+  })
+  if (r.ok) revalidatePath('/', 'layout')
+  return r
+}
+
+/** Prepara la rectificativa en borrador y la abre. */
+export async function corregir(empresaId: string, id: string, ...[, datos]: Parameters<Accion>): ReturnType<Accion> {
+  const { contexto } = await seguir(empresaId)
+  const r = await procesar(esquemaRectificar, datos, async (v) => ({ ok: true, creado: { id: await crearRectificativa(contexto, id, v) } }))
+  if (!r.ok) return r
+  revalidatePath('/', 'layout')
+  redirect(`/e/${empresaId}/ventas/facturas/${r.creado!.id}`)
+}
+
 export async function anular(empresaId: string, cobroId: string): Promise<Resultado> {
   const { contexto } = await seguir(empresaId)
   try {
@@ -76,9 +97,9 @@ export async function anular(empresaId: string, cobroId: string): Promise<Result
   return { ok: true }
 }
 
-export type ClienteElegido = { id: string; nombre: string; nif: string | null; formaPago: EntradaBorrador['formaPago']; dias: number; retencion: string | null }
+export type ClienteElegido = { id: string; nombre: string; nif: string | null; formaPago: EntradaBorrador['formaPago']; dias: number; retencion: string | null; recargo: boolean; zona: ZonaCliente }
 export async function datosCliente(empresaId: string, id: string): Promise<ClienteElegido | null> {
   const { contexto } = await seguir(empresaId)
   const k = await obtenerContacto(contexto, id)
-  return k && { id: k.id, nombre: k.razonSocial, nif: k.nif, formaPago: k.formaPago, dias: k.diasVencimiento, retencion: k.retencion }
+  return k && { id: k.id, nombre: k.razonSocial, nif: k.nif, formaPago: k.formaPago, dias: k.diasVencimiento, retencion: k.retencion, recargo: k.recargo, zona: zonaCliente(k.pais, k.codigoPostal) }
 }

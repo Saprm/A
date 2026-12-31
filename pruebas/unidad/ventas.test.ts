@@ -3,6 +3,7 @@ import { asientoCobro, asientoFactura, cuadra, subcuenta } from '@/modulos/conta
 import { aCentimos, euros, leerNumero, numero, repartir, sumar } from '@/modulos/dinero/calculo'
 import { esFecha, hoy, mesAnterior, sumarDias } from '@/modulos/dinero/fechas'
 import { huellaAlta, importeRegistro, momentoConHuso } from '@/modulos/facturacion/calculo'
+import { formaNifPais, normalizarNifPais, zonaCliente } from '@/modulos/paises'
 import { calcular, calcularVencimientos, importeLinea, pendientes, resumenDescuentos, situacion, type LineaCalculo } from '@/modulos/ventas/calculo'
 import { filasDescuentos } from '@/modulos/ventas/textos'
 
@@ -70,8 +71,25 @@ describe('factura', () => {
     const v = calcularVencimientos('2026-12-31', 10000n, [{ dias: 30, pct: '33.33' }, { dias: 60, pct: '33.33' }, { dias: 90, pct: '33.34' }])
     expect(v).toEqual([{ fecha: '2027-01-30', importe: 3333n }, { fecha: '2027-03-01', importe: 3333n }, { fecha: '2027-03-31', importe: 3334n }])
     expect(pendientes(v, 5000n).map((x) => x.pendiente)).toEqual([0n, 1666n, 3334n])
-    const s = (cobrado: bigint, vence: string | null) => situacion({ estado: 'emitida', total: 100n, cobrado, vence }, '2027-01-10')
+    const s = (cobrado: bigint, vence: string | null, rectificado = 0n) => situacion({ clase: 'factura', estado: 'emitida', total: 100n, rectificado, cobrado, vence }, '2027-01-10')
     expect([s(0n, '2027-01-10'), s(0n, '2027-01-09'), s(1n, '2027-02-01'), s(100n, null)]).toEqual(['pendiente', 'vencida', 'parcial', 'cobrada'])
+    expect([s(0n, null, -100n), s(100n, null, -100n), s(60n, null, -40n)]).toEqual(['rectificada', 'devolver', 'cobrada'])
+  })
+  it('recargo de equivalencia: solo en los productos, y aparte del IVA', () => {
+    // 100 € de producto y 50 € de servicio al 21 %: el recargo del 5,2 % es de los 100 €
+    const con = (x: LineaCalculo) => ({ ...x, recargoPct: '5.2' })
+    const r = calcular([con(l('1', '100', '21', '0', 'producto')), con(l('1', '50', '21'))], { recargo: true })
+    expect(r).toMatchObject({ base: 15000n, cuotaIva: 3150n, cuotaRecargo: 520n, total: 18670n })
+    expect(r.grupos.map((g) => [g.base, g.recargo])).toEqual([[10000n, 520n], [5000n, 0n]])
+    const a = asientoFactura(r, { ...cuentas, recargo: '4771' })
+    expect(a.at(-1)).toEqual({ cuenta: '4771', debe: 0n, haber: 520n })
+    expect(cuadra(a)).toBe(true)
+    expect(calcular([con(l('1', '100', '21', '0', 'producto'))]).cuotaRecargo).toBe(0n)
+  })
+  it('números de IVA de otros países', () => {
+    expect([normalizarNifPais('123456789', 'PT'), normalizarNifPais('EL123456789', 'GR'), normalizarNifPais('X99', 'US')]).toEqual(['PT123456789', 'EL123456789', 'X99'])
+    expect([formaNifPais('PT123456789', 'PT'), formaNifPais('ES123456789', 'PT'), formaNifPais('GB-1', 'GB')]).toEqual([true, false, false])
+    expect([zonaCliente('ES', '28001'), zonaCliente('ES', '35001'), zonaCliente('FR', '75001'), zonaCliente('GB', null)]).toEqual(['espana', 'fuera', 'ue', 'fuera'])
   })
   it('500 facturas al azar: el asiento cuadra y nada se pierde', () => {
     // Azar con semilla: si falla, falla siempre igual

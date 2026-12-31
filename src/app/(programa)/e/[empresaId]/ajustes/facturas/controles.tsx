@@ -5,6 +5,7 @@ import { Dialogo } from '@/componentes/dialogo'
 import { Formulario, type Resultado } from '@/componentes/formulario'
 import { Girando } from '@/componentes/movimiento'
 import { Aviso, Boton, Campo, cx, estiloBoton, estiloEntrada } from '@/componentes/ui'
+import { CLASES_FACTURA } from '@/modulos/ventas/tipos'
 import { COLORES } from '@/modulos/ventas/colores'
 import { t } from '@/textos'
 import { anadirSerie, comprobar, guardarAspecto, tocarSerie } from './acciones'
@@ -55,6 +56,7 @@ export function Aspecto({ empresaId, inicial, logo: guardado }: { empresaId: str
                 <input type="radio" name="colorFactura" value={c.valor} defaultChecked={v.colorFactura === c.valor} className="sr-only" /><span className="size-4 rounded-full" style={{ background: c.valor }} aria-hidden />{t(`ajustesFacturas.colores.${c.clave}`)}
               </label>
             ))}</div></fieldset>
+          <Campo nombre="tiqueAmplio" etiqueta={t('ajustesFacturas.tique')} ayuda={t('ajustesFacturas.tiqueAyuda')} defaultValue={v.tiqueAmplio}><option value="no">{t('ajustesFacturas.tiqueNormal')}</option><option value="si">{t('ajustesFacturas.tiqueAmplio')}</option></Campo>
           <Campo nombre="iban" etiqueta={t('ajustesFacturas.iban')} opcional ayuda={t('ajustesFacturas.ibanAyuda')} autoComplete="off" defaultValue={v.iban} error={r.errores?.iban} />
           <div><label htmlFor="pieFactura" className="mb-1.5 block font-medium">{t('ajustesFacturas.pie')}<span className="font-normal text-suave"> ({t('comun.opcional')})</span></label><textarea id="pieFactura" name="pieFactura" rows={2} defaultValue={v.pieFactura} aria-describedby="pie-ayuda" className={estiloEntrada} /><p id="pie-ayuda" className="mt-1.5 text-sm text-suave">{t('ajustesFacturas.pieAyuda')}</p>{r.errores?.pieFactura && <p className="text-sm font-medium text-error">{r.errores.pieFactura}</p>}</div>
         </>
@@ -69,6 +71,7 @@ export function AnadirSerie({ empresaId, anio }: { empresaId: string; anio: stri
     <Dialogo titulo={t('series.nueva')} abierto={abierto} alCambiar={setAbierto} disparador={<Boton><Plus size={16} aria-hidden />{t('series.nueva')}</Boton>}>
       <Formulario accion={anadirSerie.bind(null, empresaId)} boton={t('series.guardar')} alTerminar={() => setAbierto(false)}>
         {(r) => <>
+          <Campo nombre="clase" etiqueta={t('series.clase')} defaultValue={r.valores?.clase}>{CLASES_FACTURA.map((c) => <option key={c} value={c}>{t(`clasesSerie.${c}`)}</option>)}</Campo>
           <Campo nombre="nombre" etiqueta={t('series.nombre')} autoComplete="off" defaultValue={r.valores?.nombre} error={r.errores?.nombre} />
           <Campo nombre="prefijo" etiqueta={t('series.prefijo')} ayuda={t('series.prefijoAyuda', { anio })} maxLength={5} autoComplete="off" defaultValue={r.valores?.prefijo} error={r.errores?.prefijo} />
         </>}

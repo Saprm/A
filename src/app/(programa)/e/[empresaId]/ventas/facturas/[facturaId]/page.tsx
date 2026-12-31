@@ -13,14 +13,16 @@ import { euros, importe, numero, paraEditar, aEuros } from '@/modulos/dinero/cal
 import { fecha, hoy } from '@/modulos/dinero/fechas'
 import { puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
 import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
+import { PAISES } from '@/modulos/paises'
+import { textoFalta } from '@/modulos/ventas/faltas'
 import { situacion } from '@/modulos/ventas/calculo'
 import { obtenerFactura, type Factura } from '@/modulos/ventas/servicio'
 import { descuentosDe } from '@/modulos/ventas/textos'
 import type { Fiscal } from '@/modulos/ventas/tipos'
 import { fechaHora, t } from '@/textos'
-import { AnularCobro, Cobrar } from '../controles'
+import { AnularCobro, Cobrar, Corregir } from '../controles'
 import { Editor } from '../editor'
-import { preparar } from '../preparar'
+import { paraEditor, preparar } from '../preparar'
 
 export const metadata = { title: t('ventas.titulo') }
 
@@ -30,12 +32,12 @@ export default async function PaginaFactura({ params, searchParams }: { params: 
   const f = await obtenerFactura(contexto, exigirId(facturaId))
   if (!f || f.eliminadoEn) notFound()
   if (f.estado === 'borrador' && cambia) {
-    const { series, impuestos } = await preparar(contexto, f.serieId)
+    const { series, impuestos } = await preparar(contexto, f.clase, f.serieId)
     return (
       <div className="entrada flex flex-col gap-5">
-        <Titulo titulo={t('ventas.borrador')} texto={t('ventas.borradorTexto')} ayuda={t('ventas.ayuda')} />
-        <Editor empresaId={empresaId} id={f.id} cliente={f.contacto && { id: f.contacto.id, nombre: f.contacto.razonSocial }} series={series} impuestos={impuestos} administra={puedeTodo(rol, 'ajustes')}
-          faltas={f.faltas.map((cual) => ({ cual, texto: t(`faltas.${cual}`, { fecha: f.serie.ultimaFecha ? fecha(f.serie.ultimaFecha) : '' }) }))}
+        <Titulo titulo={f.original ? t('rectificar.borrador', { codigo: f.original.codigo }) : t(f.clase === 'simplificada' ? 'ventas.borradorTique' : 'ventas.borrador')} texto={t(f.original ? 'rectificar.borradorTexto' : 'ventas.borradorTexto')} ayuda={t('ventas.ayuda')} />
+        <Editor clase={f.clase} fechaImpuestos={f.original?.fecha} empresaId={empresaId} id={f.id} cliente={f.contacto && { ...paraEditor(f.contacto), ...(f.original ? { nombre: f.cliente?.razonSocial ?? '', recargo: f.conRecargo } : {}) }} series={series} impuestos={impuestos} administra={puedeTodo(rol, 'ajustes')}
+          faltas={f.faltas.map((cual) => ({ cual, texto: textoFalta(cual, f) }))}
           inicial={{
             contactoId: f.contactoId, serieId: f.serieId, fecha: f.fecha, fechaOperacion: f.fechaOperacion, descuento: Number(f.descuento) ? paraEditar(f.descuento) : '', tipoDescuento: f.tipoDescuento, preciosConIva: f.preciosConIva, retencion: f.retencion, formaPago: f.formaPago,
             plazos: f.plazos.map((p) => ({ ...p, pct: paraEditar(p.pct) })), notas: f.notas ?? '',
@@ -47,26 +49,29 @@ export default async function PaginaFactura({ params, searchParams }: { params: 
   return <Ficha f={f} empresaId={empresaId} contexto={contexto} cambia={cambia} contable={puedeVer(rol, 'contabilidad')} recien={(await searchParams).emitida === 'si'} />
 }
 
-const Persona = ({ p }: { p: Fiscal }) => <>{p.razonSocial}<span className="block text-suave">{p.nif}</span><span className="block text-suave">{[p.direccion, `${p.codigoPostal ?? ''} ${p.municipio ?? ''}`.trim()].filter(Boolean).join(', ')}</span></>
+const Persona = ({ p }: { p: Fiscal }) => <>{p.razonSocial}<span className="block text-suave">{p.nif}</span><span className="block text-suave">{[p.direccion, `${p.codigoPostal ?? ''} ${p.municipio ?? ''}`.trim(), p.pais && p.pais !== 'ES' ? PAISES[p.pais] : null].filter(Boolean).join(', ')}</span></>
 
 async function Ficha({ f, empresaId, contexto, cambia, contable, recien }: { f: Factura; empresaId: string; contexto: Contexto; cambia: boolean; contable: boolean; recien: boolean }) {
   const dia = hoy(), s = situacion(f, dia)
   const [asientos, datos] = contable && f.estado === 'emitida' ? await Promise.all([asientosDeDocumento(contexto, f.id), datosPorque(contexto, [f.id])]) : [[], null]
-  const base = `/e/${empresaId}/ventas/facturas`
+  const base = `/e/${empresaId}/ventas/facturas`, corrige = f.clase === 'rectificativa', debe = f.pendiente < 0n ? -f.pendiente : f.pendiente
   const celdas = 'py-2 pl-3 text-right first:pl-0 first:text-left align-top'
   return (
     <div className="entrada flex flex-col gap-5">
-      <Titulo titulo={f.codigo ? t('ventas.factura', { codigo: f.codigo }) : t('ventas.borrador')} ayuda={t('ventas.ayuda')}>
-        {cambia && <Link href={`${base}/nueva?de=${f.id}`} className={estiloBoton()}><Copy size={16} aria-hidden />{t('ventas.duplicar')}</Link>}
+      <Titulo titulo={f.codigo ? t(f.clase === 'factura' ? 'ventas.factura' : `pdf.${f.clase}`, { codigo: f.codigo }) : t('ventas.borrador')} ayuda={t('ventas.ayuda')}>
+        {cambia && !corrige && <Link href={`${base}/nueva?de=${f.id}`} className={estiloBoton()}><Copy size={16} aria-hidden />{t('ventas.duplicar')}</Link>}
         <a href={`${base}/${f.id}/pdf`} className={estiloBoton()} download><Download size={16} aria-hidden />{t('ventas.descargar')}</a>
-        {cambia && f.estado === 'emitida' && <Cobrar empresaId={empresaId} id={f.id} hoy={dia} pendiente={euros(f.pendiente)} sugerido={f.pendiente > 0n ? paraEditar(aEuros(f.pendiente), 2) : ''} />}
+        {cambia && f.estado === 'emitida' && !corrige && <Corregir empresaId={empresaId} id={f.id} codigo={f.codigo!} />}
+        {cambia && f.estado === 'emitida' && !corrige && <Cobrar empresaId={empresaId} id={f.id} hoy={dia} alReves={f.pendiente < 0n} pendiente={euros(debe)} sugerido={debe ? paraEditar(aEuros(debe), 2) : ''} />}
       </Titulo>
-      {recien && !f.cobros.length && <Aviso tono="correcto">{t('ventas.emitida', { codigo: f.codigo! })}</Aviso>}
+      {recien && !f.cobros.length && <Aviso tono="correcto">{f.original ? t('rectificar.emitida', { codigo: f.codigo!, original: f.original.codigo }) : t(f.clase === 'simplificada' ? 'ventas.emitidaTique' : 'ventas.emitida', { codigo: f.codigo! })}</Aviso>}
+      {f.pendiente < 0n && <Aviso tono="aviso">{t('devoluciones.aviso', { importe: euros(debe) })}</Aviso>}
       <div className="grid items-start gap-5 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
           <Panel>
             <dl className="grid gap-4 sm:grid-cols-3">
-              <Dato nombre={t('ventas.cliente')}>{f.cliente && <Persona p={f.cliente} />}</Dato><Dato nombre={t('ventas.fecha')}>{fecha(f.fecha)}</Dato><Dato nombre={t('ventas.formaPago')}>{t(`formasPago.${f.formaPago}`)}</Dato>
+              <Dato nombre={t('ventas.cliente')}>{f.cliente ? <Persona p={f.cliente} /> : t('ventas.sinIdentificar')}</Dato><Dato nombre={t('ventas.fecha')}>{fecha(f.fecha)}</Dato><Dato nombre={t('ventas.formaPago')}>{t(`formasPago.${f.formaPago}`)}</Dato>
+              {f.original && <><Dato nombre={t('rectificar.corrige')}><Link href={`${base}/${f.original.id}`} className="font-semibold text-principal underline">{f.original.codigo}</Link></Dato><Dato nombre={t('rectificar.motivoCorto')}>{t(`motivos.${f.motivo!}`)}</Dato></>}
               {f.fechaOperacion && <Dato nombre={t('ventas.fechaOperacion')}>{fecha(f.fechaOperacion)}</Dato>}{f.notas && <Dato nombre={t('ventas.notas')}>{f.notas}</Dato>}
             </dl>
             <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label={t('ventas.lineas')}>
@@ -85,23 +90,29 @@ async function Ficha({ f, empresaId, contexto, cambia, contable, recien }: { f: 
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <section className="rounded-panel bg-principal p-5 text-sobre-principal">
-            <div className="flex items-center justify-between gap-3"><h2>{t('ventas.totalPagar')}</h2><Estado s={s} /></div>
+            <div className="flex items-center justify-between gap-3"><h2>{t(corrige ? 'ventas.totalCorregido' : 'ventas.totalPagar')}</h2><Estado s={s} /></div>
             <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{euros(f.total)}</p>
-            {f.estado === 'emitida' && <p className="mt-2 text-sm tabular-nums">{t('ventas.pendiente')}: <strong>{euros(f.pendiente)}</strong></p>}
+            {f.rectificado !== 0n && <p className="mt-2 text-sm tabular-nums">{t('rectificar.queda', { importe: euros(f.total + f.rectificado) })}</p>}
+            {f.estado === 'emitida' && !corrige && <p className="mt-2 text-sm tabular-nums">{t(f.pendiente < 0n ? 'situaciones.devolver' : 'ventas.pendiente')}: <strong>{euros(debe)}</strong></p>}
           </section>
           <Panel>
             <dl className="flex flex-col gap-1.5 tabular-nums">{([
-              ...descuentosDe(f), ...f.desglose.flatMap((g) => [[t('ventas.baseDe', { iva: g.nombre }), BigInt(g.base)], ...(g.mencion ? [] : [[g.nombre, BigInt(g.cuota)]])]), ...(f.cuotaRetencion ? [[t('ventas.retencionDe', { pct: numero(f.retencionPct) }), -f.cuotaRetencion]] : []),
-            ] as [string, bigint][]).map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt className="text-suave">{k}</dt><dd>{euros(v)}</dd></div>)}</dl>
-            {f.vencimientos.length > 0 && <><h3 className="mt-4 mb-1 font-semibold">{t('ventas.vencimientos')}</h3>
-              <ul className="tabular-nums">{f.vencimientos.map((v, i) => <li key={i} className="flex justify-between gap-4 py-0.5"><span>{fecha(v.fecha)}</span><span className={v.pendiente ? '' : 'text-suave'}>{v.pendiente ? euros(v.pendiente) : t('situaciones.cobrada')}</span></li>)}</ul></>}
+              ...descuentosDe(f), ...f.desglose.flatMap((g) => [[t('ventas.baseDe', { iva: g.nombre }), BigInt(g.base)], ...(g.mencion ? [] : [[g.nombre, BigInt(g.cuota)]]), ...(g.recargo ? [[t('ventas.recargo', { pct: numero(g.recargoPct!) }), BigInt(g.recargo)]] : [])]), ...(f.cuotaRetencion ? [[t('ventas.retencionDe', { pct: numero(f.retencionPct) }), -f.cuotaRetencion]] : []),
+            ] as [string, bigint][]).map(([k, v], i) => <div key={i} className="flex justify-between gap-4"><dt className="text-suave">{k}</dt><dd>{euros(v)}</dd></div>)}</dl>
+            {f.vencimientos.length > 0 && !corrige && <><h3 className="mt-4 mb-1 font-semibold">{t('ventas.vencimientos')}</h3>
+              <ul className="tabular-nums">{f.vencimientos.map((v, i) => <li key={i} className="flex justify-between gap-4 py-0.5"><span>{fecha(v.fecha)}</span><span className={v.pendiente ? '' : 'text-suave'}>{v.pendiente ? euros(v.pendiente) : t(corrige || f.rectificado ? 'rectificar.nada' : 'situaciones.cobrada')}</span></li>)}</ul></>}
           </Panel>
-          {f.estado === 'emitida' && <Panel>
+          {f.rectificativas.length > 0 && <Panel>
+            <h2 className="mb-1 text-lg font-semibold">{t('rectificar.hechas')}</h2>
+            <ul className="divide-y divide-linea">{f.rectificativas.map((x) => <li key={x.id}><Link href={`${base}/${x.id}`} className="flex items-center gap-3 py-2.5 transition-colors hover:text-principal"><span className="min-w-0 flex-1"><span className="block font-medium">{x.codigo ?? t('rectificar.enBorrador')}</span><span className="text-sm text-suave">{fecha(x.fecha)}, {t(`motivos.${x.motivo!}`).toLowerCase().replace('iva', 'IVA')}</span></span><span className="tabular-nums">{euros(x.total)}</span></Link></li>)}</ul>
+            {cambia && f.pendiente <= 0n && f.total + f.rectificado === 0n && f.rectificativas.some((x) => x.estado === 'emitida' && ['error', 'impuesto', 'datos'].includes(x.motivo!)) && <Link href={`${base}/nueva?de=${f.id}`} className={estiloBoton()}><Copy size={16} aria-hidden />{t('rectificar.otraBien')}</Link>}
+          </Panel>}
+          {f.estado === 'emitida' && !corrige && <Panel>
             <h2 className="mb-1 text-lg font-semibold">{t('cobros.titulo')}</h2>
             {!f.cobros.length && <p className="text-suave">{t('cobros.ninguno')}</p>}
             <ul className="divide-y divide-linea">{f.cobros.map((k) => (
-              <li key={k.id} className="flex flex-wrap items-center gap-3 py-2.5"><span className="min-w-0 flex-1"><span className={cx('block font-medium tabular-nums', k.anuladoEn && 'text-suave line-through')}>{euros(k.importe)}</span><span className="text-sm text-suave">{fecha(k.fecha)}, {t(`medios.${k.medio}`)}</span></span>
-                {k.anuladoEn ? <Pildora tono="aviso">{t('cobros.anulado')}</Pildora> : cambia && <AnularCobro empresaId={empresaId} id={k.id} importe={euros(k.importe)} />}</li>
+              <li key={k.id} className="flex flex-wrap items-center gap-3 py-2.5"><span className="min-w-0 flex-1"><span className={cx('block font-medium tabular-nums', k.anuladoEn && 'text-suave line-through')}>{euros(k.importe)}</span><span className="text-sm text-suave">{k.importe < 0n && `${t('devoluciones.una')}, `}{fecha(k.fecha)}, {t(`medios.${k.medio}`)}</span></span>
+                {k.anuladoEn ? <Pildora tono="aviso">{t('cobros.anulado')}</Pildora> : cambia && <AnularCobro empresaId={empresaId} id={k.id} alReves={k.importe < 0n} importe={euros(k.importe < 0n ? -k.importe : k.importe)} />}</li>
             ))}</ul>
           </Panel>}
           {f.emitidaEn && <p className="flex items-start gap-2 text-sm text-suave"><Lock size={15} className="mt-0.5 shrink-0" aria-hidden />{t('ventas.fija', { fecha: fechaHora(f.emitidaEn) })}</p>}

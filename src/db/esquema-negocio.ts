@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 import {
   bigint, bigserial, boolean, check, date, foreignKey, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, unique, uuid,
 } from 'drizzle-orm/pg-core'
-import { FORMAS_PAGO, MEDIOS_COBRO, TIPOS_CONTACTO, TIPOS_DESCUENTO, TIPOS_PRODUCTO } from '../modulos/ventas/tipos'
+import { CLASES_FACTURA, FORMAS_PAGO, MEDIOS_COBRO, MOTIVOS, TIPOS_CONTACTO, TIPOS_DESCUENTO, TIPOS_PRODUCTO } from '../modulos/ventas/tipos'
 import type { Fiscal, GrupoIva } from '../modulos/ventas/tipos'
 import { empresas } from './esquema'
 
@@ -30,6 +30,14 @@ export const tiposImpuesto = pgTable('tipos_impuesto', {
   porcentaje: porcentaje('porcentaje').notNull(),
   /** Frase que la ley pide escribir en la factura, si la hay. */
   mencion: text('mencion'),
+  /** Recargo de equivalencia que acompaña a ese IVA. Solo en productos y a comercios minoristas. */
+  recargo: porcentaje('recargo'),
+  /** Claves de la Orden HAC/1177/2024: S1 y S2 sujeta, N2 no sujeta, E1 a E6 exenta. */
+  calificacion: text('calificacion'),
+  /** Lo que tiene que cumplir el cliente para poder usarlo. */
+  exige: text('exige', { enum: ['nif_iva', 'fuera_ue', 'nif'] }),
+  /** Si solo vale para productos o para servicios. */
+  solo: text('solo', { enum: TIPOS_PRODUCTO }),
   orden: integer('orden').notNull(),
   fuente: text('fuente').notNull(),
 }, (t) => [primaryKey({ columns: [t.clave, t.desde] })])
@@ -51,6 +59,10 @@ export const contactos = pgTable('contactos', {
   razonSocial: text('razon_social').notNull(),
   nombreComercial: text('nombre_comercial'),
   nif: text('nif'),
+  /** Código de dos letras (ISO 3166). Fuera de España, el NIF es el de su país. */
+  pais: text('pais').notNull().default('ES'),
+  /** Comercio minorista en recargo de equivalencia. */
+  recargo: boolean('recargo').notNull().default(false),
   direccion: text('direccion'),
   codigoPostal: text('codigo_postal'),
   municipio: text('municipio'),
@@ -75,6 +87,7 @@ export const contactos = pgTable('contactos', {
   index('contactos_nombre').on(t.empresaId, t.razonSocial),
   check('contactos_tipo', sql`${t.tipo} in (${lista(TIPOS_CONTACTO)})`),
   check('contactos_uso', sql`${t.esCliente} or ${t.esProveedor}`),
+  check('contactos_pais', sql`${t.pais} ~ '^[A-Z]{2}$'`),
   check('contactos_dias', sql`${t.diasVencimiento} between 0 and 365`),
 ])
 
@@ -116,7 +129,7 @@ export const contadores = pgTable('contadores', {
   ultimo: integer('ultimo').notNull(),
 }, (t) => [primaryKey({ columns: [t.empresaId, t.clave, t.anio] })])
 
-export const TIPOS_ASIENTO = ['factura_emitida', 'cobro', 'anulacion_cobro'] as const
+export const TIPOS_ASIENTO = ['factura_emitida', 'cobro', 'anulacion_cobro', 'rectificativa', 'devolucion'] as const
 export type TipoAsiento = (typeof TIPOS_ASIENTO)[number]
 
 export const asientos = pgTable('asientos', {
@@ -160,6 +173,8 @@ export const series = pgTable('series', {
   id: id(),
   empresaId: empresaId(),
   nombre: text('nombre').notNull(),
+  /** Rectificativas y simplificadas llevan series aparte (RD 1619/2012, artículos 6 y 7). */
+  clase: text('clase', { enum: CLASES_FACTURA }).notNull().default('factura'),
   /** Delante del año: con «F», las facturas de 2027 son F27-0001, F27-0002... */
   prefijo: text('prefijo').notNull(),
   predeterminada: boolean('predeterminada').notNull().default(false),
@@ -170,13 +185,20 @@ export const series = pgTable('series', {
 }, (t) => [
   unique('series_de_empresa').on(t.empresaId, t.id),
   unique('series_prefijo').on(t.empresaId, t.prefijo),
+  check('series_clase', sql`${t.clase} in (${lista(CLASES_FACTURA)})`),
   check('series_forma', sql`${t.prefijo} ~ '^[A-Z]{1,5}$'`),
 ])
 
 export const documentosVenta = pgTable('documentos_venta', {
   id: id(),
   empresaId: empresaId(),
+  clase: text('clase', { enum: CLASES_FACTURA }).notNull().default('factura'),
   estado: text('estado', { enum: ['borrador', 'emitida'] }).notNull().default('borrador'),
+  /** Solo en rectificativas: qué factura corrige y por qué. */
+  rectificaId: uuid('rectifica_id'),
+  motivo: text('motivo', { enum: MOTIVOS }),
+  /** F1, F2, R1... según la Orden HAC/1177/2024. Se fija al emitir. */
+  tipoFactura: text('tipo_factura'),
   serieId: uuid('serie_id').notNull(),
   anio: integer('anio'),
   numero: integer('numero'),
@@ -197,7 +219,10 @@ export const documentosVenta = pgTable('documentos_venta', {
   base: centimos('base').notNull().default(sql`0`),
   cuotaIva: centimos('cuota_iva').notNull().default(sql`0`),
   cuotaRetencion: centimos('cuota_retencion').notNull().default(sql`0`),
-  /** Lo que paga el cliente: base + IVA - retención. */
+  /** El cliente está en recargo de equivalencia. */
+  conRecargo: boolean('con_recargo').notNull().default(false),
+  cuotaRecargo: centimos('cuota_recargo').notNull().default(sql`0`),
+  /** Lo que paga el cliente: base + IVA + recargo - retención. */
   total: centimos('total').notNull().default(sql`0`),
   /** Al emitir se guarda copia fija de todo lo que sale en la factura. */
   desglose: jsonb('desglose').$type<GrupoIva[]>(),
@@ -219,9 +244,14 @@ export const documentosVenta = pgTable('documentos_venta', {
   check('documentos_estado', sql`${t.estado} in ('borrador', 'emitida')`),
   // Emitida: con todo. Borrador: sin número, porque el definitivo se asigna al emitir
   check('documentos_emitida', sql`case ${t.estado} when 'emitida'
-    then num_nulls(${t.anio}, ${t.numero}, ${t.codigo}, ${t.contactoId}, ${t.desglose}, ${t.emisor}, ${t.cliente}, ${t.emitidaEn}, ${t.asientoId}) = 0 and ${t.eliminadoEn} is null and ${t.total} > 0
+    then num_nulls(${t.anio}, ${t.numero}, ${t.codigo}, ${t.desglose}, ${t.emisor}, ${t.emitidaEn}, ${t.asientoId}) = 0 and ${t.eliminadoEn} is null
+      and (${t.clase} <> 'factura' or num_nulls(${t.contactoId}, ${t.cliente}) = 0) and (${t.total} > 0 or (${t.clase} = 'rectificativa' and ${t.total} <> 0))
     else num_nonnulls(${t.numero}, ${t.codigo}, ${t.emitidaEn}, ${t.asientoId}) = 0 end`),
-  check('documentos_total', sql`${t.total} = ${t.base} + ${t.cuotaIva} - ${t.cuotaRetencion}`),
+  check('documentos_total', sql`${t.total} = ${t.base} + ${t.cuotaIva} + ${t.cuotaRecargo} - ${t.cuotaRetencion}`),
+  check('documentos_clase', sql`${t.clase} in (${lista(CLASES_FACTURA)})`),
+  check('documentos_rectifica', sql`(${t.clase} = 'rectificativa') = (${t.rectificaId} is not null) and (${t.clase} = 'rectificativa') = (${t.motivo} is not null)`),
+  foreignKey({ name: 'documentos_rectifica_fk', columns: [t.empresaId, t.rectificaId], foreignColumns: [t.empresaId, t.id] }),
+  index('documentos_rectifica_id').on(t.rectificaId),
 ])
 
 export const lineasVenta = pgTable('lineas_venta', {
@@ -276,7 +306,8 @@ export const cobros = pgTable('cobros', {
   foreignKey({ name: 'cobros_de_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
   foreignKey({ name: 'cobros_asiento', columns: [t.empresaId, t.asientoId], foreignColumns: [asientos.empresaId, asientos.id] }),
   foreignKey({ name: 'cobros_asiento_anulacion', columns: [t.empresaId, t.asientoAnulacionId], foreignColumns: [asientos.empresaId, asientos.id] }),
-  check('cobros_importe', sql`${t.importe} > 0`),
+  // Negativo: dinero que se devuelve al cliente
+  check('cobros_importe', sql`${t.importe} <> 0`),
   check('cobros_medio', sql`${t.medio} in (${lista(MEDIOS_COBRO)})`),
   check('cobros_anulado', sql`(${t.anuladoEn} is null) = (${t.asientoAnulacionId} is null)`),
 ])

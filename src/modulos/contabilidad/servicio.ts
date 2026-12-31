@@ -4,10 +4,11 @@ import { apuntes, asientos, contactos, contadores, cuentas, empresas, lineasVent
 import { sumar } from '@/modulos/dinero/calculo'
 import { conPermiso } from '@/modulos/permisos/servicio'
 import { NoSePuede } from '@/modulos/permisos/calculo'
+import type { Motivo } from '@/modulos/ventas/tipos'
 import { importeLinea } from '@/modulos/ventas/calculo'
 import { t } from '@/textos'
 import type { DocumentoPorque } from './porque'
-import { RAIZ, subcuenta, type ApunteNuevo } from './calculo'
+import { NUMERO_RECARGO, RAIZ, subcuenta, type ApunteNuevo } from './calculo'
 
 export const POR_PAGINA = 25
 
@@ -33,6 +34,8 @@ export async function cuentaGeneral(tx: Tx, e: EmpresaPlan, raiz: string) {
   if (!oficial) throw new Error(`Falta la cuenta ${raiz} en el cuadro oficial`)
   return crearCuenta(tx, e.id, codigo, oficial.nombre)
 }
+
+export const cuentaRecargo = (tx: Tx, e: EmpresaPlan) => crearCuenta(tx, e.id, subcuenta(RAIZ.iva, e.longitudCuenta, NUMERO_RECARGO), t('asientos.cuentaRecargo'))
 
 /** La subcuenta del cliente, 43000001. Se crea con su primera factura. */
 export async function cuentaDeCliente(tx: Tx, e: EmpresaPlan, contacto: { id: string; razonSocial: string; cuentaCliente: string | null }) {
@@ -160,11 +163,11 @@ export const anadirCuenta = (c: Contexto, d: { codigo: string; nombre: string })
 /** Datos de las facturas que hacen falta para explicar sus asientos. */
 export const datosPorque = (c: Contexto, documentos: string[]) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
   if (!documentos.length) return new Map<string, DocumentoPorque>()
-  const { rows } = await tx.execute<{ id: string; codigo: string; cliente: string; base: string; iva: string; retencion: string; pct: string; pendiente: string; conIva: boolean; desglose: DocumentoPorque['desglose'] }>(sql`
-    select d.id, d.codigo, v.cliente, d.base, d.cuota_iva as iva, d.cuota_retencion as retencion, d.retencion_pct as pct, v.pendiente, d.precios_con_iva as "conIva", d.desglose
-    from documentos_venta d join ventas_resumen v on v.id = d.id where d.id = any(${`{${[...new Set(documentos)].join(',')}}`}::uuid[])`)
+  const { rows } = await tx.execute<{ id: string; codigo: string; cliente: string; base: string; iva: string; retencion: string; pct: string; pendiente: string; conIva: boolean; recargo: string; motivo: Motivo | null; original: string | null; conCliente: boolean; desglose: DocumentoPorque['desglose'] }>(sql`
+    select d.id, d.codigo, v.cliente, d.base, d.cuota_iva as iva, d.cuota_retencion as retencion, d.retencion_pct as pct, v.pendiente, d.precios_con_iva as "conIva", d.cuota_recargo as recargo, d.motivo, o.codigo as original, d.cliente is not null as "conCliente", d.desglose
+    from documentos_venta d left join documentos_venta o on o.id = d.rectifica_id join ventas_resumen v on v.id = d.id where d.id = any(${`{${[...new Set(documentos)].join(',')}}`}::uuid[])`)
   const lineas = Map.groupBy(await tx.select().from(lineasVenta).where(inArray(lineasVenta.documentoId, rows.map((r) => r.id))), (l) => l.documentoId)
   // Todo lo descontado: lo que valdrían las líneas enteras, menos lo que se ha facturado
   const descuento = (r: (typeof rows)[number]) => (lineas.get(r.id) ?? []).reduce((s, l) => s + importeLinea({ cantidad: l.cantidad, precio: l.precio }), 0n) - BigInt(r.base) - (r.conIva ? BigInt(r.iva) : 0n)
-  return new Map(rows.map((r): [string, DocumentoPorque] => [r.id, { descuento: descuento(r), codigo: r.codigo, cliente: r.cliente, base: BigInt(r.base), cuotaIva: BigInt(r.iva), cuotaRetencion: BigInt(r.retencion), retencionPct: r.pct, pendiente: BigInt(r.pendiente), desglose: r.desglose }]))
+  return new Map(rows.map((r): [string, DocumentoPorque] => [r.id, { descuento: descuento(r), codigo: r.codigo, motivo: r.motivo, original: r.original, cuotaRecargo: BigInt(r.recargo), cliente: r.conCliente ? r.cliente : t('ventas.sinIdentificar'), base: BigInt(r.base), cuotaIva: BigInt(r.iva), cuotaRetencion: BigInt(r.retencion), retencionPct: r.pct, pendiente: BigInt(r.pendiente), desglose: r.desglose }]))
 })

@@ -7,7 +7,7 @@ import { listarProductos } from '@/modulos/productos/servicio'
 import { exigirEmpresa } from '@/modulos/sesion/servicio'
 import { situacion } from '@/modulos/ventas/calculo'
 import { listarFacturas } from '@/modulos/ventas/servicio'
-import { SITUACIONES } from '@/modulos/ventas/tipos'
+import { CLASES_FACTURA, SITUACIONES } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
 
 const TOPE = 100_000
@@ -24,9 +24,9 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ emp
   const filas: string[][] = []
   try {
     if (p.que === 'facturas') {
-      filas.push([t('ventas.codigo'), t('ventas.fecha'), t('ventas.cliente'), t('ventas.base'), t('ventas.total'), t('ventas.pendiente'), t('ventas.vence'), t('ventas.estado')])
-      const r = await listarFacturas(c, { ...rango, situacion: SITUACIONES.find((s) => s === p.situacion) }, TOPE)
-      for (const x of r.filas) filas.push([x.codigo ?? '', fecha(x.fecha), x.cliente ?? '', cifra(x.base), cifra(x.total), cifra(x.pendiente), x.vence && x.pendiente > 0n ? fecha(x.vence) : '', t(`situaciones.${situacion(x, hoy())}`)])
+      filas.push([t('ventas.codigo'), t('ventas.clase'), t('ventas.fecha'), t('ventas.cliente'), t('ventas.base'), t('ventas.total'), t('ventas.pendiente'), t('ventas.vence'), t('ventas.estado')])
+      const r = await listarFacturas(c, { ...rango, clase: CLASES_FACTURA.find((k) => k === p.clase), situacion: SITUACIONES.find((s) => s === p.situacion) }, TOPE)
+      for (const x of r.filas) filas.push([x.codigo ?? '', t(`clases.${x.clase}`), fecha(x.fecha), x.cliente ?? '', cifra(x.base), cifra(x.total), cifra(x.pendiente), x.vence && x.pendiente > 0n ? fecha(x.vence) : '', t(`situaciones.${situacion(x, hoy())}`)])
     } else if (p.que === 'contactos') {
       filas.push([t('contactos.razonSocial'), t('contactos.nif'), t('contactos.municipio'), t('empresa.email'), t('empresa.telefono'), t('contactos.pendiente')])
       const r = await listarContactos(c, { q: p.q, uso: p.uso === 'cliente' || p.uso === 'proveedor' ? p.uso : undefined }, TOPE)

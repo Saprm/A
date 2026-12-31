@@ -17,7 +17,7 @@ Marcas: ✅ hecho y probado · 🔄 en curso · ⬜ pendiente
 - ⬜ Repetir copia, restauración y actualización en sufian-HP
 - ✅ Aprobación del usuario, sobre la versión de prueba (31/12/2026)
 
-## Fase 1. Factura, cobro y asiento 🔄
+## Fase 1. Factura, cobro y asiento ✅
 
 - ✅ Contactos, productos y servicios, series e impuestos con fecha de vigencia
 - ✅ Factura con borrador que se guarda solo, emisión, numeración sin saltos y PDF
@@ -28,10 +28,18 @@ Marcas: ✅ hecho y probado · 🔄 en curso · ⬜ pendiente
 - ✅ Inicio con tarjetas y empresa de ejemplo
 - ✅ Copia restaurada con facturas, asientos y PDF; paso desde la fase 0 sin perder datos (en Linux)
 - ✅ Publicada en la versión de prueba (31/12/2026)
-- ⬜ Aprobación del usuario
+- ✅ Aprobación del usuario, sobre la versión de prueba (31/12/2026)
 
-Queda para después: corregir una factura emitida (rectificativas), otros tratamientos de IVA, clientes extranjeros y varias direcciones por contacto (fase 2); asientos a mano, modo simplificado y bloqueo de meses (fase 4).
+Queda para después: asientos a mano, modo simplificado y bloqueo de meses (fase 4).
+
+## Fase 2. Ventas completas 🔄
+
+- ✅ Parte 1: rectificativas, dinero devuelto, tiques, clientes de otros países, recargo de equivalencia y resto de tipos de IVA. Probada en Linux, también el paso desde la fase 1 con datos
+- ⬜ Parte 2: presupuestos, proformas, pedidos y albaranes que acaban en factura
+- ⬜ Parte 3: tarifas, portes, suplidos, cuotas y contratos
+- ⬜ Parte 4: email, WhatsApp, recordatorios, factura electrónica UBL, VIES, y varias personas y direcciones, campos propios y adjuntos en contactos
+- ⬜ Aprobación del usuario
 
 ## Fases siguientes ⬜
 
-2 Ventas completas · 3 Gastos y escáner · 4 Contabilidad completa · 5 Impuestos · 6 Bancos e informes · 7 Almacén, compras y fabricación · 8 Equipo y documentos · 9 Proyectos y CRM · 10 IA · 11 Internet y portales · 12 Conexión normativa · 13 Nóminas propias
+3 Gastos y escáner · 4 Contabilidad completa · 5 Impuestos · 6 Bancos e informes · 7 Almacén, compras y fabricación · 8 Equipo y documentos · 9 Proyectos y CRM · 10 IA · 11 Internet y portales · 12 Conexión normativa · 13 Nóminas propias

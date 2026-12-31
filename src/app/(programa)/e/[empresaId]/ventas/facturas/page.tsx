@@ -1,4 +1,4 @@
-import { Download, FileText, Plus } from 'lucide-react'
+import { Download, FileText, Plus, ReceiptText } from 'lucide-react'
 import Link from 'next/link'
 import { Fechas, Filtros, Selector } from '@/componentes/filtros'
 import { celda, conFiltros, leerPagina, Paginas, Th, Vacio, type Parametros } from '@/componentes/listado'
@@ -10,7 +10,7 @@ import { esFecha, fecha, hoy } from '@/modulos/dinero/fechas'
 import { exigirArea } from '@/modulos/sesion/servicio'
 import { situacion } from '@/modulos/ventas/calculo'
 import { listarFacturas, listarPapelera, ORDENES, POR_PAGINA } from '@/modulos/ventas/servicio'
-import { SITUACIONES } from '@/modulos/ventas/tipos'
+import { CLASES_FACTURA, SITUACIONES } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
 import { RecuperarBorrador } from './controles'
 
@@ -34,23 +34,25 @@ export default async function Facturas({ params, searchParams }: { params: Promi
     )
   }
   const f = {
-    q: p.q, situacion: SITUACIONES.find((s) => s === p.situacion), desde: p.desde && esFecha(p.desde) ? p.desde : undefined, hasta: p.hasta && esFecha(p.hasta) ? p.hasta : undefined,
+    q: p.q, clase: CLASES_FACTURA.find((c) => c === p.clase), situacion: SITUACIONES.find((s) => s === p.situacion), desde: p.desde && esFecha(p.desde) ? p.desde : undefined, hasta: p.hasta && esFecha(p.hasta) ? p.hasta : undefined,
     orden: ORDENES.find((o) => o === p.orden), sentido: p.sentido === 'asc' ? 'asc' as const : 'desc' as const,
   }
   const { filas, cuantos, total, pendiente } = await listarFacturas(contexto, { ...f, pagina: leerPagina(p) })
+  const tique = cambia && <Link href={`${base}/nueva?tipo=tique`} className={estiloBoton()}><ReceiptText size={16} aria-hidden />{t('ventas.nuevoTique')}</Link>
   const nueva = cambia && <Link href={`${base}/nueva`} className={estiloBoton({ tono: 'principal' })}><Plus size={16} aria-hidden />{t('ventas.nueva')}</Link>
-  const filtrado = !!(f.q || f.situacion || f.desde || f.hasta)
+  const filtrado = !!(f.q || f.situacion || f.clase || f.desde || f.hasta)
   const vacio = !cuantos && !filtrado
   const orden = (campo: string, nombre: string) => ({ p, campo, nombre })
   return (
     <div className="entrada flex flex-col gap-5">
-      <Titulo titulo={t('ventas.titulo')} texto={t('ventas.texto')} ayuda={t('ventas.ayuda')}>{!vacio && nueva}</Titulo>
-      {vacio ? <Vacio Icono={FileText} titulo={t('ventas.vacio')} texto={t('ventas.vacioTexto')}>{nueva}</Vacio> : (
+      <Titulo titulo={t('ventas.titulo')} texto={t('ventas.texto')} ayuda={t('ventas.ayuda')}>{!vacio && <>{tique}{nueva}</>}</Titulo>
+      {vacio ? <Vacio Icono={FileText} titulo={t('ventas.vacio')} texto={t('ventas.vacioTexto')}>{nueva}{tique}</Vacio> : (
         <Panel>
           <Filtros q={p.q} buscar={t('comun.buscar')} conservar={{ orden: p.orden, sentido: p.sentido }}>
+            <Selector nombre="clase" etiqueta={t('ventas.clase')} valor={f.clase} opciones={[['', t('comun.todos')], ...CLASES_FACTURA.map((c): [string, string] => [c, t(`clasesSerie.${c}`)])]} />
             <Selector nombre="situacion" etiqueta={t('ventas.situacion')} valor={f.situacion} opciones={[['', t('comun.todos')], ...SITUACIONES.map((s): [string, string] => [s, t(`situaciones.${s}`)])]} />
             <Fechas desde={f.desde} hasta={f.hasta} />
-            <a href={`/e/${empresaId}/exportar${conFiltros({ q: f.q, situacion: f.situacion, desde: f.desde, hasta: f.hasta }, { que: 'facturas' })}`} className={estiloBoton()}><Download size={16} aria-hidden />{t('comun.exportar')}</a>
+            <a href={`/e/${empresaId}/exportar${conFiltros({ q: f.q, clase: f.clase, situacion: f.situacion, desde: f.desde, hasta: f.hasta }, { que: 'facturas' })}`} className={estiloBoton()}><Download size={16} aria-hidden />{t('comun.exportar')}</a>
             {filtrado && <Link href={base} className={estiloBoton({ tono: 'discreto' })}>{t('comun.quitarFiltros')}</Link>}
           </Filtros>
           <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-suave tabular-nums"><span>{t('ventas.sumaTotal')}: <strong className="text-texto">{euros(total)}</strong></span><span>{t('ventas.sumaPendiente')}: <strong className="text-texto">{euros(pendiente)}</strong></span></p>
@@ -68,7 +70,7 @@ export default async function Facturas({ params, searchParams }: { params: Promi
                       <span className="block text-sm break-words text-suave sm:hidden">{x.cliente ?? t('ventas.sinCliente')}</span><span className="block text-sm text-suave sm:hidden">{fecha(x.fecha)}</span></td>
                     <td className={cx(celda, 'hidden whitespace-nowrap sm:table-cell')}>{fecha(x.fecha)}</td><td className={cx(celda, 'hidden break-words sm:table-cell')}>{x.cliente ?? <span className="text-suave">{t('ventas.sinCliente')}</span>}</td>
                     <td className={cx(celda, 'hidden md:table-cell')}><Estado s={s} /></td><td className={cx(celda, 'hidden whitespace-nowrap lg:table-cell')}>{x.pendiente > 0n && x.vence && fecha(x.vence)}</td>
-                    <td className={cx(celda, 'text-right whitespace-nowrap')}>{euros(x.total)}<span className="mt-1 block md:hidden"><Estado s={s} /></span></td><td className={cx(celda, 'hidden text-right whitespace-nowrap md:table-cell', !x.pendiente && 'text-suave')}>{x.estado === 'emitida' && euros(x.pendiente)}</td>
+                    <td className={cx(celda, 'text-right whitespace-nowrap')}>{euros(x.total)}<span className="mt-1 block md:hidden"><Estado s={s} /></span></td><td className={cx(celda, 'hidden text-right whitespace-nowrap md:table-cell', !x.pendiente && 'text-suave')}>{x.estado === 'emitida' && x.clase !== 'rectificativa' && euros(x.pendiente)}</td>
                   </tr>
                 )
               })}</tbody>

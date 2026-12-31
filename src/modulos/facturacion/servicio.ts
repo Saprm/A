@@ -3,6 +3,7 @@ import { marca } from '@/config/marca'
 import type { Contexto, Tx } from '@/db/conexion'
 import { eventosFacturacion, registrosFacturacion } from '@/db/esquema'
 import { siguiente } from '@/modulos/contabilidad/servicio'
+import { esUE } from '@/modulos/paises'
 import { conPermiso } from '@/modulos/permisos/servicio'
 import type { Fiscal, GrupoIva } from '@/modulos/ventas/tipos'
 import { fechaRegistro, huellaAlta, huellaEvento, importeRegistro, momentoConHuso, type DatosAlta } from './calculo'
@@ -24,14 +25,17 @@ async function anotarEvento(tx: Tx, empresaId: string, tipo: 'inicio' | 'cadena_
   await tx.insert(eventosFacturacion).values({ empresaId, secuencia, ...e, huellaAnterior: anterior, huella: huellaEvento(e, anterior) })
 }
 
+/** Un cliente de fuera se identifica con su país: 02 es el NIF-IVA y 04 el documento oficial de otro país. */
+const identificador = (k: Fiscal) => (!k.pais || k.pais === 'ES' ? { NIF: k.nif } : { IDOtro: { CodigoPais: k.pais, IDType: esUE(k.pais) ? '02' : '04', ID: k.nif } })
+
 /** Registro de alta de una factura recién emitida, encadenado con el anterior de la empresa. */
-export async function registrarAlta(tx: Tx, empresaId: string, f: { id: string; codigo: string; fecha: string; fechaOperacion: string | null; base: bigint; cuotaIva: bigint; desglose: GrupoIva[]; emisor: Fiscal; cliente: Fiscal; descripcion: string }) {
+export async function registrarAlta(tx: Tx, empresaId: string, f: { id: string; tipoFactura: string; original: { codigo: string; fecha: string; nif: string } | null; codigo: string; fecha: string; fechaOperacion: string | null; base: bigint; /** IVA más recargo. */ cuotaIva: bigint; desglose: GrupoIva[]; emisor: Fiscal; cliente: Fiscal | null; descripcion: string }) {
   // El contador hace esperar a quien emita a la vez: así la cadena no se bifurca
   const secuencia = await siguiente(tx, empresaId, 'registro')
   if (secuencia === 1) await anotarEvento(tx, empresaId, 'inicio', null)
   const [ultimo] = await tx.select().from(registrosFacturacion).where(eq(registrosFacturacion.empresaId, empresaId)).orderBy(desc(registrosFacturacion.secuencia)).limit(1)
   const alta: DatosAlta = {
-    IDEmisorFactura: f.emisor.nif, NumSerieFactura: f.codigo, FechaExpedicionFactura: fechaRegistro(f.fecha), TipoFactura: 'F1',
+    IDEmisorFactura: f.emisor.nif, NumSerieFactura: f.codigo, FechaExpedicionFactura: fechaRegistro(f.fecha), TipoFactura: f.tipoFactura,
     // En el registro el total es base más IVA: la retención no forma parte
     CuotaTotal: importeRegistro(f.cuotaIva), ImporteTotal: importeRegistro(f.base + f.cuotaIva), FechaHoraHusoGenRegistro: momentoConHuso(new Date()),
   }
@@ -39,8 +43,13 @@ export async function registrarAlta(tx: Tx, empresaId: string, f: { id: string; 
   const previo = ultimo?.datos as DatosAlta | undefined
   const datos = {
     IDVersion: '1.0', ...alta, NombreRazonEmisor: f.emisor.razonSocial, FechaOperacion: f.fechaOperacion && fechaRegistro(f.fechaOperacion), DescripcionOperacion: f.descripcion.slice(0, 500),
-    Destinatarios: [{ NombreRazon: f.cliente.razonSocial, NIF: f.cliente.nif }],
-    Desglose: f.desglose.map((g) => ({ clave: g.iva, TipoImpositivo: g.pct, BaseImponible: importeRegistro(BigInt(g.base)), CuotaRepercutida: importeRegistro(BigInt(g.cuota)) })),
+    // Por diferencias: los importes llevan ya el signo de lo que se corrige
+    ...(f.original ? { TipoRectificativa: 'I', FacturasRectificadas: [{ IDEmisorFactura: f.original.nif, NumSerieFactura: f.original.codigo, FechaExpedicionFactura: fechaRegistro(f.original.fecha) }] } : {}),
+    ...(f.cliente?.nif ? { Destinatarios: [{ NombreRazon: f.cliente.razonSocial, ...identificador(f.cliente) }] } : {}),
+    Desglose: f.desglose.map((g) => ({ clave: g.iva, TipoImpositivo: g.pct, BaseImponible: importeRegistro(BigInt(g.base)), CuotaRepercutida: importeRegistro(BigInt(g.cuota)),
+      ...(g.calificacion ? { [g.calificacion.startsWith('E') ? 'OperacionExenta' : 'CalificacionOperacion']: g.calificacion } : {}), ClaveRegimen: g.calificacion === 'E2' ? '02' : g.recargo ? '18' : '01',
+      ...(g.recargo ? { TipoRecargoEquivalencia: g.recargoPct, CuotaRecargoEquivalencia: importeRegistro(BigInt(g.recargo)) } : {}),
+    })),
     Encadenamiento: previo ? { RegistroAnterior: { IDEmisorFactura: previo.IDEmisorFactura, NumSerieFactura: previo.NumSerieFactura, FechaExpedicionFactura: previo.FechaExpedicionFactura, Huella: anterior } } : { PrimerRegistro: 'S' },
     SistemaInformatico: SISTEMA, TipoHuella: '01',
   }

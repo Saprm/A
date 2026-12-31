@@ -1,137 +1,151 @@
 {
   "comun": {
-    "guardar": "Guardar cambios", "guardando": "Guardando…", "guardado": "Cambios guardados.", "cancelar": "Cancelar",
-    "cerrar": "Cerrar", "volver": "Volver", "ayuda": "Ayuda", "opcional": "opcional", "copiar": "Copiar", "copiado": "Copiado",
-    "abriendo": "Abriendo…", "buscar": "Buscar", "filtrar": "Filtrar", "quitarFiltros": "Quitar filtros", "desde": "Desde", "hasta": "Hasta", "todos": "Todos", "exportar": "Exportar a Excel (CSV)", "anterior": "Anterior", "siguiente": "Siguiente", "pagina": "Página {n} de {de}", "sinResultados": "No hay nada con esos filtros.", "papelera": "Papelera", "recuperar": "Recuperar", "recuperado": "Recuperado.", "editar": "Editar", "eliminar": "Enviar a la papelera", "ordenarPor": "Ordenar por {campo}", "paginas": "Páginas", "resultados": "{n} resultados", "unResultado": "1 resultado", "ningunValor": "Sin indicar", "si": "Sí", "no": "No", "saltar": "Ir al contenido", "errorInesperado": "Algo ha fallado y no se ha guardado nada. Vuelve a intentarlo.",
-    "revisa": "Revisa los campos marcados. No se ha guardado nada."
+    "guardar": "Guardar cambios", "guardando": "Guardando…", "guardado": "Cambios guardados.", "cancelar": "Cancelar", "cerrar": "Cerrar", "volver": "Volver", "ayuda": "Ayuda", "opcional": "opcional",
+    "copiar": "Copiar", "copiado": "Copiado", "abriendo": "Abriendo…", "buscar": "Buscar", "filtrar": "Filtrar", "quitarFiltros": "Quitar filtros", "desde": "Desde", "hasta": "Hasta", "todos": "Todos",
+    "exportar": "Exportar a Excel (CSV)", "anterior": "Anterior", "siguiente": "Siguiente", "pagina": "Página {n} de {de}", "sinResultados": "No hay nada con esos filtros.", "papelera": "Papelera",
+    "recuperar": "Recuperar", "recuperado": "Recuperado.", "editar": "Editar", "eliminar": "Enviar a la papelera", "ordenarPor": "Ordenar por {campo}", "paginas": "Páginas",
+    "resultados": "{n} resultados", "unResultado": "1 resultado", "ningunValor": "Sin indicar", "si": "Sí", "no": "No", "saltar": "Ir al contenido",
+    "errorInesperado": "Algo ha fallado y no se ha guardado nada. Vuelve a intentarlo.", "revisa": "Revisa los campos marcados. No se ha guardado nada."
   },
   "errores": {
-    "tipoContacto": "Elige qué es.", "nombreContacto": "Escribe el nombre fiscal del contacto.", "usoContacto": "Marca si es cliente, proveedor o las dos cosas.", "dias": "Escribe los días con una cifra entera.",
-    "iban": "Este IBAN no es correcto. Comprueba que está bien copiado.", "tipoProducto": "Elige producto o servicio.", "nombreProducto": "Escribe el nombre.", "precio": "Escribe un precio. Ejemplo: 19,99", "fecha": "Escribe una fecha válida.",
-    "porcentaje": "El porcentaje va de 0 a 100, con dos decimales como mucho.", "plazos": "Los porcentajes de los vencimientos tienen que sumar 100.", "cantidad": "Escribe una cantidad. Ejemplo: 1,5", "precioLinea": "Escribe un precio. Ejemplo: 19,99", "muchasLineas": "Una factura admite 300 líneas como mucho.", "importe": "Escribe un importe mayor que cero. Ejemplo: 250,00", "prefijo": "El prefijo son de 1 a 5 letras, sin tildes ni cifras. Ejemplo: F", "cuenta": "Una cuenta son solo cifras. Ejemplo: 62900001", "logo": "Elige una imagen PNG o JPG.", "color": "Elige un color de la lista.",
-    "razonSocial": "Escribe el nombre fiscal de la empresa.", "nombre": "Escribe el nombre.", "email": "Este email no está completo. Ejemplo: ana@empresa.es",
-    "clave": "La contraseña debe tener al menos 10 caracteres.", "repetir": "Las dos contraseñas no coinciden.", "tipo": "Elige el tipo de empresa.",
-    "rol": "Elige un rol.", "largo": "Es demasiado largo: el máximo son {max} caracteres.", "codigoPostal": "El código postal tiene 5 cifras. Ejemplo: 28013",
-    "territorio": "Este programa solo sirve para Península y Baleares. Canarias, Ceuta y Melilla no usan IVA.",
-    "sinPermiso": "Tu rol en esta empresa no permite hacer esto.", "acceso": "El email o la contraseña no son correctos.",
-    "intentos": "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.", "codigo": "Ese código no es correcto o ya ha caducado.",
-    "claveActual": "La contraseña actual no es correcta.", "claveIgual": "Elige una contraseña distinta de la actual.", "conexion": "El programa no responde. Comprueba que está en marcha y vuelve a probar."
+    "tipoContacto": "Elige qué es.", "nombreContacto": "Escribe el nombre fiscal del contacto.", "usoContacto": "Marca si es cliente, proveedor o las dos cosas.",
+    "dias": "Escribe los días con una cifra entera.", "iban": "Este IBAN no es correcto. Comprueba que está bien copiado.", "tipoProducto": "Elige producto o servicio.",
+    "nombreProducto": "Escribe el nombre.", "precio": "Escribe un precio. Ejemplo: 19,99", "fecha": "Escribe una fecha válida.",
+    "porcentaje": "El porcentaje va de 0 a 100, con dos decimales como mucho.", "plazos": "Los porcentajes de los vencimientos tienen que sumar 100.", "cantidad": "Escribe una cantidad. Ejemplo: 1,5",
+    "precioLinea": "Escribe un precio. Ejemplo: 19,99", "muchasLineas": "Una factura admite 300 líneas como mucho.", "importe": "Escribe un importe mayor que cero. Ejemplo: 250,00",
+    "prefijo": "El prefijo son de 1 a 5 letras, sin tildes ni cifras. Ejemplo: F", "cuenta": "Una cuenta son solo cifras. Ejemplo: 62900001", "logo": "Elige una imagen PNG o JPG.",
+    "color": "Elige un color de la lista.", "razonSocial": "Escribe el nombre fiscal de la empresa.", "nombre": "Escribe el nombre.", "email": "Este email no está completo. Ejemplo: ana@empresa.es",
+    "clave": "La contraseña debe tener al menos 10 caracteres.", "repetir": "Las dos contraseñas no coinciden.", "tipo": "Elige el tipo de empresa.", "rol": "Elige un rol.",
+    "largo": "Es demasiado largo: el máximo son {max} caracteres.", "codigoPostal": "El código postal tiene 5 cifras. Ejemplo: 28013",
+    "territorio": "Este programa solo sirve para Península y Baleares. Canarias, Ceuta y Melilla no usan IVA.", "sinPermiso": "Tu rol en esta empresa no permite hacer esto.",
+    "acceso": "El email o la contraseña no son correctos.", "intentos": "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.", "codigo": "Ese código no es correcto o ya ha caducado.",
+    "claveActual": "La contraseña actual no es correcta.", "claveIgual": "Elige una contraseña distinta de la actual.",
+    "conexion": "El programa no responde. Comprueba que está en marcha y vuelve a probar.", "porcentajeDescuento": "Escribe un porcentaje entre 0,01 y 100.", "pais": "Elige un país.",
+    "recargoSociedad": "Las sociedades limitadas y anónimas no pueden estar en recargo de equivalencia.", "recargoFuera": "El recargo de equivalencia solo existe en España."
   },
   "nif": {
-    "forma_mal_entidad": "El NIF de una empresa es una letra, 7 cifras y una cifra o letra final. Ejemplo: B12345674",
-    "forma_mal": "El NIF de una sociedad es una letra y 8 cifras. Ejemplo: B12345674",
-    "forma_mal_persona": "El NIF de una persona son 8 cifras y una letra. Ejemplo: 12345678Z",
-    "letra_mal": "La letra no corresponde a ese número. Comprueba que está bien copiado.",
+    "forma_mal_entidad": "El NIF de una empresa es una letra, 7 cifras y una cifra o letra final. Ejemplo: B12345674", "forma_mal": "El NIF de una sociedad es una letra y 8 cifras. Ejemplo: B12345674",
+    "forma_mal_persona": "El NIF de una persona son 8 cifras y una letra. Ejemplo: 12345678Z", "letra_mal": "La letra no corresponde a ese número. Comprueba que está bien copiado.",
     "no_es_sa": "El NIF de una sociedad anónima empieza por A.", "no_es_sl": "El NIF de una sociedad limitada empieza por B.",
-    "dudoso": "Este NIF no pasa la comprobación habitual. Míralo en la tarjeta del NIF.", "confirmar": "Lo he comprobado y es correcto"
+    "dudoso": "Este NIF no pasa la comprobación habitual. Míralo en la tarjeta del NIF.", "confirmar": "Lo he comprobado y es correcto",
+    "forma_mal_ue": "El NIF-IVA lleva las letras del país y después sus cifras. Ejemplo: PT123456789", "forma_mal_fuera": "Escribe solo letras y cifras."
   },
   "tipos": { "sl": "Sociedad limitada (SL)", "sa": "Sociedad anónima (SA)", "autonomo": "Autónomo" },
   "roles": { "administrador": "Administrador", "contable": "Contable", "comercial": "Comercial", "empleado": "Empleado", "asesor": "Asesor" },
   "rolesAyuda": {
-    "administrador": "Puede verlo y cambiarlo todo, incluidos los usuarios.", "contable": "No puede cambiar los ajustes ni los usuarios.",
-    "comercial": "No puede cambiar los ajustes ni los usuarios.", "empleado": "No puede cambiar los ajustes ni los usuarios.",
-    "asesor": "Solo consulta. No puede cambiar los ajustes ni los usuarios."
+    "administrador": "Puede verlo y cambiarlo todo, incluidos los usuarios.", "contable": "No puede cambiar los ajustes ni los usuarios.", "comercial": "No puede cambiar los ajustes ni los usuarios.",
+    "empleado": "No puede cambiar los ajustes ni los usuarios.", "asesor": "Solo consulta. No puede cambiar los ajustes ni los usuarios."
   },
   "menu": {
-    "ventas": "Ventas", "contactos": "Contactos", "productos": "Productos", "contabilidad": "Contabilidad", "nuevo": "Nuevo", "nuevaFactura": "Factura", "nuevoContacto": "Contacto", "nuevoProducto": "Producto o servicio",
-    "principal": "Menú principal", "inicio": "Inicio", "ajustes": "Ajustes", "plegar": "Plegar el menú", "desplegar": "Desplegar el menú",
-    "empresa": "Cambiar de empresa", "misEmpresas": "Ver todas las empresas", "nuevaEmpresa": "Crear una empresa", "cuenta": "Mi cuenta", "salir": "Cerrar sesión",
-    "temaClaro": "Usar el tema claro", "temaOscuro": "Usar el tema oscuro", "usuario": "Menú de {nombre}"
+    "ventas": "Ventas", "contactos": "Contactos", "productos": "Productos", "contabilidad": "Contabilidad", "nuevo": "Nuevo", "nuevaFactura": "Factura", "nuevoContacto": "Contacto",
+    "nuevoProducto": "Producto o servicio", "principal": "Menú principal", "inicio": "Inicio", "ajustes": "Ajustes", "plegar": "Plegar el menú", "desplegar": "Desplegar el menú",
+    "empresa": "Cambiar de empresa", "misEmpresas": "Ver todas las empresas", "nuevaEmpresa": "Crear una empresa", "cuenta": "Mi cuenta", "salir": "Cerrar sesión", "temaClaro": "Usar el tema claro",
+    "temaOscuro": "Usar el tema oscuro", "usuario": "Menú de {nombre}", "nuevoTique": "Tique"
   },
-  "buscador": { "abrir": "Buscar", "titulo": "Buscar en todo el programa", "campo": "Factura, contacto, NIF, producto, cuenta o pantalla", "facturas": "Factura", "contactos": "Contacto", "productos": "Producto", "cuentas": "Cuenta", "acciones": "Crear", "buscando": "Buscando…", "vacio": "No hay nada con ese nombre.", "pantallas": "Pantallas", "empresas": "Cambiar a otra empresa" },
+  "buscador": {
+    "abrir": "Buscar", "titulo": "Buscar en todo el programa", "campo": "Factura, contacto, NIF, producto, cuenta o pantalla", "facturas": "Factura", "contactos": "Contacto", "productos": "Producto",
+    "cuentas": "Cuenta", "acciones": "Crear", "buscando": "Buscando…", "vacio": "No hay nada con ese nombre.", "pantallas": "Pantallas", "empresas": "Cambiar a otra empresa"
+  },
   "primerUso": {
-    "titulo": "Crea tu usuario", "texto": "Eres la primera persona que entra. Serás quien gestione el programa y sus copias de seguridad.",
-    "nombre": "Tu nombre", "email": "Tu email", "clave": "Contraseña", "claveAyuda": "Al menos 10 caracteres. Una frase corta es fácil de recordar.",
-    "repetir": "Repite la contraseña", "boton": "Crear mi usuario", "yaExiste": "El programa ya tiene una persona propietaria. Entra con tu usuario."
+    "titulo": "Crea tu usuario", "texto": "Eres la primera persona que entra. Serás quien gestione el programa y sus copias de seguridad.", "nombre": "Tu nombre", "email": "Tu email",
+    "clave": "Contraseña", "claveAyuda": "Al menos 10 caracteres. Una frase corta es fácil de recordar.", "repetir": "Repite la contraseña", "boton": "Crear mi usuario",
+    "yaExiste": "El programa ya tiene una persona propietaria. Entra con tu usuario."
   },
   "entrar": {
     "titulo": "Entrar", "email": "Email", "clave": "Contraseña", "boton": "Entrar", "entrando": "Entrando…",
-    "olvidada": "¿Has olvidado la contraseña? Pide a Claude una contraseña temporal para tu usuario.",
-    "dosPasos": "Escribe el código", "dosPasosTexto": "Abre la aplicación de códigos de tu móvil y copia las 6 cifras.",
-    "codigo": "Código de 6 cifras", "comprobar": "Comprobar", "usarReserva": "Usar un código de reserva", "usarApp": "Usar la aplicación del móvil",
-    "reserva": "Código de reserva", "reservaTexto": "Escribe uno de los códigos que guardaste al activar la verificación. Cada uno sirve una vez."
+    "olvidada": "¿Has olvidado la contraseña? Pide a Claude una contraseña temporal para tu usuario.", "dosPasos": "Escribe el código",
+    "dosPasosTexto": "Abre la aplicación de códigos de tu móvil y copia las 6 cifras.", "codigo": "Código de 6 cifras", "comprobar": "Comprobar", "usarReserva": "Usar un código de reserva",
+    "usarApp": "Usar la aplicación del móvil", "reserva": "Código de reserva", "reservaTexto": "Escribe uno de los códigos que guardaste al activar la verificación. Cada uno sirve una vez."
   },
   "cambiarClave": {
-    "titulo": "Pon tu contraseña", "texto": "Has entrado con una contraseña temporal. Elige ahora la tuya.", "actual": "Contraseña temporal",
-    "nueva": "Contraseña nueva", "repetir": "Repite la contraseña nueva", "boton": "Guardar mi contraseña"
+    "titulo": "Pon tu contraseña", "texto": "Has entrado con una contraseña temporal. Elige ahora la tuya.", "actual": "Contraseña temporal", "nueva": "Contraseña nueva",
+    "repetir": "Repite la contraseña nueva", "boton": "Guardar mi contraseña"
   },
   "empresas": {
-    "titulo": "Tus empresas", "texto": "Elige con cuál quieres trabajar. Los datos de cada una están separados.",
-    "vacio": "Aún no tienes ninguna empresa", "vacioTexto": "Cada empresa guarda sus propios datos, separados de las demás. Crea la primera para empezar.",
-    "crear": "Crear una empresa", "rol": "Tu rol: {rol}", "sinNif": "Sin NIF", "papelera": "Papelera",
-    "papeleraTexto": "Estas empresas conservan todos sus datos. Puedes recuperarlas cuando quieras.", "recuperar": "Recuperar", "recuperada": "Empresa recuperada.",
+    "titulo": "Tus empresas", "texto": "Elige con cuál quieres trabajar. Los datos de cada una están separados.", "vacio": "Aún no tienes ninguna empresa",
+    "vacioTexto": "Cada empresa guarda sus propios datos, separados de las demás. Crea la primera para empezar.", "crear": "Crear una empresa", "rol": "Tu rol: {rol}", "sinNif": "Sin NIF",
+    "papelera": "Papelera", "papeleraTexto": "Estas empresas conservan todos sus datos. Puedes recuperarlas cuando quieras.", "recuperar": "Recuperar", "recuperada": "Empresa recuperada.",
     "ayuda": "Aquí están las empresas a las que tienes acceso. Pulsa una para abrirla. Ejemplo: si llevas «Taller Ribera SL» y también eres autónoma, tendrás dos, y lo que guardes en una no aparecerá en la otra."
   },
   "empresa": {
-    "nueva": "Crear una empresa", "nuevaTexto": "Solo hacen falta el tipo y el nombre. Lo demás puedes completarlo después.", "tipo": "Tipo de empresa",
-    "razonSocial": "Nombre fiscal", "razonSocialAyuda": "El que aparece en la tarjeta del NIF. Si es autónomo, nombre y apellidos.",
-    "nombreComercial": "Nombre comercial", "nif": "NIF", "nifAyuda": "Hará falta para emitir facturas.", "domicilio": "Domicilio fiscal", "direccion": "Dirección",
-    "codigoPostal": "Código postal", "municipio": "Municipio", "provincia": "Provincia", "contacto": "Contacto", "email": "Email", "telefono": "Teléfono",
-    "identidad": "Datos fiscales", "crear": "Crear la empresa", "creando": "Creando…", "borrador": "Hemos recuperado lo que habías escrito."
+    "nueva": "Crear una empresa", "nuevaTexto": "Solo hacen falta el tipo y el nombre. Lo demás puedes completarlo después.", "tipo": "Tipo de empresa", "razonSocial": "Nombre fiscal",
+    "razonSocialAyuda": "El que aparece en la tarjeta del NIF. Si es autónomo, nombre y apellidos.", "nombreComercial": "Nombre comercial", "nif": "NIF", "nifAyuda": "Hará falta para emitir facturas.",
+    "domicilio": "Domicilio fiscal", "direccion": "Dirección", "codigoPostal": "Código postal", "municipio": "Municipio", "provincia": "Provincia", "contacto": "Contacto", "email": "Email",
+    "telefono": "Teléfono", "identidad": "Datos fiscales", "crear": "Crear la empresa", "creando": "Creando…", "borrador": "Hemos recuperado lo que habías escrito."
   },
   "inicio": {
-    "manana": "Buenos días, {nombre}", "tarde": "Buenas tardes, {nombre}", "noche": "Buenas noches, {nombre}",
-    "empresaAbierta": "Empresa abierta", "nif": "NIF", "tipo": "Tipo", "rol": "Tu rol", "personas": "Personas con acceso",
-    "pendiente": "Para dejarlo listo", "nadaPendiente": "Todo está listo. No hay nada pendiente.",
-    "faltaNif": "Añadir el NIF de la empresa", "faltaDomicilio": "Completar el domicilio fiscal", "faltaDosPasos": "Activar la verificación en dos pasos", "faltaIban": "Añadir el IBAN para que salga en las facturas",
-    "facturadoMes": "Facturado este mes", "sinIva": "sin IVA", "cobradoMes": "Cobrado este mes", "porCobrar": "Pendiente de cobro", "vencido": "Vencido", "vencidas": "Facturas vencidas", "proximos": "Próximos cobros",
-    "mas": "{pct} % más que el mes pasado a estas alturas", "menos": "{pct} % menos que el mes pasado a estas alturas", "igual": "Igual que el mes pasado a estas alturas", "sinComparar": "El mes pasado a estas alturas: 0,00 €",
-    "sinVencidas": "Ninguna factura vencida.", "sinProximos": "No hay cobros pendientes.", "vence": "Vence el {fecha}", "vencio": "Venció el {fecha}", "nVencidas": "{n} facturas", "unaVencida": "1 factura", "verTodas": "Ver todas",
-    "primeraTitulo": "Haz tu primera factura", "primeraTexto": "Elige un cliente, escribe qué le has vendido y emítela. El asiento contable se hace solo.", "nuevaFactura": "Nueva factura", "ordenar": "Elegir tarjetas", "ordenarTexto": "Marca las que quieres ver y colócalas en tu orden.", "subir": "Subir {nombre}", "bajar": "Bajar {nombre}", "mostrar": "Mostrar {nombre}",
-    "tarjetas": "Resumen",
+    "manana": "Buenos días, {nombre}", "tarde": "Buenas tardes, {nombre}", "noche": "Buenas noches, {nombre}", "empresaAbierta": "Empresa abierta", "nif": "NIF", "tipo": "Tipo", "rol": "Tu rol",
+    "personas": "Personas con acceso", "pendiente": "Para dejarlo listo", "nadaPendiente": "Todo está listo. No hay nada pendiente.", "faltaNif": "Añadir el NIF de la empresa",
+    "faltaDomicilio": "Completar el domicilio fiscal", "faltaDosPasos": "Activar la verificación en dos pasos", "faltaIban": "Añadir el IBAN para que salga en las facturas",
+    "facturadoMes": "Facturado este mes", "sinIva": "sin IVA", "cobradoMes": "Cobrado este mes", "porCobrar": "Pendiente de cobro", "vencido": "Vencido", "vencidas": "Facturas vencidas",
+    "proximos": "Próximos cobros", "mas": "{pct} % más que el mes pasado a estas alturas", "menos": "{pct} % menos que el mes pasado a estas alturas",
+    "igual": "Igual que el mes pasado a estas alturas", "sinComparar": "El mes pasado a estas alturas: 0,00 €", "sinVencidas": "Ninguna factura vencida.", "sinProximos": "No hay cobros pendientes.",
+    "vence": "Vence el {fecha}", "vencio": "Venció el {fecha}", "nVencidas": "{n} facturas", "unaVencida": "1 factura", "verTodas": "Ver todas", "primeraTitulo": "Haz tu primera factura",
+    "primeraTexto": "Elige un cliente, escribe qué le has vendido y emítela. El asiento contable se hace solo.", "nuevaFactura": "Nueva factura", "ordenar": "Elegir tarjetas",
+    "ordenarTexto": "Marca las que quieres ver y colócalas en tu orden.", "subir": "Subir {nombre}", "bajar": "Bajar {nombre}", "mostrar": "Mostrar {nombre}", "tarjetas": "Resumen",
     "copias": "Copias de seguridad", "ultimaCopia": "Última copia", "nunca": "Todavía ninguna", "verCopias": "Ver las copias",
     "ayuda": "Esta es la portada de la empresa que tienes abierta. Arriba ves cuál es, y debajo, lo que falta por completar. Ejemplo: si aún no has puesto el NIF, aparece aquí y al pulsarlo vas directamente al dato. Las cifras de facturado van sin IVA; las de cobros, con todo incluido."
   },
-  "ajustes": { "titulo": "Ajustes", "empresa": "Empresa", "facturas": "Facturas", "contabilidad": "Contabilidad", "usuarios": "Usuarios", "historial": "Historial", "copias": "Copias de seguridad", "secciones": "Secciones de ajustes" },
+  "ajustes": {
+    "titulo": "Ajustes", "empresa": "Empresa", "facturas": "Facturas", "contabilidad": "Contabilidad", "usuarios": "Usuarios", "historial": "Historial", "copias": "Copias de seguridad",
+    "secciones": "Secciones de ajustes"
+  },
   "ajustesEmpresa": {
     "texto": "Estos datos identifican a la empresa.", "papelera": "Enviar a la papelera", "papeleraTexto": "La empresa deja de aparecer, pero no se borra nada y se puede recuperar.",
-    "confirmar": "¿Enviar «{nombre}» a la papelera?", "confirmarTexto": "Nadie podrá abrirla hasta que la recuperes desde «Tus empresas». Todos sus datos se conservan.", "confirmarBoton": "Enviar a la papelera",
+    "confirmar": "¿Enviar «{nombre}» a la papelera?", "confirmarTexto": "Nadie podrá abrirla hasta que la recuperes desde «Tus empresas». Todos sus datos se conservan.",
+    "confirmarBoton": "Enviar a la papelera",
     "ayuda": "Aquí cambias el nombre, el NIF y el domicilio de la empresa. Cada cambio queda en el historial con el valor anterior. Ejemplo: si os mudáis, cambia la dirección y pulsa «Guardar cambios»."
   },
   "usuarios": {
-    "texto": "Personas que pueden entrar en esta empresa.", "anadir": "Añadir a una persona", "nombre": "Nombre", "email": "Email", "rol": "Rol", "dosPasos": "Dos pasos",
-    "activado": "Activado", "sinActivar": "Sin activar", "acciones": "Acciones", "tu": "tú", "quitar": "Quitar acceso", "rolDe": "Rol de {nombre}",
-    "botonAnadir": "Dar acceso", "anadiendo": "Dando acceso…", "yaMiembro": "Esta persona ya tiene acceso a la empresa.",
-    "ultimoAdmin": "La empresa necesita al menos un administrador. Nombra antes a otra persona.", "rolCambiado": "Rol cambiado.", "quitado": "Acceso retirado.",
-    "claveTitulo": "Contraseña temporal de {nombre}", "claveTexto": "Cópiala ahora, porque no se vuelve a mostrar. Dásela a la persona: al entrar, el programa le pedirá que ponga la suya.",
-    "conocida": "{nombre} ya tenía usuario en el programa. Entra con su contraseña de siempre.", "entendido": "Ya la he copiado",
-    "confirmar": "¿Quitar el acceso a {nombre}?", "confirmarTexto": "Dejará de ver esta empresa. Lo que haya hecho se conserva, y puedes volver a darle acceso.",
+    "texto": "Personas que pueden entrar en esta empresa.", "anadir": "Añadir a una persona", "nombre": "Nombre", "email": "Email", "rol": "Rol", "dosPasos": "Dos pasos", "activado": "Activado",
+    "sinActivar": "Sin activar", "acciones": "Acciones", "tu": "tú", "quitar": "Quitar acceso", "rolDe": "Rol de {nombre}", "botonAnadir": "Dar acceso", "anadiendo": "Dando acceso…",
+    "yaMiembro": "Esta persona ya tiene acceso a la empresa.", "ultimoAdmin": "La empresa necesita al menos un administrador. Nombra antes a otra persona.", "rolCambiado": "Rol cambiado.",
+    "quitado": "Acceso retirado.", "claveTitulo": "Contraseña temporal de {nombre}",
+    "claveTexto": "Cópiala ahora, porque no se vuelve a mostrar. Dásela a la persona: al entrar, el programa le pedirá que ponga la suya.",
+    "conocida": "{nombre} ya tenía usuario en el programa. Entra con su contraseña de siempre.", "entendido": "Ya la he copiado", "confirmar": "¿Quitar el acceso a {nombre}?",
+    "confirmarTexto": "Dejará de ver esta empresa. Lo que haya hecho se conserva, y puedes volver a darle acceso.",
     "ayuda": "Aquí decides quién entra en esta empresa y qué puede hacer. Una persona puede tener un rol distinto en cada empresa. Ejemplo: tu asesoría entra con el rol «Asesor», que solo consulta."
   },
   "historial": {
-    "texto": "Todo lo que ha cambiado en esta empresa. No se puede editar ni borrar.", "vacio": "Aún no hay cambios", "vacioTexto": "Cuando alguien cambie algo en esta empresa, aparecerá aquí con el valor anterior y el nuevo.",
-    "anteriores": "Ver anteriores", "recientes": "Volver a los más recientes", "sistema": "El programa", "vacioValor": "vacío", "guardado": "Guardado", "antes": "Antes", "despues": "Después", "campo": "Dato",
+    "texto": "Todo lo que ha cambiado en esta empresa. No se puede editar ni borrar.", "vacio": "Aún no hay cambios",
+    "vacioTexto": "Cuando alguien cambie algo en esta empresa, aparecerá aquí con el valor anterior y el nuevo.", "anteriores": "Ver anteriores", "recientes": "Volver a los más recientes",
+    "sistema": "El programa", "vacioValor": "vacío", "guardado": "Guardado", "antes": "Antes", "despues": "Después", "campo": "Dato",
     "ayuda": "Cada línea dice quién hizo un cambio, cuándo y desde dónde. Ábrela para ver el valor anterior y el nuevo. Ejemplo: «Ana ha cambiado la empresa», y dentro, el teléfono antes y después."
   },
   "frases": {
-    "empresas_crear": "ha creado la empresa", "empresas_cambiar": "ha cambiado la empresa", "miembros_crear": "ha dado acceso a",
-    "miembros_cambiar": "ha cambiado el acceso de", "miembros_borrar": "ha quitado el acceso a",
-    "contactos_crear": "ha creado el contacto", "contactos_cambiar": "ha cambiado el contacto", "productos_crear": "ha creado el producto", "productos_cambiar": "ha cambiado el producto",
-    "cuentas_crear": "ha abierto la cuenta", "cuentas_cambiar": "ha cambiado la cuenta", "series_crear": "ha creado la serie", "series_cambiar": "ha cambiado la serie",
-    "documentos_venta_crear": "ha creado un borrador de factura", "documentos_venta_cambiar": "ha cambiado la factura", "lineas_venta_crear": "ha añadido la línea", "lineas_venta_cambiar": "ha cambiado la línea", "lineas_venta_borrar": "ha quitado la línea",
-    "cobros_crear": "ha registrado un cobro del", "cobros_cambiar": "ha anulado el cobro del"
+    "empresas_crear": "ha creado la empresa", "empresas_cambiar": "ha cambiado la empresa", "miembros_crear": "ha dado acceso a", "miembros_cambiar": "ha cambiado el acceso de",
+    "miembros_borrar": "ha quitado el acceso a", "contactos_crear": "ha creado el contacto", "contactos_cambiar": "ha cambiado el contacto", "productos_crear": "ha creado el producto",
+    "productos_cambiar": "ha cambiado el producto", "cuentas_crear": "ha abierto la cuenta", "cuentas_cambiar": "ha cambiado la cuenta", "series_crear": "ha creado la serie",
+    "series_cambiar": "ha cambiado la serie", "documentos_venta_crear": "ha creado un borrador de factura", "documentos_venta_cambiar": "ha cambiado la factura",
+    "lineas_venta_crear": "ha añadido la línea", "lineas_venta_cambiar": "ha cambiado la línea", "lineas_venta_borrar": "ha quitado la línea", "cobros_crear": "ha registrado un cobro del",
+    "cobros_cambiar": "ha anulado el cobro del"
   },
   "origenes": { "web": "Web", "movil": "Móvil", "tarea": "Tarea automática", "ia": "IA", "mcp": "MCP", "sistema": "Programa" },
   "campos": {
-    "id": "Identificador", "tipo": "Tipo", "razon_social": "Nombre fiscal", "nombre_comercial": "Nombre comercial", "nif": "NIF", "direccion": "Dirección",
-    "codigo_postal": "Código postal", "municipio": "Municipio", "provincia": "Provincia", "email": "Email", "telefono": "Teléfono", "eliminado_en": "Enviada a la papelera",
-    "empresa_id": "Empresa", "usuario_id": "Usuario", "rol": "Rol",
-    "plan": "Plan de cuentas", "longitud_cuenta": "Cifras de cada cuenta", "iban": "IBAN", "logo": "Logo", "color_factura": "Color de la factura", "pie_factura": "Texto al pie de la factura", "es_ejemplo": "Empresa de ejemplo",
-    "es_cliente": "Cliente", "es_proveedor": "Proveedor", "forma_pago": "Forma de pago", "dias_vencimiento": "Días para pagar", "retencion": "Retención", "etiquetas": "Etiquetas", "notas": "Notas", "cuenta_cliente": "Cuenta contable",
-    "referencia": "Referencia", "nombre": "Nombre", "descripcion": "Descripción", "precio": "Precio", "iva": "IVA", "codigo": "Código", "activa": "Activa", "prefijo": "Prefijo", "predeterminada": "Es la habitual", "ultima_fecha": "Fecha de la última emitida",
-    "estado": "Estado", "anio": "Año", "numero": "Número", "fecha": "Fecha", "fecha_operacion": "Fecha de la operación", "descuento": "Descuento (%)", "tipo_descuento": "Tipo de descuento", "precios_con_iva": "Precios con IVA incluido", "retencion_pct": "Retención (%)", "plazos": "Vencimientos",
-    "base": "Base imponible", "cuota_iva": "IVA", "cuota_retencion": "Retención", "total": "Total", "desglose": "Desglose de IVA", "emisor": "Datos del emisor", "cliente": "Datos del cliente", "emitida_en": "Emitida", "orden": "Posición", "concepto": "Concepto",
-    "cantidad": "Cantidad", "iva_pct": "IVA (%)", "importe": "Importe", "medio": "Dónde entró", "anulado_en": "Anulado", "contacto_id": "Contacto", "serie_id": "Serie", "documento_id": "Factura", "producto_id": "Producto", "asiento_id": "Asiento", "asiento_anulacion_id": "Asiento de anulación"
+    "id": "Identificador", "tipo": "Tipo", "razon_social": "Nombre fiscal", "nombre_comercial": "Nombre comercial", "nif": "NIF", "direccion": "Dirección", "codigo_postal": "Código postal",
+    "municipio": "Municipio", "provincia": "Provincia", "email": "Email", "telefono": "Teléfono", "eliminado_en": "Enviada a la papelera", "empresa_id": "Empresa", "usuario_id": "Usuario",
+    "rol": "Rol", "plan": "Plan de cuentas", "longitud_cuenta": "Cifras de cada cuenta", "iban": "IBAN", "logo": "Logo", "color_factura": "Color de la factura",
+    "pie_factura": "Texto al pie de la factura", "es_ejemplo": "Empresa de ejemplo", "es_cliente": "Cliente", "es_proveedor": "Proveedor", "forma_pago": "Forma de pago",
+    "dias_vencimiento": "Días para pagar", "retencion": "Retención", "etiquetas": "Etiquetas", "notas": "Notas", "cuenta_cliente": "Cuenta contable", "referencia": "Referencia", "nombre": "Nombre",
+    "descripcion": "Descripción", "precio": "Precio", "iva": "IVA", "codigo": "Código", "activa": "Activa", "prefijo": "Prefijo", "predeterminada": "Es la habitual",
+    "ultima_fecha": "Fecha de la última emitida", "estado": "Estado", "anio": "Año", "numero": "Número", "fecha": "Fecha", "fecha_operacion": "Fecha de la operación", "descuento": "Descuento (%)",
+    "tipo_descuento": "Tipo de descuento", "precios_con_iva": "Precios con IVA incluido", "retencion_pct": "Retención (%)", "plazos": "Vencimientos", "base": "Base imponible", "cuota_iva": "IVA",
+    "cuota_retencion": "Retención", "total": "Total", "desglose": "Desglose de IVA", "emisor": "Datos del emisor", "cliente": "Datos del cliente", "emitida_en": "Emitida", "orden": "Posición",
+    "concepto": "Concepto", "cantidad": "Cantidad", "iva_pct": "IVA (%)", "importe": "Importe", "medio": "Dónde entró", "anulado_en": "Anulado", "contacto_id": "Contacto", "serie_id": "Serie",
+    "documento_id": "Factura", "producto_id": "Producto", "asiento_id": "Asiento", "asiento_anulacion_id": "Asiento de anulación", "pais": "País", "recargo": "Recargo de equivalencia",
+    "clase": "Tipo de documento", "rectifica_id": "Factura que corrige", "motivo": "Motivo de la corrección", "tipo_factura": "Clave de factura", "con_recargo": "Con recargo de equivalencia",
+    "cuota_recargo": "Recargo", "tique_amplio": "Tiques de hasta 3.000 €"
   },
   "copias": {
-    "texto": "Cada copia guarda todas las empresas en un archivo cifrado. Se hace una al día, en cuanto el ordenador está encendido.",
-    "hacer": "Hacer una copia ahora", "haciendo": "Haciendo la copia…", "hecha": "Copia hecha y comprobada.", "fallo": "No se ha podido hacer la copia. Tus datos no han cambiado.",
-    "lista": "Copias guardadas", "fecha": "Fecha", "tipo": "Tipo", "tamano": "Tamaño", "segunda": "Segunda ubicación", "estado": "Estado", "correcta": "Correcta", "fallida": "Ha fallado", "descargar": "Descargar",
+    "texto": "Cada copia guarda todas las empresas en un archivo cifrado. Se hace una al día, en cuanto el ordenador está encendido.", "hacer": "Hacer una copia ahora",
+    "haciendo": "Haciendo la copia…", "hecha": "Copia hecha y comprobada.", "fallo": "No se ha podido hacer la copia. Tus datos no han cambiado.", "lista": "Copias guardadas", "fecha": "Fecha",
+    "tipo": "Tipo", "tamano": "Tamaño", "segunda": "Segunda ubicación", "estado": "Estado", "correcta": "Correcta", "fallida": "Ha fallado", "descargar": "Descargar",
     "vacio": "Todavía no hay ninguna copia.", "segundaTitulo": "Segunda ubicación",
-    "segundaTexto": "Si se estropea este ordenador, las copias que solo estén en él se pierden. Indica una carpeta de un disco externo o una que se sincronice con la nube.",
-    "segundaCampo": "Carpeta", "segundaAyuda": "Copia la ruta completa desde el Explorador de archivos. Ejemplo: E:\\Copias Cuadra", "segundaGuardada": "Carpeta guardada. La próxima copia irá también ahí.",
-    "carpetaAbsoluta": "Escribe la ruta completa, con la letra del disco. Ejemplo: E:\\Copias Cuadra", "carpetaMisma": "Es la misma carpeta de las copias. Elige otro disco.", "carpetaSinAcceso": "No se puede escribir en esa carpeta. Comprueba que existe y que el disco está conectado.",
-    "claveTitulo": "Clave de recuperación", "claveTexto": "Las copias solo se abren con esta clave. Guárdala fuera de este ordenador, por ejemplo impresa. Sin ella, si pierdes el ordenador, las copias no sirven.",
+    "segundaTexto": "Si se estropea este ordenador, las copias que solo estén en él se pierden. Indica una carpeta de un disco externo o una que se sincronice con la nube.", "segundaCampo": "Carpeta",
+    "segundaAyuda": "Copia la ruta completa desde el Explorador de archivos. Ejemplo: E:\\Copias Cuadra", "segundaGuardada": "Carpeta guardada. La próxima copia irá también ahí.",
+    "carpetaAbsoluta": "Escribe la ruta completa, con la letra del disco. Ejemplo: E:\\Copias Cuadra", "carpetaMisma": "Es la misma carpeta de las copias. Elige otro disco.",
+    "carpetaSinAcceso": "No se puede escribir en esa carpeta. Comprueba que existe y que el disco está conectado.", "claveTitulo": "Clave de recuperación",
+    "claveTexto": "Las copias solo se abren con esta clave. Guárdala fuera de este ordenador, por ejemplo impresa. Sin ella, si pierdes el ordenador, las copias no sirven.",
     "claveContrasena": "Tu contraseña", "claveVer": "Ver la clave", "claveGuardada": "Ya la he guardado en un lugar seguro", "claveConfirmada": "Has confirmado que la clave está guardada.",
     "ayuda": "Una copia sirve para volver atrás si algo se estropea. Se guardan 7 diarias, 4 semanales y 12 mensuales; las que haces a mano no se borran solas. Para restaurar una, pídeselo a Claude. Ejemplo: «restaura la copia de ayer»."
   },
@@ -139,122 +153,231 @@
   "segundas": { "correcta": "Guardada", "error": "Ha fallado", "sin_configurar": "Sin configurar" },
   "avisosCopias": {
     "sin_copias": "Todavía no hay ninguna copia de seguridad", "ultima_fallida": "La última copia ha fallado", "atrasada": "Hace más de dos días que no hay copia",
-    "sin_segunda": "Elegir una segunda ubicación para las copias", "segunda_fallida": "La última copia no llegó a la segunda ubicación", "clave_sin_guardar": "Guardar la clave de recuperación de las copias"
+    "sin_segunda": "Elegir una segunda ubicación para las copias", "segunda_fallida": "La última copia no llegó a la segunda ubicación",
+    "clave_sin_guardar": "Guardar la clave de recuperación de las copias"
   },
   "cuenta": {
-    "titulo": "Mi cuenta", "datos": "Tus datos", "nombre": "Nombre", "email": "Email", "clave": "Contraseña", "claveActual": "Contraseña actual", "claveNueva": "Contraseña nueva", "claveRepetir": "Repite la contraseña nueva",
-    "claveBoton": "Cambiar la contraseña", "claveHecho": "Contraseña cambiada. Se ha cerrado la sesión en los demás dispositivos.",
+    "titulo": "Mi cuenta", "datos": "Tus datos", "nombre": "Nombre", "email": "Email", "clave": "Contraseña", "claveActual": "Contraseña actual", "claveNueva": "Contraseña nueva",
+    "claveRepetir": "Repite la contraseña nueva", "claveBoton": "Cambiar la contraseña", "claveHecho": "Contraseña cambiada. Se ha cerrado la sesión en los demás dispositivos.",
     "dosPasos": "Verificación en dos pasos", "dosPasosTexto": "Además de la contraseña, el programa pide un código que cambia cada 30 segundos en tu móvil. Así nadie entra solo con tu contraseña.",
     "activar": "Activar", "desactivar": "Desactivar", "activa": "Está activada.", "confirmaClave": "Escribe tu contraseña para continuar",
-    "escanea": "1. Abre en el móvil una aplicación de códigos, como Google Authenticator, y escanea este dibujo.", "qr": "Código para escanear con el móvil", "abrirApp": "Si estás en el móvil, abrir la aplicación de códigos", "aMano": "¿No puedes escanearlo? Escribe esta clave en la aplicación:",
-    "guardaReserva": "2. Guarda estos códigos de reserva. Sirven para entrar si pierdes el móvil, uno cada vez.", "escribeCodigo": "3. Escribe las 6 cifras que muestra la aplicación.", "terminar": "Terminar de activar",
-    "hecho": "Verificación en dos pasos activada.", "quitada": "Verificación en dos pasos desactivada.",
+    "escanea": "1. Abre en el móvil una aplicación de códigos, como Google Authenticator, y escanea este dibujo.", "qr": "Código para escanear con el móvil",
+    "abrirApp": "Si estás en el móvil, abrir la aplicación de códigos", "aMano": "¿No puedes escanearlo? Escribe esta clave en la aplicación:",
+    "guardaReserva": "2. Guarda estos códigos de reserva. Sirven para entrar si pierdes el móvil, uno cada vez.", "escribeCodigo": "3. Escribe las 6 cifras que muestra la aplicación.",
+    "terminar": "Terminar de activar", "hecho": "Verificación en dos pasos activada.", "quitada": "Verificación en dos pasos desactivada.",
     "ayuda": "Aquí cambias tu nombre, tu contraseña y la verificación en dos pasos. Son tuyos: valen para todas las empresas. Ejemplo: si estrenas móvil, desactiva la verificación y vuelve a activarla con el nuevo."
   },
   "demostracion": {
-    "aviso": "Versión de prueba en internet. Escribe solo datos inventados: se borrarán.",
-    "sinInvitacion": "Para crear el primer usuario hace falta el enlace completo que te ha dado Claude.",
-    "primerUso": "Eres la primera persona que entra. Esta versión es solo para probar: usa datos inventados.",
-    "dosPasosTitulo": "Protege tu usuario", "dosPasosTexto": "Como esta versión está en internet, además de la contraseña hace falta un código de tu móvil. Se activa una sola vez.",
-    "continuar": "Continuar"
+    "aviso": "Versión de prueba en internet. Escribe solo datos inventados: se borrarán.", "sinInvitacion": "Para crear el primer usuario hace falta el enlace completo que te ha dado Claude.",
+    "primerUso": "Eres la primera persona que entra. Esta versión es solo para probar: usa datos inventados.", "dosPasosTitulo": "Protege tu usuario",
+    "dosPasosTexto": "Como esta versión está en internet, además de la contraseña hace falta un código de tu móvil. Se activa una sola vez.", "continuar": "Continuar"
   },
   "tiposContacto": { "empresa": "Empresa", "autonomo": "Autónomo", "particular": "Particular" },
   "tiposProducto": { "producto": "Producto", "servicio": "Servicio" },
   "formasPago": { "transferencia": "Transferencia", "efectivo": "Efectivo", "tarjeta": "Tarjeta", "domiciliacion": "Domiciliación" },
   "medios": { "banco": "Banco", "caja": "Caja (efectivo)" },
-  "situaciones": { "borrador": "Borrador", "pendiente": "Pendiente", "parcial": "Cobrada en parte", "vencida": "Vencida", "cobrada": "Cobrada" },
+  "situaciones": {
+    "borrador": "Borrador", "pendiente": "Pendiente", "parcial": "Cobrada en parte", "vencida": "Vencida", "cobrada": "Cobrada", "devolver": "Por devolver", "rectificada": "Rectificada",
+    "corrige": "Corrige otra"
+  },
   "contactos": {
-    "titulo": "Contactos", "texto": "Tus clientes y proveedores.", "nuevo": "Nuevo contacto", "crear": "Crear el contacto", "creando": "Creando…", "vacio": "Aún no hay contactos", "vacioTexto": "Aquí se guardan los datos de tus clientes y proveedores, para no volver a escribirlos en cada factura.",
-    "nombre": "Nombre", "nif": "NIF", "municipio": "Municipio", "pendiente": "Por cobrar", "cliente": "Cliente", "proveedor": "Proveedor", "clientes": "Clientes", "proveedores": "Proveedores", "uso": "Qué es para ti", "tipo": "Tipo",
-    "razonSocial": "Nombre fiscal", "nombreComercial": "Nombre comercial", "nifAyuda": "Hace falta para emitirle una factura.", "domicilio": "Domicilio fiscal", "contacto": "Contacto", "pago": "Pago y facturación", "formaPago": "Forma de pago", "dias": "Días para pagar", "diasAyuda": "0 si paga al recibir la factura.",
-    "iban": "IBAN", "retencion": "Retención habitual", "sinRetencion": "Sin retención", "etiquetas": "Etiquetas", "etiquetasAyuda": "Separadas por comas. Ejemplo: mayorista, zona norte", "notas": "Notas", "repetido": "Ya tienes otro contacto con este NIF: {nombre}.", "repetidoConfirmar": "Lo sé, guardarlo igualmente",
-    "facturado": "Facturado sin IVA", "documentos": "Facturas", "sinDocumentos": "Todavía no tiene facturas.", "cuenta": "Cuenta contable", "sinCuenta": "Se crea con su primera factura", "datos": "Datos", "nuevaFactura": "Hacerle una factura", "creado": "Contacto creado.",
-    "eliminarTitulo": "¿Enviar «{nombre}» a la papelera?", "eliminarTexto": "Dejará de aparecer al buscar. Sus facturas se conservan y podrás recuperarlo.", "enPapelera": "Este contacto está en la papelera.",
-    "ayuda": "Aquí guardas a quién vendes y a quién compras. Una misma persona o empresa puede ser las dos cosas. Ejemplo: si «Bar Lola SL» te paga siempre a 30 días, ponlo en su ficha y cada factura nueva saldrá con ese vencimiento."
+    "titulo": "Contactos", "texto": "Tus clientes y proveedores.", "nuevo": "Nuevo contacto", "crear": "Crear el contacto", "creando": "Creando…", "vacio": "Aún no hay contactos",
+    "vacioTexto": "Aquí se guardan los datos de tus clientes y proveedores, para no volver a escribirlos en cada factura.", "nombre": "Nombre", "nif": "NIF", "municipio": "Municipio",
+    "pendiente": "Por cobrar", "cliente": "Cliente", "proveedor": "Proveedor", "clientes": "Clientes", "proveedores": "Proveedores", "uso": "Qué es para ti", "tipo": "Tipo",
+    "razonSocial": "Nombre fiscal", "nombreComercial": "Nombre comercial", "nifAyuda": "Hace falta para emitirle una factura.", "domicilio": "Domicilio fiscal", "contacto": "Contacto",
+    "pago": "Pago y facturación", "formaPago": "Forma de pago", "dias": "Días para pagar", "diasAyuda": "0 si paga al recibir la factura.", "iban": "IBAN", "retencion": "Retención habitual",
+    "sinRetencion": "Sin retención", "etiquetas": "Etiquetas", "etiquetasAyuda": "Separadas por comas. Ejemplo: mayorista, zona norte", "notas": "Notas",
+    "repetido": "Ya tienes otro contacto con este NIF: {nombre}.", "repetidoConfirmar": "Lo sé, guardarlo igualmente", "facturado": "Facturado sin IVA", "documentos": "Facturas",
+    "sinDocumentos": "Todavía no tiene facturas.", "cuenta": "Cuenta contable", "sinCuenta": "Se crea con su primera factura", "datos": "Datos", "nuevaFactura": "Hacerle una factura",
+    "creado": "Contacto creado.", "eliminarTitulo": "¿Enviar «{nombre}» a la papelera?", "eliminarTexto": "Dejará de aparecer al buscar. Sus facturas se conservan y podrás recuperarlo.",
+    "enPapelera": "Este contacto está en la papelera.",
+    "ayuda": "Aquí guardas a quién vendes y a quién compras. Una misma persona o empresa puede ser las dos cosas. Ejemplo: si «Bar Lola SL» te paga siempre a 30 días, ponlo en su ficha y cada factura nueva saldrá con ese vencimiento.",
+    "pais": "País", "recargo": "Está en recargo de equivalencia", "recargoAyuda": "Solo tiendas que venden al público y no son sociedades. Te lo dirá el propio cliente.",
+    "nifFuera": "En la Unión Europea, su NIF-IVA. En otros países, su número fiscal o su pasaporte."
   },
   "productos": {
-    "titulo": "Productos y servicios", "texto": "Lo que vendes, con su precio y su IVA.", "nuevo": "Nuevo producto o servicio", "crear": "Crear", "creando": "Creando…", "vacio": "Aún no hay productos ni servicios", "vacioTexto": "Guarda aquí lo que vendes a menudo. Al hacer una factura bastará con elegirlo.",
-    "nombre": "Nombre", "tipo": "Tipo", "referencia": "Referencia", "descripcion": "Descripción", "precio": "Precio sin IVA", "precioAyuda": "Admite hasta 6 decimales.", "iva": "IVA", "solo": "Todos los tipos",
-    "eliminarTitulo": "¿Enviar «{nombre}» a la papelera?", "eliminarTexto": "Dejará de aparecer al hacer facturas. Las ya hechas no cambian y podrás recuperarlo.", "enPapelera": "Este producto está en la papelera.",
+    "titulo": "Productos y servicios", "texto": "Lo que vendes, con su precio y su IVA.", "nuevo": "Nuevo producto o servicio", "crear": "Crear", "creando": "Creando…",
+    "vacio": "Aún no hay productos ni servicios", "vacioTexto": "Guarda aquí lo que vendes a menudo. Al hacer una factura bastará con elegirlo.", "nombre": "Nombre", "tipo": "Tipo",
+    "referencia": "Referencia", "descripcion": "Descripción", "precio": "Precio sin IVA", "precioAyuda": "Admite hasta 6 decimales.", "iva": "IVA", "solo": "Todos los tipos",
+    "eliminarTitulo": "¿Enviar «{nombre}» a la papelera?", "eliminarTexto": "Dejará de aparecer al hacer facturas. Las ya hechas no cambian y podrás recuperarlo.",
+    "enPapelera": "Este producto está en la papelera.",
     "ayuda": "Cada producto o servicio guarda su nombre, su precio y su IVA. Los productos se apuntan en la cuenta 700 y los servicios en la 705. Ejemplo: guarda «Hora de taller» a 40,00 € y no tendrás que escribirlo más."
   },
   "ventas": {
-    "titulo": "Facturas", "texto": "Las facturas que haces a tus clientes.", "nueva": "Nueva factura", "vacio": "Aún no hay facturas", "vacioTexto": "Cuando emitas una factura, su asiento contable se hará solo y aquí verás si está cobrada.",
-    "codigo": "Número", "fecha": "Fecha", "cliente": "Cliente", "total": "Total", "pendiente": "Pendiente", "estado": "Estado", "vence": "Vence", "situacion": "Estado", "sinCliente": "Sin cliente", "sinNumero": "Borrador", "sumaTotal": "Total emitido", "sumaPendiente": "Pendiente de cobro",
-    "borrador": "Borrador de factura", "borradorTexto": "Se guarda solo mientras escribes. El número se asigna al emitirla.", "factura": "Factura {codigo}", "noExiste": "Esta factura ya no existe.", "yaEmitida": "Esta factura ya está emitida y no se puede cambiar.",
-    "guardando": "Guardando…", "guardado": "Guardado", "sinGuardar": "Sin guardar", "revisar": "Hay algo que revisar y no se ha guardado",
-    "buscarCliente": "Escribe el nombre o el NIF", "crearCliente": "Crear contacto nuevo", "serie": "Serie", "fechaOperacion": "Fecha de la operación", "fechaOperacionAyuda": "Solo si es distinta de la fecha de la factura.", "retencion": "Retención de IRPF", "sinRetencion": "Sin retención", "formaPago": "Forma de pago",
-    "detalle": "{cantidad} × {precio} €, IVA {iva} %", "detalleDto": "{cantidad} × {precio} €, descuento {dto} %, IVA {iva} %",
-    "lineas": "Líneas", "concepto": "Concepto", "conceptoAyuda": "Escribe el concepto o busca un producto", "cantidad": "Cantidad", "precio": "Precio", "descuento": "Dto. %", "iva": "IVA", "importe": "Importe", "anadirLinea": "Añadir línea", "quitarLinea": "Quitar la línea {n}", "linea": "Línea {n}", "tipoLinea": "Tipo",
-    "tipoDescuento": "Tipo de descuento", "sinDescuento": "Antes de descuentos",
-    "opciones": "Más opciones", "descuentoGlobal": "Descuento en toda la factura (%)", "preciosConIva": "Los precios ya llevan el IVA", "notas": "Notas para el cliente", "notasAyuda": "Aparecen en la factura.",
-    "vencimientos": "Vencimientos", "plazoDias": "Días desde la factura", "plazoPct": "Porcentaje", "anadirPlazo": "Añadir vencimiento", "quitarPlazo": "Quitar el vencimiento {n}", "plazo": "Vencimiento {n}",
-    "suma": "Suma", "base": "Base imponible", "baseDe": "Base al {iva}", "cuotaDe": "Cuota de {iva}", "retencionDe": "Retención {pct} %", "totalPagar": "Total",
-    "emitir": "Emitir", "emitiendo": "Emitiendo…", "emitirTitulo": "¿Emitir la factura?", "emitirTexto": "Recibirá su número definitivo y se hará su asiento contable. Después ya no se podrá modificar.", "emitirBoton": "Emitir la factura", "emitida": "Factura {codigo} emitida.", "faltaTitulo": "Para poder emitirla falta:",
-    "descargar": "Descargar PDF", "verPdf": "Ver borrador en PDF", "duplicar": "Duplicar", "eliminarTitulo": "¿Enviar este borrador a la papelera?", "eliminarTexto": "Podrás recuperarlo desde la lista de facturas.", "papelera": "Borradores en la papelera",
-    "fija": "Emitida el {fecha}. No se puede modificar.", "asientos": "Contabilidad", "verAsientos": "Ver en contabilidad", "cobradoDe": "Cobrado {cobrado} de {total}", "datosCliente": "Cliente", "resumen": "Importe", "cobrada": "Cobrada del todo",
-    "ayuda": "Una factura empieza como borrador y puedes cambiarla cuanto quieras. Al emitirla recibe su número, se hace su asiento contable y ya no se puede modificar. Ejemplo: haces una factura de 100,00 € con IVA del 21 %, tu cliente debe 121,00 € y, al cobrarlos, queda a cero."
+    "titulo": "Facturas", "texto": "Las facturas y los tiques que haces a tus clientes.", "nueva": "Nueva factura", "vacio": "Aún no hay facturas",
+    "vacioTexto": "Cuando emitas una factura, su asiento contable se hará solo y aquí verás si está cobrada.", "codigo": "Número", "fecha": "Fecha", "cliente": "Cliente", "total": "Total",
+    "pendiente": "Pendiente", "estado": "Estado", "vence": "Vence", "situacion": "Estado", "sinCliente": "Sin cliente", "sinNumero": "Borrador", "sumaTotal": "Total emitido",
+    "sumaPendiente": "Pendiente de cobro", "borrador": "Borrador de factura", "borradorTexto": "Se guarda solo mientras escribes. El número se asigna al emitirla.", "factura": "Factura {codigo}",
+    "noExiste": "Esta factura ya no existe.", "yaEmitida": "Esta factura ya está emitida y no se puede cambiar.", "guardando": "Guardando…", "guardado": "Guardado", "sinGuardar": "Sin guardar",
+    "revisar": "Hay algo que revisar y no se ha guardado", "buscarCliente": "Escribe el nombre o el NIF", "crearCliente": "Crear contacto nuevo", "serie": "Serie",
+    "fechaOperacion": "Fecha de la operación", "fechaOperacionAyuda": "Solo si es distinta de la fecha de la factura.", "retencion": "Retención de IRPF", "sinRetencion": "Sin retención",
+    "formaPago": "Forma de pago", "detalle": "{cantidad} × {precio} €, IVA {iva} %", "detalleDto": "{cantidad} × {precio} €, descuento {dto} %, IVA {iva} %", "lineas": "Líneas", "concepto": "Concepto",
+    "conceptoAyuda": "Escribe el concepto o busca un producto", "cantidad": "Cantidad", "precio": "Precio", "descuento": "Dto. %", "iva": "IVA", "importe": "Importe", "anadirLinea": "Añadir línea",
+    "quitarLinea": "Quitar la línea {n}", "linea": "Línea {n}", "tipoLinea": "Tipo", "tipoDescuento": "Tipo de descuento", "sinDescuento": "Antes de descuentos", "opciones": "Más opciones",
+    "descuentoGlobal": "Descuento en toda la factura (%)", "preciosConIva": "Los precios ya llevan el IVA", "notas": "Notas para el cliente", "notasAyuda": "Aparecen en la factura.",
+    "vencimientos": "Vencimientos", "plazoDias": "Días desde la factura", "plazoPct": "Porcentaje", "anadirPlazo": "Añadir vencimiento", "quitarPlazo": "Quitar el vencimiento {n}",
+    "plazo": "Vencimiento {n}", "suma": "Suma", "base": "Base imponible", "baseDe": "Base al {iva}", "cuotaDe": "Cuota de {iva}", "retencionDe": "Retención {pct} %", "totalPagar": "Total",
+    "emitir": "Emitir", "emitiendo": "Emitiendo…", "emitirTitulo": "¿Emitir la factura?",
+    "emitirTexto": "Recibirá su número definitivo y se hará su asiento contable. Después ya no se podrá modificar.", "emitirBoton": "Emitir la factura", "emitida": "Factura {codigo} emitida.",
+    "faltaTitulo": "Para poder emitirla falta:", "descargar": "Descargar PDF", "verPdf": "Ver borrador en PDF", "duplicar": "Duplicar", "eliminarTitulo": "¿Enviar este borrador a la papelera?",
+    "eliminarTexto": "Podrás recuperarlo desde la lista de facturas.", "papelera": "Borradores en la papelera", "fija": "Emitida el {fecha}. No se puede modificar.", "asientos": "Contabilidad",
+    "verAsientos": "Ver en contabilidad", "cobradoDe": "Cobrado {cobrado} de {total}", "datosCliente": "Cliente", "resumen": "Importe", "cobrada": "Cobrada del todo",
+    "ayuda": "Una factura empieza como borrador y puedes cambiarla cuanto quieras. Al emitirla recibe su número, se hace su asiento contable y ya no se puede modificar. Ejemplo: haces una factura de 100,00 € con IVA del 21 %, tu cliente debe 121,00 € y, al cobrarlos, queda a cero. Si hay un error o te devuelven algo, pulsa «Corregir»: se hace una factura rectificativa que resta lo que toca.",
+    "nuevoTique": "Nuevo tique", "borradorTique": "Borrador de tique", "clase": "Tipo", "sinIdentificar": "Cliente sin identificar", "clienteTique": "Cliente (opcional)",
+    "recargo": "Recargo de equivalencia {pct} %", "emitirTituloTique": "¿Emitir el tique?", "emitirBotonTique": "Emitir el tique", "emitidaTique": "Tique {codigo} emitido.",
+    "avisoUe": "Este cliente es de otro país de la Unión Europea. Si es una empresa, lo normal es elegir en cada línea «Entrega a la UE» para productos o «Servicio a la UE» para servicios.",
+    "avisoFuera": "Este cliente está fuera del territorio del IVA. Lo normal es elegir en cada línea «Exportación» para productos o «Servicio fuera de la UE» para servicios a empresas.",
+    "avisoRecargo": "Este cliente está en recargo de equivalencia: se añade solo a las líneas de tipo producto.", "totalCorregido": "Total de la corrección"
   },
   "faltas": {
-    "cliente": "Elegir un cliente.", "clienteDatos": "Completar el NIF y el domicilio del cliente.", "empresaDatos": "Completar el NIF y el domicilio de tu empresa.", "lineas": "Añadir al menos una línea.", "conceptos": "Escribir el concepto de todas las líneas.", "total": "Que el total sea mayor que cero.",
-    "fechaFutura": "Poner una fecha que no sea futura.", "fechaAnterior": "Poner una fecha igual o posterior al {fecha}, que es la de la última factura emitida en esta serie. La ley pide que números y fechas vayan en el mismo orden.", "impuesto": "Elegir un IVA que esté vigente en la fecha de la factura.", "fechaOperacion": "Que la fecha de la operación no sea posterior a la de la factura.", "completar": "Completar"
+    "cliente": "Elegir un cliente.", "clienteDatos": "Completar el NIF y el domicilio del cliente.", "empresaDatos": "Completar el NIF y el domicilio de tu empresa.",
+    "lineas": "Añadir al menos una línea.", "conceptos": "Escribir el concepto de todas las líneas.", "total": "Que el total sea mayor que cero.", "fechaFutura": "Poner una fecha que no sea futura.",
+    "fechaAnterior": "Poner una fecha igual o posterior al {fecha}, que es la de la última factura emitida en esta serie. La ley pide que números y fechas vayan en el mismo orden.",
+    "impuesto": "Elegir un IVA que esté vigente en la fecha de la factura.", "fechaOperacion": "Que la fecha de la operación no sea posterior a la de la factura.", "completar": "Completar",
+    "nifIva": "Para usar un IVA de la Unión Europea, el cliente tiene que ser una empresa o autónomo de otro país de la Unión, con su NIF-IVA. Revisa su ficha o cambia el IVA.",
+    "fueraUe": "Ese IVA es para clientes de fuera de la Unión Europea, o de Canarias, Ceuta o Melilla. Revisa su ficha o cambia el IVA.",
+    "soloProductos": "«Entrega a la UE» y «Exportación» solo valen en líneas de tipo producto.",
+    "soloServicios": "«Servicio a la UE» y «Servicio fuera de la UE» solo valen en líneas de tipo servicio.", "limiteTique": "Un tique no puede pasar de {limite} con IVA. Haz una factura completa.",
+    "ivaTique": "En un tique solo se puede usar el IVA normal o el exento. Para lo demás hace falta una factura completa.", "totalCero": "Que la corrección cambie algo: ahora suma cero.",
+    "rectificaDemasiado": "Restar como mucho lo que facturaste. Con algún IVA estás quitando más de lo que queda en la factura.",
+    "rectificaFecha": "Poner una fecha igual o posterior al {original}, que es la de la factura que corriges.",
+    "rectificaTarde": "La factura es del {original} y solo se puede corregir durante cuatro años."
   },
-  "descuentos": {
-    "comercial": "Descuento comercial", "pronto_pago": "Descuento por pronto pago", "rappel": "Rappel por volumen", "promocion": "Descuento por promoción", "otro": "Otro descuento"
-  },
+  "descuentos": { "comercial": "Descuento comercial", "pronto_pago": "Descuento por pronto pago", "rappel": "Rappel por volumen", "promocion": "Descuento por promoción", "otro": "Otro descuento" },
   "cobros": {
-    "titulo": "Cobros", "registrar": "Registrar un cobro", "guardar": "Registrar el cobro", "guardando": "Registrando…", "fecha": "Fecha", "importe": "Importe", "importeAyuda": "Quedan por cobrar {pendiente}. Si solo ha pagado una parte, escribe esa parte.", "medio": "Dónde ha entrado el dinero", "ninguno": "Todavía no hay cobros.", "anular": "Anular", "anularDe": "Anular el cobro de {importe}",
-    "anularTitulo": "¿Anular el cobro de {importe}?", "anularTexto": "La factura volverá a tener ese importe pendiente. El asiento del cobro se conserva y se añade el contrario.", "anulado": "Anulado", "hecho": "Cobro registrado.", "quedan": "Cobro registrado. Quedan {pendiente}.",
-    "sinEmitir": "Primero hay que emitir la factura.", "yaCobrada": "Esta factura ya está cobrada del todo.", "demasiado": "Es más de lo que falta por cobrar: {pendiente}.", "fechaFutura": "La fecha del cobro no puede ser futura.", "fechaAntes": "El cobro no puede ser anterior a la factura, del {fecha}.", "noExiste": "Ese cobro no existe.", "yaAnulado": "Ese cobro ya estaba anulado."
+    "titulo": "Cobros", "registrar": "Registrar un cobro", "guardar": "Registrar el cobro", "guardando": "Registrando…", "fecha": "Fecha", "importe": "Importe",
+    "importeAyuda": "Quedan por cobrar {pendiente}. Si solo ha pagado una parte, escribe esa parte.", "medio": "Dónde ha entrado el dinero", "ninguno": "Todavía no hay cobros.", "anular": "Anular",
+    "anularDe": "Anular el cobro de {importe}", "anularTitulo": "¿Anular el cobro de {importe}?",
+    "anularTexto": "La factura volverá a tener ese importe pendiente. El asiento del cobro se conserva y se añade el contrario.", "anulado": "Anulado", "hecho": "Cobro registrado.",
+    "quedan": "Cobro registrado. Quedan {pendiente}.", "sinEmitir": "Primero hay que emitir la factura.", "yaCobrada": "Esta factura ya está cobrada del todo.",
+    "demasiado": "Es más de lo que falta por cobrar: {pendiente}.", "fechaFutura": "La fecha del cobro no puede ser futura.", "fechaAntes": "El cobro no puede ser anterior a la factura, del {fecha}.",
+    "noExiste": "Ese cobro no existe.", "yaAnulado": "Ese cobro ya estaba anulado."
   },
   "contabilidad": {
-    "secciones": "Secciones de contabilidad", "diario": "Asientos", "mayor": "Mayor", "plan": "Plan de cuentas", "diarioTexto": "Todo lo apuntado, del más reciente al más antiguo.", "mayorTexto": "Los movimientos de cada cuenta y su saldo.", "planTexto": "Las cuentas que usa tu empresa y el cuadro oficial.",
-    "asiento": "Asiento {n}", "cuenta": "Cuenta", "debe": "Debe", "haber": "Haber", "saldo": "Saldo", "saldoAnterior": "Saldo anterior", "concepto": "Concepto", "fecha": "Fecha", "porque": "¿Por qué?", "verFactura": "Ver la factura", "total": "Total", "sumas": "Sumas",
-    "vacio": "Aún no hay asientos", "vacioTexto": "Los asientos se hacen solos cuando emites una factura o registras un cobro.", "sinMovimientos": "Esta cuenta no tiene movimientos en esas fechas.", "sinCuentas": "Todavía no hay cuentas con movimientos.",
+    "secciones": "Secciones de contabilidad", "diario": "Asientos", "mayor": "Mayor", "plan": "Plan de cuentas", "diarioTexto": "Todo lo apuntado, del más reciente al más antiguo.",
+    "mayorTexto": "Los movimientos de cada cuenta y su saldo.", "planTexto": "Las cuentas que usa tu empresa y el cuadro oficial.", "asiento": "Asiento {n}", "cuenta": "Cuenta", "debe": "Debe",
+    "haber": "Haber", "saldo": "Saldo", "saldoAnterior": "Saldo anterior", "concepto": "Concepto", "fecha": "Fecha", "porque": "¿Por qué?", "verFactura": "Ver la factura", "total": "Total",
+    "sumas": "Sumas", "vacio": "Aún no hay asientos", "vacioTexto": "Los asientos se hacen solos cuando emites una factura o registras un cobro.",
+    "sinMovimientos": "Esta cuenta no tiene movimientos en esas fechas.", "sinCuentas": "Todavía no hay cuentas con movimientos.",
     "ayudaDiario": "Un asiento apunta la misma operación dos veces: a dónde va el dinero (Debe) y de dónde viene (Haber). Por eso las dos columnas suman lo mismo. Pulsa «¿Por qué?» para que te lo explique. Ejemplo: al cobrar 121,00 €, el banco sube y la deuda del cliente baja.",
     "ayudaMayor": "El mayor junta todos los movimientos de una sola cuenta y dice cuánto queda. Ejemplo: en la cuenta de un cliente, un saldo de 121,00 € es lo que te debe, y 0,00 € es que está todo pagado.",
     "ayudaPlan": "Cada cuenta es un cajón con un número. Los primeros números los fija el plan oficial y el resto distingue a cada cliente o banco. Ejemplo: 430 son los clientes y 43000001 es el primero de los tuyos."
   },
   "cuentas": {
-    "propias": "Cuentas de tu empresa", "oficial": "Cuadro oficial", "codigo": "Número", "nombre": "Nombre", "anadir": "Añadir una cuenta", "guardar": "Añadir la cuenta", "codigoAyuda": "Con {n} cifras. Las primeras son las de una cuenta del cuadro oficial.", "desactivar": "Desactivar", "activar": "Activar", "inactiva": "Desactivada", "hecho": "Cuenta añadida.",
-    "longitud": "Las cuentas de esta empresa tienen {n} cifras.", "sinRaiz": "Tiene que empezar como una cuenta del cuadro oficial. Ejemplo: 62900001", "deCliente": "Las cuentas de clientes se crean solas al facturarles.", "repetida": "Ya existe una cuenta con ese número.", "pymes": "Plan de pymes", "normal": "Plan normal", "buscar": "Número o nombre", "vacio": "Se irán abriendo solas al emitir facturas y cobrarlas."
+    "propias": "Cuentas de tu empresa", "oficial": "Cuadro oficial", "codigo": "Número", "nombre": "Nombre", "anadir": "Añadir una cuenta", "guardar": "Añadir la cuenta",
+    "codigoAyuda": "Con {n} cifras. Las primeras son las de una cuenta del cuadro oficial.", "desactivar": "Desactivar", "activar": "Activar", "inactiva": "Desactivada", "hecho": "Cuenta añadida.",
+    "longitud": "Las cuentas de esta empresa tienen {n} cifras.", "sinRaiz": "Tiene que empezar como una cuenta del cuadro oficial. Ejemplo: 62900001",
+    "deCliente": "Las cuentas de clientes se crean solas al facturarles.", "repetida": "Ya existe una cuenta con ese número.", "pymes": "Plan de pymes", "normal": "Plan normal",
+    "buscar": "Número o nombre", "vacio": "Se irán abriendo solas al emitir facturas y cobrarlas."
   },
   "asientos": {
-    "conceptoCobro": "Cobro de {codigo} · {cliente}", "conceptoAnulacion": "Anulación del cobro de {codigo} · {cliente}",
-    "titulo": "Por qué se ha hecho este asiento", "que": "Qué ha ocurrido", "cuentas": "Por qué cada cuenta", "despues": "Qué pasará después", "cuadra": "El Debe y el Haber suman lo mismo, {total}. Siempre tiene que ser así.", "enDebe": "Debe", "enHaber": "Haber",
-    "factura_que": "El {fecha} emitiste la factura {codigo} a {cliente}. Le has vendido por {base} más {iva} de IVA.", "factura_que_ret": "El {fecha} emitiste la factura {codigo} a {cliente}. Le has vendido por {base} más {iva} de IVA, y el cliente te retiene {retencion} de IRPF.",
-    "factura_cliente": "Es lo que te debe {cliente}. Va al Debe porque es un derecho a cobrar, algo que tienes a tu favor. Sale de sumar la base y el IVA: {base} + {iva} = {importe}.", "factura_cliente_ret": "Es lo que te debe {cliente}. Va al Debe porque es un derecho a cobrar, algo que tienes a tu favor. Sale de la base más el IVA, menos la retención: {base} + {iva} − {retencion} = {importe}.",
+    "conceptoCobro": "Cobro de {codigo} · {cliente}", "conceptoAnulacion": "Anulación del cobro de {codigo} · {cliente}", "titulo": "Por qué se ha hecho este asiento", "que": "Qué ha ocurrido",
+    "cuentas": "Por qué cada cuenta", "despues": "Qué pasará después", "cuadra": "El Debe y el Haber suman lo mismo, {total}. Siempre tiene que ser así.", "enDebe": "Debe", "enHaber": "Haber",
+    "factura_que": "El {fecha} emitiste la factura {codigo} a {cliente}. Le has vendido por {base} más {iva} de IVA.",
+    "factura_que_ret": "El {fecha} emitiste la factura {codigo} a {cliente}. Le has vendido por {base} más {iva} de IVA, y el cliente te retiene {retencion} de IRPF.",
+    "factura_cliente": "Es lo que te debe {cliente}. Va al Debe porque es un derecho a cobrar, algo que tienes a tu favor. Sale de sumar la base y el IVA: {base} + {iva} = {importe}.",
+    "factura_cliente_ret": "Es lo que te debe {cliente}. Va al Debe porque es un derecho a cobrar, algo que tienes a tu favor. Sale de la base más el IVA, menos la retención: {base} + {iva} − {retencion} = {importe}.",
     "factura_retencion": "Es el IRPF que tu cliente no te paga a ti, sino que lo ingresa en Hacienda a tu nombre. Va al Debe porque es dinero tuyo pagado por adelantado. Es el {pct} % de {base}.",
     "factura_descuento": "La factura lleva un descuento de {descuento}. No aparece en ninguna cuenta porque ya está restado de la venta: se hace así con todos los descuentos que van dentro de la factura, sean del tipo que sean. Los que se conceden después de emitirla sí tienen cuenta propia: la 706 si son por pronto pago y la 709 si son rappels.",
-    "factura_ventas": "Son los productos que has vendido, sin IVA. Va al Haber porque es un ingreso: es el origen de lo que te deben.", "factura_servicios": "Son los servicios que has prestado, sin IVA. Va al Haber porque es un ingreso: es el origen de lo que te deben.",
-    "factura_iva": "Es el IVA que cobras a tu cliente. No es tuyo: se lo debes a Hacienda, y por eso va al Haber, donde están las deudas. Sale de {detalle}.", "factura_despues": "Cuando {cliente} te pague, se hará otro asiento: el dinero entrará en el banco o en la caja y esta deuda se irá quedando a cero.",
-    "cobro_que": "El {fecha} has cobrado {importe} de la factura {codigo}, de {cliente}.", "cobro_tesoreria_banco": "El dinero ha entrado en el banco. Va al Debe porque lo que tienes ha aumentado.", "cobro_tesoreria_caja": "El dinero ha entrado en la caja. Va al Debe porque lo que tienes ha aumentado.",
-    "cobro_cliente": "{cliente} te debe ahora {importe} menos. Va al Haber porque así se reduce lo que apuntaste en el Debe al emitir la factura.", "cobro_despues_cero": "La factura {codigo} está cobrada del todo: no queda nada por hacer.", "cobro_despues_queda": "Todavía quedan por cobrar {pendiente} de la factura {codigo}. Cada cobro hará un asiento como este.",
+    "factura_ventas": "Son los productos que has vendido, sin IVA. Va al Haber porque es un ingreso: es el origen de lo que te deben.",
+    "factura_servicios": "Son los servicios que has prestado, sin IVA. Va al Haber porque es un ingreso: es el origen de lo que te deben.",
+    "factura_iva": "Es el IVA que cobras a tu cliente. No es tuyo: se lo debes a Hacienda, y por eso va al Haber, donde están las deudas. Sale de {detalle}.",
+    "factura_despues": "Cuando {cliente} te pague, se hará otro asiento: el dinero entrará en el banco o en la caja y esta deuda se irá quedando a cero.",
+    "cobro_que": "El {fecha} has cobrado {importe} de la factura {codigo}, de {cliente}.", "cobro_tesoreria_banco": "El dinero ha entrado en el banco. Va al Debe porque lo que tienes ha aumentado.",
+    "cobro_tesoreria_caja": "El dinero ha entrado en la caja. Va al Debe porque lo que tienes ha aumentado.",
+    "cobro_cliente": "{cliente} te debe ahora {importe} menos. Va al Haber porque así se reduce lo que apuntaste en el Debe al emitir la factura.",
+    "cobro_despues_cero": "La factura {codigo} está cobrada del todo: no queda nada por hacer.",
+    "cobro_despues_queda": "Todavía quedan por cobrar {pendiente} de la factura {codigo}. Cada cobro hará un asiento como este.",
     "cobro_ingreso": "Cobrar no es un ingreso nuevo. El ingreso ya se apuntó al emitir la factura.",
-    "anulacion_que": "El {fecha} se ha anulado un cobro de {importe} de la factura {codigo}, de {cliente}.", "anulacion_tesoreria": "Se quita el dinero que se había apuntado por error. Va al Haber, al revés que en el cobro.", "anulacion_cliente": "{cliente} vuelve a deberte {importe}. Va al Debe, al revés que en el cobro.",
-    "anulacion_despues": "El asiento original no se borra: los dos se compensan y queda constancia de lo ocurrido. Si el cobro existió de verdad, vuelve a registrarlo con los datos correctos."
+    "anulacion_que": "El {fecha} se ha anulado un cobro de {importe} de la factura {codigo}, de {cliente}.",
+    "anulacion_tesoreria": "Se quita el dinero que se había apuntado por error. Va al Haber, al revés que en el cobro.",
+    "anulacion_cliente": "{cliente} vuelve a deberte {importe}. Va al Debe, al revés que en el cobro.",
+    "anulacion_despues": "El asiento original no se borra: los dos se compensan y queda constancia de lo ocurrido. Si el cobro existió de verdad, vuelve a registrarlo con los datos correctos.",
+    "cuentaRecargo": "Recargo de equivalencia repercutido", "conceptoRectificativa": "{codigo}, corrige {original} · {cliente}", "conceptoDevolucion": "Dinero devuelto de {codigo} · {cliente}",
+    "factura_recargo": "Es el recargo de equivalencia: tu cliente es un comercio que lo paga junto con el IVA. Tampoco es tuyo, se lo debes a Hacienda. Va al Haber en su propia cuenta para no mezclarlo con el IVA. Sale de {detalle}.",
+    "factura_sin_iva": "No hay cuenta de IVA porque esta operación no lo lleva: {motivo}",
+    "rect_que": "El {fecha} has corregido la factura {original} de {cliente} con la rectificativa {codigo}. Motivo: {motivo}.",
+    "rect_cliente_menos": "{cliente} te debe {importe} menos. Va al Haber, al revés que en la factura, porque se reduce lo que tienes a tu favor.",
+    "rect_cliente_mas": "{cliente} te debe {importe} más. Va al Debe, como en la factura.",
+    "rect_708": "Es lo que se devuelve o se rebaja, sin IVA. No se borra de las ventas: se apunta aquí para que veas cuánto te devuelven. Va al Debe porque resta de tus ingresos.",
+    "rect_706": "Es la rebaja por pagar antes, sin IVA. Va al Debe porque resta de tus ingresos.",
+    "rect_709": "Es la rebaja por el volumen de compras, sin IVA. Va al Debe porque resta de tus ingresos.",
+    "rect_ingreso": "Se corrige el ingreso que se apuntó con la factura, en su misma cuenta, porque era un error y no una devolución.",
+    "rect_iva": "Es el IVA que corresponde a lo corregido. Ya no se lo debes a Hacienda, o le debes más si la corrección sube. Sale de {detalle}.",
+    "rect_recargo": "Es el recargo de equivalencia que corresponde a lo corregido.", "rect_retencion": "Es la parte de la retención que corresponde a lo corregido.",
+    "rect_despues": "La factura {original} no se toca. Su saldo ya tiene en cuenta esta corrección.",
+    "devolucion_que": "El {fecha} has devuelto {importe} a {cliente} por la corrección de la factura {codigo}.",
+    "devolucion_cliente": "Al corregir la factura, {cliente} tenía este dinero a su favor. Va al Debe porque ya no se lo debes.",
+    "devolucion_tesoreria_banco": "El dinero ha salido del banco. Va al Haber porque lo que tienes ha disminuido.",
+    "devolucion_tesoreria_caja": "El dinero ha salido de la caja. Va al Haber porque lo que tienes ha disminuido.",
+    "devolucion_despues": "No es un gasto: el ingreso ya se redujo al hacer la rectificativa."
   },
   "series": {
-    "titulo": "Series", "texto": "Cada serie lleva su propia numeración, que vuelve a empezar cada año.", "nueva": "Añadir una serie", "nombre": "Nombre", "prefijo": "Prefijo", "prefijoAyuda": "Con «T», las facturas serán T{anio}-0001, T{anio}-0002…", "guardar": "Añadir la serie", "hecha": "Serie añadida.", "habitual": "Habitual", "usar": "Usar como habitual", "desactivar": "Desactivar", "activar": "Activar", "inactiva": "Desactivada", "ejemplo": "Ejemplo: {codigo}",
-    "repetida": "Ya hay una serie con ese prefijo.", "noExiste": "Esa serie no existe.", "esPredeterminada": "Es la serie habitual. Elige antes otra como habitual."
+    "titulo": "Series", "texto": "Cada serie lleva su propia numeración, que vuelve a empezar cada año.", "nueva": "Añadir una serie", "nombre": "Nombre", "prefijo": "Prefijo",
+    "prefijoAyuda": "Con «T», las facturas serán T{anio}-0001, T{anio}-0002…", "guardar": "Añadir la serie", "hecha": "Serie añadida.", "habitual": "Habitual", "usar": "Usar como habitual",
+    "desactivar": "Desactivar", "activar": "Activar", "inactiva": "Desactivada", "ejemplo": "Ejemplo: {codigo}", "repetida": "Ya hay una serie con ese prefijo.", "noExiste": "Esa serie no existe.",
+    "esPredeterminada": "Es la serie habitual. Elige antes otra como habitual.", "deOtraClase": "Esa serie es de otro tipo de documento.", "clase": "Para qué documentos"
   },
   "ajustesFacturas": {
-    "texto": "Cómo salen tus facturas.", "aspecto": "Aspecto y cobro", "logo": "Logo", "logoAyuda": "Una imagen PNG o JPG. Se ajusta sola al tamaño.", "elegirLogo": "Elegir imagen", "quitarLogo": "Quitar el logo", "sinLogo": "Sin logo", "color": "Color", "iban": "IBAN de tu empresa", "ibanAyuda": "Aparece en la factura para que te hagan la transferencia.", "pie": "Texto al pie", "pieAyuda": "Por ejemplo, los datos del Registro Mercantil.",
-    "colores": { "petroleo": "Verde petróleo", "azul": "Azul", "granate": "Granate", "bosque": "Verde bosque", "violeta": "Violeta", "grafito": "Grafito" },
-    "cadena": "Registro de facturas", "cadenaTexto": "Cada factura emitida deja un registro sellado con el de la anterior. Si alguien cambiara una a escondidas, se notaría aquí. No se envía nada a Hacienda.", "comprobar": "Comprobar el registro", "comprobando": "Comprobando…", "bien": "Todo correcto. Facturas comprobadas: {n}.", "mal": "El registro no coincide a partir de la factura {codigo}. No emitas más y cuéntaselo a Claude.", "registros": "Facturas registradas: {n}", "ultima": "Última comprobación: {fecha}",
-    "ayuda": "Aquí pones el logo, el color y el IBAN que salen en tus facturas, y las series con las que se numeran. Los cambios valen para las facturas nuevas: las ya emitidas no cambian. Ejemplo: añade una serie «T» para numerar aparte las ventas de la tienda."
+    "texto": "Cómo salen tus facturas.", "aspecto": "Aspecto y cobro", "logo": "Logo", "logoAyuda": "Una imagen PNG o JPG. Se ajusta sola al tamaño.", "elegirLogo": "Elegir imagen",
+    "quitarLogo": "Quitar el logo", "sinLogo": "Sin logo", "color": "Color", "iban": "IBAN de tu empresa", "ibanAyuda": "Aparece en la factura para que te hagan la transferencia.",
+    "pie": "Texto al pie", "pieAyuda": "Por ejemplo, los datos del Registro Mercantil.",
+    "colores": {"petroleo": "Verde petróleo", "azul": "Azul", "granate": "Granate", "bosque": "Verde bosque", "violeta": "Violeta", "grafito": "Grafito"}, "cadena": "Registro de facturas",
+    "cadenaTexto": "Cada factura emitida deja un registro sellado con el de la anterior. Si alguien cambiara una a escondidas, se notaría aquí. No se envía nada a Hacienda.",
+    "comprobar": "Comprobar el registro", "comprobando": "Comprobando…", "bien": "Todo correcto. Facturas comprobadas: {n}.",
+    "mal": "El registro no coincide a partir de la factura {codigo}. No emitas más y cuéntaselo a Claude.", "registros": "Facturas registradas: {n}", "ultima": "Última comprobación: {fecha}",
+    "ayuda": "Aquí pones el logo, el color y el IBAN que salen en tus facturas, y las series con las que se numeran. Los cambios valen para las facturas nuevas: las ya emitidas no cambian. Ejemplo: añade una serie «T» para numerar aparte las ventas de la tienda.",
+    "tique": "Hasta cuánto puede llegar un tique", "tiqueNormal": "400 €, la norma general",
+    "tiqueAmplio": "3.000 €: venta al público, bares y restaurantes, transporte de personas, peluquerías, aparcamientos y otros casos del artículo 4.2 del reglamento",
+    "tiqueAyuda": "Siempre con el IVA incluido. Si dudas, deja 400 €."
   },
   "ajustesContabilidad": {
-    "texto": "El plan de cuentas de esta empresa.", "plan": "Plan de cuentas", "planAyuda": "Si dudas, deja el de pymes: es el que usa la mayoría de empresas pequeñas y autónomos.", "longitud": "Cifras de cada cuenta", "longitudAyuda": "Lo habitual son 8. Ejemplo: 43000001", "fijo": "Ya hay asientos en esta empresa, así que el plan y las cifras no se pueden cambiar.", "enUso": "Ya hay asientos: el plan no se puede cambiar.",
+    "texto": "El plan de cuentas de esta empresa.", "plan": "Plan de cuentas", "planAyuda": "Si dudas, deja el de pymes: es el que usa la mayoría de empresas pequeñas y autónomos.",
+    "longitud": "Cifras de cada cuenta", "longitudAyuda": "Lo habitual son 8. Ejemplo: 43000001", "fijo": "Ya hay asientos en esta empresa, así que el plan y las cifras no se pueden cambiar.",
+    "enUso": "Ya hay asientos: el plan no se puede cambiar.",
     "ayuda": "Aquí se elige el plan de cuentas oficial y cuántas cifras tiene cada cuenta. Se puede cambiar hasta que se hace el primer asiento. Ejemplo: con 8 cifras, tu primer cliente será la cuenta 43000001."
   },
   "ejemplo": {
-    "crear": "Crear una empresa de ejemplo", "creando": "Creándola…", "texto": "Con clientes, facturas y cobros inventados, para probar sin miedo. Se borra con un botón.", "aviso": "Empresa de ejemplo: todos los datos son inventados.", "borrar": "Borrar la empresa de ejemplo", "borrarTexto": "Se borra entera y no se puede recuperar. Tus otras empresas no se tocan.", "confirmar": "¿Borrar «{nombre}»?", "titulo": "¿Quieres ver cómo funciona?"
+    "crear": "Crear una empresa de ejemplo", "creando": "Creándola…", "texto": "Con clientes, facturas y cobros inventados, para probar sin miedo. Se borra con un botón.",
+    "aviso": "Empresa de ejemplo: todos los datos son inventados.", "borrar": "Borrar la empresa de ejemplo", "borrarTexto": "Se borra entera y no se puede recuperar. Tus otras empresas no se tocan.",
+    "confirmar": "¿Borrar «{nombre}»?", "titulo": "¿Quieres ver cómo funciona?"
   },
   "pdf": {
-    "factura": "Factura", "borrador": "BORRADOR SIN VALOR", "numero": "Número", "fecha": "Fecha", "fechaOperacion": "Fecha de la operación", "de": "De", "para": "Para", "nif": "NIF", "concepto": "Concepto", "cantidad": "Cantidad", "precio": "Precio", "precioConIva": "Precio con IVA", "descuento": "Dto.", "iva": "IVA", "importe": "Importe",
-    "suma": "Suma", "descuentoGlobal": "Descuento {pct} %", "descuentoTipoGlobal": "{tipo} del {pct} %", "base": "Base imponible", "tipo": "Tipo", "cuota": "Cuota", "retencion": "Retención IRPF {pct} %", "total": "Total a pagar", "vencimientos": "Vencimientos", "formaPago": "Forma de pago", "iban": "IBAN", "notas": "Notas", "pagina": "Página {n} de {de}", "exenta": "Exenta", "ivaIncluido": "Los precios y los importes de las líneas llevan el IVA incluido."
+    "factura": "Factura", "borrador": "BORRADOR SIN VALOR", "numero": "Número", "fecha": "Fecha", "fechaOperacion": "Fecha de la operación", "de": "De", "para": "Para", "nif": "NIF",
+    "concepto": "Concepto", "cantidad": "Cantidad", "precio": "Precio", "precioConIva": "Precio con IVA", "descuento": "Dto.", "iva": "IVA", "importe": "Importe", "suma": "Suma",
+    "descuentoGlobal": "Descuento {pct} %", "descuentoTipoGlobal": "{tipo} del {pct} %", "base": "Base imponible", "tipo": "Tipo", "cuota": "Cuota", "retencion": "Retención IRPF {pct} %",
+    "total": "Total a pagar", "vencimientos": "Vencimientos", "formaPago": "Forma de pago", "iban": "IBAN", "notas": "Notas", "pagina": "Página {n} de {de}", "exenta": "Exenta",
+    "ivaIncluido": "Los precios y los importes de las líneas llevan el IVA incluido.", "simplificada": "Factura simplificada {codigo}", "rectificativa": "Factura rectificativa {codigo}",
+    "nifIva": "NIF-IVA", "identificador": "Identificación fiscal", "rectifica": "Rectifica la factura {codigo}, del {fecha}", "rectificaMotivo": "Motivo: {motivo}", "noSujeta": "No sujeta",
+    "recargo": "Recargo de equivalencia {pct} %", "totalRectificado": "Total rectificado", "lineasNegativas": "Los importes son la diferencia respecto a la factura rectificada.",
+    "inversionCorta": "Inversión s. p."
   },
   "noEncontrado": { "titulo": "Esta pantalla no existe o no tienes acceso", "texto": "Puede que la dirección esté mal escrita o que la empresa esté en la papelera.", "boton": "Ir al inicio" },
-  "fallo": { "titulo": "Esta pantalla ha fallado", "texto": "Tus datos guardados no se han perdido. Vuelve a intentarlo. Si sigue igual, cuéntaselo a Claude.", "boton": "Volver a intentarlo" }
+  "fallo": { "titulo": "Esta pantalla ha fallado", "texto": "Tus datos guardados no se han perdido. Vuelve a intentarlo. Si sigue igual, cuéntaselo a Claude.", "boton": "Volver a intentarlo" },
+  "clases": { "factura": "Factura", "simplificada": "Tique", "rectificativa": "Rectificativa" },
+  "motivos": {
+    "devolucion": "Devolución", "descuento": "Descuento posterior", "pronto_pago": "Descuento por pronto pago", "rappel": "Rappel por volumen", "error": "Error en precio o cantidad",
+    "impuesto": "IVA equivocado", "datos": "Datos del cliente equivocados"
+  },
+  "motivosAyuda": {
+    "devolucion": "Te devuelven algo o no se llegó a hacer. Podrás dejar solo la parte que toca.", "descuento": "Rebajas el precio después de emitirla, por ejemplo porque algo llegó mal.",
+    "pronto_pago": "Haces una rebaja porque te paga antes.", "rappel": "Haces una rebaja porque te ha comprado mucho.", "error": "Pusiste un precio o una cantidad que no era.",
+    "impuesto": "Llevaba un IVA que no le correspondía.", "datos": "El nombre o el NIF no eran correctos. Se anula entera y después haces otra bien."
+  },
+  "rectificar": {
+    "boton": "Corregir", "titulo": "Corregir la factura {codigo}", "texto": "Una factura emitida no se cambia. Se hace otra que la corrige, con su propio número.", "motivo": "¿Qué ha pasado?",
+    "porcentaje": "Porcentaje de descuento", "porcentajeAyuda": "Se calcula sobre lo que facturaste.", "preparar": "Preparar la corrección", "preparando": "Preparando…",
+    "soloEmitidas": "Solo se puede corregir una factura ya emitida.", "lineaDescuento": "{descuento} del {pct} % sobre {codigo}", "borrador": "Corrección de la factura {codigo}",
+    "borradorTexto": "Lo que está en negativo se le resta al cliente. Quita o cambia las líneas que no quieras corregir.", "corrige": "Corrige la factura", "hechas": "Correcciones",
+    "enBorrador": "En borrador", "queda": "Queda en {importe}", "emitida": "Rectificativa {codigo} emitida. La factura {original} ya tiene descontado su importe.",
+    "otraBien": "Hacer la factura correcta", "emitirTitulo": "¿Emitir la rectificativa?", "motivoCorto": "Motivo", "emitirBoton": "Emitir la rectificativa", "nada": "Nada pendiente"
+  },
+  "devoluciones": {
+    "boton": "Devolver el dinero", "guardar": "Registrar la devolución", "aviso": "Este cliente había pagado {importe} que ahora hay que devolverle.", "importeAyuda": "Hay que devolverle {importe}.",
+    "medio": "De dónde sale el dinero", "hecha": "Devolución registrada.", "quedan": "Devolución registrada. Quedan {importe} por devolver.", "nada": "No hay nada que devolver a este cliente.",
+    "demasiado": "Es más de lo que hay que devolverle: {importe}.", "antes": "Anula antes la devolución que hiciste de este dinero.", "una": "Dinero devuelto",
+    "anular": "Anular la devolución de {importe}", "anularTitulo": "¿Anular la devolución de {importe}?",
+    "anularTexto": "El cliente volverá a tener ese importe a su favor. El asiento se conserva y se añade el contrario."
+  },
+  "clasesSerie": { "factura": "Facturas", "simplificada": "Tiques", "rectificativa": "Rectificativas" }
 }

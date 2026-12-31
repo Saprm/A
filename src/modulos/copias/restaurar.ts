@@ -52,7 +52,8 @@ export async function restaurar(origen: string, opciones: { clave?: string; deci
     await mantenimiento(async (c) => {
       await c.query(`ALTER DATABASE ${id(nombre)} WITH ALLOW_CONNECTIONS false`)
       try {
-        await c.query('select pg_terminate_backend(pid) from pg_stat_activity where datname = $1 and pid <> pg_backend_pid()', [nombre])
+        // Solo las conexiones de programas: PostgreSQL aparta por sí mismo su limpieza automática, y a esa no se la puede cortar
+        await c.query('select pg_terminate_backend(pid) from pg_stat_activity where datname = $1 and pid <> pg_backend_pid() and backend_type = $2', [nombre, 'client backend'])
         await c.query(`ALTER DATABASE ${id(nombre)} RENAME TO ${id(anterior)}`)
       } catch (e) {
         await c.query(`ALTER DATABASE ${id(nombre)} WITH ALLOW_CONNECTIONS true`)

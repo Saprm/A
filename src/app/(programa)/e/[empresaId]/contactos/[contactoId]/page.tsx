@@ -8,6 +8,7 @@ import { Aviso, estiloBoton, Panel } from '@/componentes/ui'
 import { impuestosEn, obtenerContacto } from '@/modulos/contactos/servicio'
 import { euros } from '@/modulos/dinero/calculo'
 import { fecha, hoy } from '@/modulos/dinero/fechas'
+import { PAISES } from '@/modulos/paises'
 import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
 import { situacion } from '@/modulos/ventas/calculo'
 import { listarFacturas } from '@/modulos/ventas/servicio'
@@ -32,12 +33,12 @@ export default async function Contacto({ params }: { params: Promise<{ empresaId
       <div className="grid items-start gap-5 lg:grid-cols-3">
         <Panel className="lg:col-span-2">
           {cambia ? <FormularioContacto empresaId={empresaId} id={k.id} retenciones={impuestos.filter((x) => x.clase === 'retencion')} inicial={{
-            esCliente: k.esCliente ? 'on' : '', esProveedor: k.esProveedor ? 'on' : '', tipo: k.tipo, razonSocial: k.razonSocial, nombreComercial: s(k.nombreComercial), nif: s(k.nif), direccion: s(k.direccion), codigoPostal: s(k.codigoPostal),
+            esCliente: k.esCliente ? 'on' : '', esProveedor: k.esProveedor ? 'on' : '', tipo: k.tipo, pais: k.pais, recargo: k.recargo ? 'on' : '', razonSocial: k.razonSocial, nombreComercial: s(k.nombreComercial), nif: s(k.nif), direccion: s(k.direccion), codigoPostal: s(k.codigoPostal),
             municipio: s(k.municipio), provincia: s(k.provincia), email: s(k.email), telefono: s(k.telefono), formaPago: k.formaPago, diasVencimiento: String(k.diasVencimiento), iban: s(k.iban), retencion: s(k.retencion), etiquetas: k.etiquetas.join(', '), notas: s(k.notas),
           }} /> : (
             <dl className="grid gap-4 sm:grid-cols-2">
               <Dato nombre={t('contactos.nif')}>{k.nif}</Dato><Dato nombre={t('contactos.tipo')}>{t(`tiposContacto.${k.tipo}`)}</Dato>
-              <Dato nombre={t('contactos.domicilio')}>{[k.direccion, k.codigoPostal, k.municipio, k.provincia].filter(Boolean).join(', ')}</Dato><Dato nombre={t('empresa.email')}>{k.email}</Dato>
+              <Dato nombre={t('contactos.domicilio')}>{[k.direccion, k.codigoPostal, k.municipio, k.provincia, k.pais === 'ES' ? null : PAISES[k.pais]].filter(Boolean).join(', ')}</Dato><Dato nombre={t('empresa.email')}>{k.email}</Dato>
               <Dato nombre={t('empresa.telefono')}>{k.telefono}</Dato><Dato nombre={t('contactos.formaPago')}>{t(`formasPago.${k.formaPago}`)}</Dato><Dato nombre={t('contactos.notas')}>{k.notas}</Dato>
             </dl>
           )}

@@ -6,10 +6,11 @@ import { marca } from '@/config/marca'
 import { euros, importe, numero } from '@/modulos/dinero/calculo'
 import { fecha } from '@/modulos/dinero/fechas'
 import { ibanEnGrupos } from '@/modulos/iban'
+import { esUE, PAISES } from '@/modulos/paises'
 import { t } from '@/textos'
 import type { Factura } from './servicio'
 import { descuentosDe } from './textos'
-import type { Fiscal } from './tipos'
+import type { Fiscal, GrupoIva } from './tipos'
 
 const A4 = { ancho: 595.28, alto: 841.89 }
 const MARGEN = 46
@@ -22,15 +23,16 @@ const fuente = (peso: 400 | 600) => path.join(/* turbopackIgnore: true */ proces
 const SIN_DIBUJO = /[^\n\u0020-\u00ff\u0131\u0152\u0153\u2010-\u2026\u20ac\u2122\u2212]/g
 /** La letra del PDF cubre Europa occidental. Lo que no puede dibujar se escribe con su letra más parecida. */
 const dibujable = (s: string) => s.replace(SIN_DIBUJO, (l) => ({ ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', '\t': ' ', '\r': '' })[l] ?? l.normalize('NFD').replace(/\p{M}/gu, '').replace(SIN_DIBUJO, '?'))
-const domicilio = (f: Fiscal) => [f.direccion, [f.codigoPostal, f.municipio].filter(Boolean).join(' '), f.provincia !== f.municipio ? f.provincia : null].filter(Boolean) as string[]
+const domicilio = (f: Fiscal) => [f.direccion, [f.codigoPostal, f.municipio].filter(Boolean).join(' '), f.provincia !== f.municipio ? f.provincia : null, f.pais && f.pais !== 'ES' ? PAISES[f.pais] : null].filter(Boolean) as string[]
 
 /** Dibuja la factura solo con su copia fija: la misma factura da siempre el mismo documento. */
 export async function dibujarPdf(f: Factura): Promise<Buffer> {
   const emitida = f.estado === 'emitida'
+  const titulo = emitida ? t(f.clase === 'factura' ? 'ventas.factura' : `pdf.${f.clase}`, { codigo: f.codigo! }) : ''
   const color = f.emisor.color ?? marca.color.claro
   const d = new PDFDocument({
     size: 'A4', margins: { top: MARGEN, left: MARGEN, right: MARGEN, bottom: 0 }, bufferPages: true, lang: 'es-ES', font: fuente(400),
-    info: { Title: emitida ? t('ventas.factura', { codigo: f.codigo! }) : t('ventas.borrador'), Author: f.emisor.razonSocial, Creator: marca.nombre, Producer: marca.nombre, CreationDate: f.emitidaEn ?? new Date() },
+    info: { Title: emitida ? titulo : t('ventas.borrador'), Author: f.emisor.razonSocial, Creator: marca.nombre, Producer: marca.nombre, CreationDate: f.emitidaEn ?? new Date() },
   })
   const trozos: Buffer[] = []
   d.on('data', (b: Buffer) => trozos.push(b))
@@ -52,10 +54,15 @@ export async function dibujarPdf(f: Factura): Promise<Buffer> {
     bajoLogo = escribir(f.emisor.nombreComercial ?? f.emisor.razonSocial, MARGEN, y, 175) + 6
   }
   letra(18, emitida ? TINTA : GRIS, 'fuerte')
-  let yd = escribir(emitida ? t('ventas.factura', { codigo: f.codigo! }) : t('pdf.borrador'), MARGEN + 290, y, ANCHO - 290, 'right') + 4
+  let yd = escribir(emitida ? titulo : t('pdf.borrador'), MARGEN + 290, y, ANCHO - 290, 'right') + 4
   for (const [k, v] of [[t('pdf.fecha'), fecha(f.fecha)], ...(f.fechaOperacion && f.fechaOperacion !== f.fecha ? [[t('pdf.fechaOperacion'), fecha(f.fechaOperacion)]] : [])] as [string, string][]) {
     letra(9, GRIS)
     yd = escribir(`${k}: ${v}`, MARGEN + 290, yd, ANCHO - 290, 'right') + 1
+  }
+
+  if (f.original) for (const l of [t('pdf.rectifica', { codigo: f.original.codigo, fecha: fecha(f.original.fecha) }), t('pdf.rectificaMotivo', { motivo: t(`motivos.${f.motivo!}`) })]) {
+    letra(9, TINTA)
+    yd = escribir(l, MARGEN + 250, yd, ANCHO - 250, 'right') + 1
   }
 
   // Emisor y cliente
@@ -68,10 +75,12 @@ export async function dibujarPdf(f: Factura): Promise<Buffer> {
     letra(10.5, TINTA, 'fuerte')
     yy = escribir(p.razonSocial, x, yy, mitad) + 1
     letra(9, GRIS)
-    for (const l of [`${t('pdf.nif')}: ${p.nif}`, ...domicilio(p), ...([p.email, p.telefono].filter(Boolean) as string[])]) yy = escribir(l, x, yy, mitad)
+    const etiquetaNif = !p.pais || p.pais === 'ES' ? 'pdf.nif' : esUE(p.pais) ? 'pdf.nifIva' : 'pdf.identificador'
+    for (const l of [...(p.nif ? [`${t(etiquetaNif)}: ${p.nif}`] : []), ...domicilio(p), ...([p.email, p.telefono].filter(Boolean) as string[])]) yy = escribir(l, x, yy, mitad)
     return yy
   }
-  y = Math.max(parte(t('pdf.de'), f.emisor, MARGEN), parte(t('pdf.para'), f.cliente, MARGEN + ANCHO / 2 + 12)) + 22
+  // Un tique puede no llevar cliente
+  y = Math.max(parte(t('pdf.de'), f.emisor, MARGEN), f.cliente || f.clase === 'factura' ? parte(t('pdf.para'), f.cliente, MARGEN + ANCHO / 2 + 12) : 0) + 22
 
   // Líneas
   const conDescuento = f.lineas.some((l) => Number(l.descuento) !== 0)
@@ -84,7 +93,8 @@ export async function dibujarPdf(f: Factura): Promise<Buffer> {
   const nuevaPagina = () => { d.addPage(); y = MARGEN }
   const cabe = (alto: number) => y + alto <= A4.alto - PIE - 12
   cabecera()
-  const nombreIva = (clave: string, pct: string) => (f.desglose.find((g) => g.iva === clave)?.mencion ? t('pdf.exenta') : `${numero(pct)} %`)
+  const sinIva = (g: GrupoIva) => t(g.calificacion === 'S2' ? 'pdf.inversionCorta' : g.calificacion?.startsWith('N') ? 'pdf.noSujeta' : 'pdf.exenta')
+  const nombreIva = (clave: string, pct: string) => { const g = f.desglose.find((x) => x.iva === clave); return g?.mencion ? sinIva(g) : `${numero(pct)} %` }
   for (const l of f.lineas) {
     letra(9.5)
     const valores = [l.concepto, numero(l.cantidad), numero(l.precio, 2), ...(conDescuento ? [Number(l.descuento) ? `${numero(l.descuento)} %` : ''] : []), nombreIva(l.iva, l.ivaPct), importe(l.importe)]
@@ -101,8 +111,9 @@ export async function dibujarPdf(f: Factura): Promise<Buffer> {
   const filas: [string, string][] = [
     ...descuentosDe(f).map(([k, v]): [string, string] => [k, importe(v)]),
     ...f.desglose.flatMap((g): [string, string][] => [
-      [f.desglose.length > 1 || g.mencion ? `${t('pdf.base')} (${g.mencion ? t('pdf.exenta').toLowerCase() : `${numero(g.pct)} %`})` : t('pdf.base'), importe(BigInt(g.base))],
+      [f.desglose.length > 1 || g.mencion ? `${t('pdf.base')} (${g.mencion ? sinIva(g).toLowerCase() : `${numero(g.pct)} %`})` : t('pdf.base'), importe(BigInt(g.base))],
       ...(g.mencion ? [] : [[`${t('pdf.iva')} ${numero(g.pct)} %`, importe(BigInt(g.cuota))]] as [string, string][]),
+      ...(g.recargo ? [[t('pdf.recargo', { pct: numero(g.recargoPct!) }), importe(BigInt(g.recargo))]] as [string, string][] : []),
     ]),
     ...(f.cuotaRetencion ? [[t('pdf.retencion', { pct: numero(f.retencionPct) }), importe(-f.cuotaRetencion)]] as [string, string][] : []),
   ]
@@ -111,7 +122,7 @@ export async function dibujarPdf(f: Factura): Promise<Buffer> {
   for (const [k, v] of filas) { letra(9.5, GRIS); escribir(k, xt, y, 160); letra(9.5); y = escribir(v, xt + 160, y, 90, 'right') + 4 }
   y += 3
   d.roundedRect(xt - 10, y, 260, 30, 5).fill(color)
-  letra(11, '#ffffff', 'fuerte'); escribir(t('pdf.total'), xt, y + 8.5, 120)
+  letra(11, '#ffffff', 'fuerte'); escribir(t(f.original ? 'pdf.totalRectificado' : 'pdf.total'), xt, y + 8.5, 120)
   letra(13, '#ffffff', 'fuerte'); escribir(euros(f.total), xt + 90, y + 7, 150, 'right')
   y += 48
 
@@ -122,9 +133,10 @@ export async function dibujarPdf(f: Factura): Promise<Buffer> {
     letra(8.5, color, 'fuerte'); y = escribir(titulo, MARGEN, y, ANCHO) + 1
     letra(9); y = escribir(texto, MARGEN, y, ANCHO) + 9
   }
-  bloque(t('pdf.formaPago'), [t(`formasPago.${f.formaPago}`), ...(f.formaPago === 'transferencia' && f.emisor.iban ? [`${t('pdf.iban')}: ${ibanEnGrupos(f.emisor.iban)}`] : [])].join('. '))
-  if (f.vencimientos.length) bloque(t('pdf.vencimientos'), f.vencimientos.map((v) => `${fecha(v.fecha)}: ${euros(v.importe)}`).join('\n'))
-  const legales = [...exentas, ...(f.preciosConIva ? [t('pdf.ivaIncluido')] : [])]
+  if (!f.original) bloque(t('pdf.formaPago'), [t(`formasPago.${f.formaPago}`), ...(f.formaPago === 'transferencia' && f.emisor.iban ? [`${t('pdf.iban')}: ${ibanEnGrupos(f.emisor.iban)}`] : [])].join('. '))
+  const propios = f.vencimientos.filter((v) => v.propio)
+  if (propios.length && f.clase === 'factura') bloque(t('pdf.vencimientos'), propios.map((v) => `${fecha(v.fecha)}: ${euros(v.importe)}`).join('\n'))
+  const legales = [...(f.original ? [t('pdf.lineasNegativas')] : []), ...exentas, ...(f.preciosConIva ? [t('pdf.ivaIncluido')] : [])]
   if (f.notas || legales.length) bloque(t('pdf.notas'), [f.notas, ...legales].filter(Boolean).join('\n'))
 
   // Pie en todas las páginas

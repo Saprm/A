@@ -15,7 +15,7 @@ async function dudas(c: Contexto, v: DatosContacto, datos: FormData, id?: string
   if (!v.nif || datos.get('nifConfirmado') === v.nif) return null
   if (id && (await obtenerContacto(c, id))?.nif === v.nif) return null
   const otro = await contactoConNif(c, v.nif, id)
-  const mensaje = otro ? t('contactos.repetido', { nombre: otro.razonSocial }) : revisarNifContacto(v.nif, v.tipo) === 'dudoso' ? t('nif.dudoso') : null
+  const mensaje = otro ? t('contactos.repetido', { nombre: otro.razonSocial }) : v.pais === 'ES' && revisarNifContacto(v.nif, v.tipo) === 'dudoso' ? t('nif.dudoso') : null
   if (!mensaje) return null
   const r = conErrores(datos, { nif: mensaje })
   return { ...r, valores: { ...r.valores, nif: v.nif, nifDudoso: v.nif, nifRepetido: otro ? 'si' : '' } }

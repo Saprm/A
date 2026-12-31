@@ -36,7 +36,7 @@ export const estiloEntrada = 'block min-h-10 w-full rounded-xl border border-con
 type PropsCampo = { nombre: string; etiqueta: string; ayuda?: string; error?: string; opcional?: boolean; className?: string; children?: ReactNode }
 
 /** Etiqueta, control, ayuda y error, unidos también para lectores de pantalla. */
-export function Campo({ nombre, etiqueta, ayuda, error, opcional, className, children, ...p }: PropsCampo & Omit<ComponentProps<'input'>, 'name' | 'children'>) {
+export function Campo({ nombre, etiqueta, ayuda, error, opcional, className, children, ...p }: PropsCampo & Omit<ComponentProps<'input'>, 'name' | 'children' | 'onChange'> & { onChange?: (e: { target: { value: string } }) => void }) {
   const describe = [ayuda && `${nombre}-ayuda`, error && `${nombre}-error`].filter(Boolean).join(' ') || undefined
   const comunes = { id: nombre, name: nombre, 'aria-invalid': error ? true : undefined, 'aria-describedby': describe }
   return (
@@ -45,7 +45,7 @@ export function Campo({ nombre, etiqueta, ayuda, error, opcional, className, chi
         {etiqueta}{opcional && <span className="font-normal text-suave"> ({t('comun.opcional')})</span>}
       </label>
       {children
-        ? <select {...comunes} defaultValue={p.defaultValue as string} required={p.required} className={estiloEntrada}>{children}</select>
+        ? <select {...comunes} defaultValue={p.defaultValue as string} required={p.required} onChange={p.onChange as ComponentProps<'select'>['onChange']} className={estiloEntrada}>{children}</select>
         : <input {...comunes} {...p} className={estiloEntrada} />}
       {ayuda && <p id={`${nombre}-ayuda`} className="mt-1.5 text-sm text-suave">{ayuda}</p>}
       {error && <p id={`${nombre}-error`} className="mt-1.5 animate-temblar text-sm font-medium text-error">{error}</p>}
