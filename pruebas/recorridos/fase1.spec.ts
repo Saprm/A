@@ -211,6 +211,7 @@ test('recorrido de la fase 1', async ({ page: p, browser }) => {
     await foto(p, '13-buscador')
     await p.keyboard.press('Escape')
     await menu('Ventas').click()
+    await expect(p.getByRole('heading', { name: 'Facturas' })).toBeVisible()
     await p.getByRole('searchbox').fill('nadie')
     await expect(p.getByText('No hay nada con esos filtros.')).toBeVisible()
     await p.getByRole('searchbox').fill('')
