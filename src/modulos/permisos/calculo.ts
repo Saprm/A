@@ -22,7 +22,14 @@ export const PERMISOS: Record<Area, Record<Rol, Nivel>> = {
 
 export const nivel = (rol: Rol, area: Area): Nivel => PERMISOS[area][rol]
 export const puedeTodo = (rol: Rol, area: Area) => nivel(rol, area) === 'todo'
+/** Consultar el área entera. Quien solo accede a lo suyo o a un resumen no entra aquí. */
+export const puedeVer = (rol: Rol, area: Area) => ['todo', 'ver', 'comentar', 'reservar'].includes(nivel(rol, area))
 
 export class SinPermiso extends Error {
   constructor() { super('Tu rol en esta empresa no permite hacer esto.') }
+}
+
+/** Fallo esperado, con una explicación para la persona y, si se sabe, el campo que hay que revisar. */
+export class NoSePuede extends Error {
+  constructor(mensaje: string, readonly campo?: string) { super(mensaje) }
 }

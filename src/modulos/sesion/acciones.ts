@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { Resultado } from '@/componentes/formulario'
-import { SinPermiso } from '@/modulos/permisos/calculo'
+import { NoSePuede, SinPermiso } from '@/modulos/permisos/calculo'
 import { t } from '@/textos'
 
 const texto = (d: FormData) => Object.fromEntries([...d].filter(([k]) => !k.startsWith('$')).map(([k, v]) => [k, String(v)]))
@@ -27,6 +27,7 @@ export async function procesar<E extends z.ZodType>(esquema: E, d: FormData, fn:
     return r.ok ? r : { valores: devolver(d), ...r }
   } catch (e) {
     if (e instanceof SinPermiso) return { mensaje: t('errores.sinPermiso'), valores: devolver(d) }
+    if (e instanceof NoSePuede) return e.campo ? conErrores(d, { [e.campo]: e.message }) : { mensaje: e.message, valores: devolver(d) }
     throw e
   }
 }

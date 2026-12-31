@@ -42,9 +42,6 @@ ALTER TABLE asientos ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 CREATE POLICY asientos_empresa ON asientos USING (empresa_id = (SELECT empresa_permitida())) WITH CHECK (empresa_id = (SELECT empresa_permitida()));
 --> statement-breakpoint
-CREATE TRIGGER asientos_historial AFTER INSERT OR UPDATE OR DELETE ON asientos
-  FOR EACH ROW EXECUTE FUNCTION registrar_historial('empresa_id', 'id', 'concepto');
---> statement-breakpoint
 GRANT SELECT, INSERT ON asientos TO cuadra_app;
 --> statement-breakpoint
 ALTER TABLE apuntes ENABLE ROW LEVEL SECURITY;
@@ -83,9 +80,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON lineas_venta TO cuadra_app;
 ALTER TABLE vencimientos ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 CREATE POLICY vencimientos_empresa ON vencimientos USING (empresa_id = (SELECT empresa_permitida())) WITH CHECK (empresa_id = (SELECT empresa_permitida()));
---> statement-breakpoint
-CREATE TRIGGER vencimientos_historial AFTER INSERT OR UPDATE OR DELETE ON vencimientos
-  FOR EACH ROW EXECUTE FUNCTION registrar_historial('empresa_id', 'id', 'fecha');
 --> statement-breakpoint
 GRANT SELECT, INSERT ON vencimientos TO cuadra_app;
 --> statement-breakpoint
@@ -297,3 +291,46 @@ INSERT INTO tipos_impuesto (clave, desde, clase, nombre, porcentaje, mencion, or
   ('irpf19', '2026-01-01', 'retencion', '19 % · Alquiler de locales', 19, NULL, 3, 'https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/CUADRO_TIPOS_RETENCION_IRPF_2026.pdf'),
   ('irpf2', '2026-01-01', 'retencion', '2 % · Agricultura y ganadería', 2, NULL, 4, 'https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/CUADRO_TIPOS_RETENCION_IRPF_2026.pdf'),
   ('irpf1', '2026-01-01', 'retencion', '1 % · Módulos', 1, NULL, 5, 'https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/CUADRO_TIPOS_RETENCION_IRPF_2026.pdf');
+--> statement-breakpoint
+-- La empresa de ejemplo sí puede quedarse sin administrador, porque desaparece entera
+CREATE OR REPLACE FUNCTION exigir_administrador() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+  IF borrando_ejemplo(OLD.empresa_id) THEN RETURN NULL; END IF;
+  PERFORM 1 FROM empresas WHERE id = OLD.empresa_id FOR UPDATE;
+  IF NOT EXISTS (SELECT 1 FROM miembros WHERE empresa_id = OLD.empresa_id AND rol = 'administrador') THEN
+    RAISE EXCEPTION 'La empresa se quedaría sin administrador' USING ERRCODE = 'CU001';
+  END IF;
+  RETURN NULL;
+END $$;
+--> statement-breakpoint
+DROP TRIGGER empresas_historial ON empresas;
+--> statement-breakpoint
+CREATE TRIGGER empresas_historial AFTER INSERT OR UPDATE ON empresas
+  FOR EACH ROW EXECUTE FUNCTION registrar_historial('id', 'id', 'razon_social');
+--> statement-breakpoint
+-- Para buscar sin que importen mayúsculas ni tildes
+CREATE FUNCTION sin_tildes(texto text) RETURNS text LANGUAGE sql IMMUTABLE
+AS $$ SELECT translate(lower(texto), 'áéíóúüñàèìòùïç', 'aeiouunaeiouic') $$;
+--> statement-breakpoint
+-- Cada factura con lo cobrado y su primer vencimiento sin cubrir. Lo cobrado se aplica al más antiguo
+CREATE VIEW ventas_resumen WITH (security_invoker = true) AS
+SELECT d.id, d.empresa_id, d.estado, d.codigo, d.fecha, d.contacto_id, d.base, d.total, d.creado_en,
+  coalesce(d.cliente ->> 'razonSocial', c.razon_social) AS cliente,
+  coalesce(k.cobrado, 0)::bigint AS cobrado,
+  (CASE WHEN d.estado = 'emitida' THEN d.total - coalesce(k.cobrado, 0) ELSE 0 END)::bigint AS pendiente,
+  v.fecha AS vence
+FROM documentos_venta d
+LEFT JOIN contactos c ON c.id = d.contacto_id
+LEFT JOIN LATERAL (SELECT sum(importe) AS cobrado FROM cobros WHERE documento_id = d.id AND anulado_en IS NULL) k ON true
+LEFT JOIN LATERAL (
+  SELECT x.fecha FROM (SELECT fecha, orden, sum(importe) OVER (ORDER BY fecha, orden) AS acumulado FROM vencimientos WHERE documento_id = d.id) x
+  WHERE x.acumulado > coalesce(k.cobrado, 0) ORDER BY x.fecha, x.orden LIMIT 1
+) v ON true
+WHERE d.eliminado_en IS NULL;
+--> statement-breakpoint
+GRANT SELECT ON ventas_resumen TO cuadra_app;
+--> statement-breakpoint
+-- Las empresas que ya existían reciben su serie de facturas, como las nuevas
+INSERT INTO series (empresa_id, nombre, prefijo, predeterminada) SELECT id, 'Facturas', 'F', true FROM empresas;

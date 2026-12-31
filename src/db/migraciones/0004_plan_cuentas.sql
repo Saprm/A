@@ -1,0 +1,2 @@
+INSERT INTO plan_cuentas (plan, codigo, nombre)
+SELECT p, c, n FROM unnest(ARRAY['pymes', 'normal']) p, (VALUES ('430', 'Clientes'), ('473', 'Hacienda Pública, retenciones y pagos a cuenta'), ('477', 'Hacienda Pública, IVA repercutido'), ('570', 'Caja, euros'), ('572', 'Bancos e instituciones de crédito c/c vista, euros'), ('629', 'Otros servicios'), ('700', 'Ventas de mercaderías'), ('705', 'Prestaciones de servicios')) x (c, n);

@@ -43,3 +43,11 @@ export function revisarNif(nif: string, tipo: TipoEmpresa): RevisionNif {
   if (tipo === 'sl' && nif[0] !== 'B') return 'no_es_sl'
   return controlSociedadCuadra(nif) ? 'correcto' : 'dudoso'
 }
+
+/** NIF de cualquier entidad (Orden EHA/451/2008): letra de su forma jurídica, 7 cifras y un control que es cifra o letra. */
+export function revisarNifContacto(nif: string, tipo: 'empresa' | 'autonomo' | 'particular'): RevisionNif {
+  if (tipo !== 'empresa') return revisarNif(nif, 'autonomo')
+  if (!/^[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]$/.test(nif)) return 'forma_mal'
+  const cifra = [...'0123456789'].find((d) => controlSociedadCuadra(nif.slice(0, 8) + d))!
+  return nif[8] === cifra || nif[8] === 'JABCDEFGHI'[Number(cifra)] ? 'correcto' : 'dudoso'
+}

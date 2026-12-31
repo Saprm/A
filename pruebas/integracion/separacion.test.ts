@@ -107,7 +107,9 @@ describe('separación entre empresas', () => {
         where n.nspname = 'public' and c.relkind = 'r'
           and (c.relname = 'empresas' or exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'empresa_id'))`)
       expect(rows.length).toBeGreaterThanOrEqual(3)
-      for (const r of rows) expect(r, r.tabla).toEqual({ tabla: r.tabla, filas: true, politica: true, historial: r.tabla !== 'historial' })
+      // Sin historial solo las que se escriben una vez y no cambian, y los contadores
+      const sinHistorial = ['historial', 'contadores', 'asientos', 'apuntes', 'vencimientos', 'registros_facturacion', 'eventos_facturacion']
+      for (const r of rows) expect(r, r.tabla).toEqual({ tabla: r.tabla, filas: true, politica: true, historial: !sinHistorial.includes(r.tabla) })
       // Y su frase en español para la pantalla de historial
       for (const { tabla } of rows.filter((r) => r.historial)) for (const a of ['crear', 'cambiar']) expect(es.frases, tabla).toHaveProperty(`${tabla}_${a}`)
     })

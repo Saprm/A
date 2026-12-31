@@ -1,16 +1,17 @@
 import { randomUUID } from 'node:crypto'
 import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm'
 import { conEmpresa, conUsuario, type Contexto, type ContextoUsuario } from '@/db/conexion'
-import { empresas, miembros } from '@/db/esquema'
+import { empresas, miembros, series } from '@/db/esquema'
 import { SinPermiso } from '@/modulos/permisos/calculo'
 import type { DatosEmpresa } from './esquema'
 
 /** Crea la empresa y deja a quien la crea como administrador. */
-export async function crearEmpresa(c: ContextoUsuario, datos: DatosEmpresa): Promise<string> {
+export async function crearEmpresa(c: ContextoUsuario, datos: DatosEmpresa, extra: { plan?: 'pymes' | 'normal'; esEjemplo?: boolean } = {}): Promise<string> {
   const id = randomUUID()
   await conEmpresa({ ...c, empresaId: id }, async (tx) => {
-    await tx.insert(empresas).values({ id, ...datos })
+    await tx.insert(empresas).values({ id, ...datos, ...extra })
     await tx.insert(miembros).values({ empresaId: id, usuarioId: c.usuarioId, rol: 'administrador' })
+    await tx.insert(series).values({ empresaId: id, nombre: 'Facturas', prefijo: 'F', predeterminada: true })
   })
   return id
 }
