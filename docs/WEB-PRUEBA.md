@@ -2,6 +2,7 @@
 
 Provisional, mientras el usuario está fuera. Solo datos inventados. El destino definitivo es sufian-HP.
 
+- Dirección: https://cuadra-prueba-orfh.onrender.com (publicada el 31/12/2026).
 - Se crea desde https://render.com/deploy?repo=https://github.com/saprm/a con `render.yaml`. Los dos servicios son del plan gratuito. Cada push a la rama la actualiza.
 - `scripts/arrancar-web.ts` crea los usuarios de la base de datos, aplica los cambios de estructura y arranca. `CUADRA_DEMOSTRACION=1` activa la invitación, los dos pasos obligatorios y el aviso, y quita las copias.
 - La invitación para crear el primer usuario no está en el repositorio, solo su huella SHA-256. Para cambiarla, genera otra y pon su huella en `render.yaml`.

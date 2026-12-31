@@ -12,7 +12,7 @@ Marcas: ✅ hecho y probado · 🔄 en curso · ⬜ pendiente
 - ✅ Diseño C, tema claro y oscuro (elegido por el usuario el 29/12/2026)
 - ✅ Copias cifradas, segunda ubicación y restauración (probado en Linux)
 - ✅ Actualización con vuelta atrás (probado en Linux, con una versión buena y otra rota)
-- 🔄 Versión de prueba en internet, provisional (`render.yaml`): probada aquí en las mismas condiciones, pendiente de publicar
+- 🔄 Versión de prueba en internet, provisional (`render.yaml`): probada aquí en las mismas condiciones. Publicada el 31/12/2026 en Render; pendiente de que la pruebe el usuario
 - 🔄 Instalación y arranque en Windows: escrito en `windows/`, **sin probar todavía en un Windows real**
 - ⬜ Repetir copia, restauración y actualización en sufian-HP
 - ⬜ Aprobación del usuario
