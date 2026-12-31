@@ -27,7 +27,7 @@ Marcas: ✅ hecho y probado · 🔄 en curso · ⬜ pendiente
 - ✅ Registros encadenados y su comprobación
 - ✅ Inicio con tarjetas y empresa de ejemplo
 - ✅ Copia restaurada con facturas, asientos y PDF; paso desde la fase 0 sin perder datos (en Linux)
-- ⬜ Publicar en la versión de prueba
+- ✅ Publicada en la versión de prueba (31/12/2026)
 - ⬜ Aprobación del usuario
 
 Queda para después: corregir una factura emitida (rectificativas), otros tratamientos de IVA, clientes extranjeros y varias direcciones por contacto (fase 2); asientos a mano, modo simplificado y bloqueo de meses (fase 4).
