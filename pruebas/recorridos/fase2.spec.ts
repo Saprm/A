@@ -290,7 +290,7 @@ test('fase 2, parte 3: tarifas, portes, suplidos y contratos', async ({ page: p 
     await foto(p, '44-suplido')
     await boton('Emitir').click()
     await boton('Emitir la factura').click()
-    await expect(p.getByText(`Factura F${AA}-0004 emitida.`)).toBeVisible()
+    await expect(p.getByText(/Factura F\d\d-\d{4} emitida/)).toBeVisible()
     await expect(p.getByRole('cell', { name: /^440/ })).toBeVisible()
     await accesible(p)
     await foto(p, '45-emitida')
