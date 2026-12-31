@@ -9,6 +9,7 @@ import { NoSePuede, SinPermiso } from '@/modulos/permisos/calculo'
 import { procesar } from '@/modulos/sesion/acciones'
 import { exigirArea } from '@/modulos/sesion/servicio'
 import { esquemaBorrador, esquemaCobro, esquemaRectificar, type EntradaBorrador } from '@/modulos/ventas/esquema'
+import type { FaltaPrevio } from '@/modulos/previos/servicio'
 import { pdfFactura } from '@/modulos/ventas/pdf'
 import { anularCobro, emitirFactura, guardarBorrador, obtenerFactura, papeleraFactura, crearRectificativa, devolverDinero, registrarCobro } from '@/modulos/ventas/servicio'
 import { textoFalta, type Falta } from '@/modulos/ventas/faltas'
@@ -16,7 +17,7 @@ import { t } from '@/textos'
 
 const seguir = (empresaId: string) => exigirArea(empresaId, 'ventas', 'cambiar')
 
-export type Guardado = { id: string | null; faltas: { cual: Falta; texto: string }[]; errores: Record<string, string>; mensaje?: string }
+export type Guardado = { id: string | null; faltas: { cual: Falta | FaltaPrevio; texto: string }[]; errores: Record<string, string>; mensaje?: string }
 
 const decir = (e: unknown): string => {
   if (e instanceof NoSePuede || e instanceof SinPermiso) return e.message

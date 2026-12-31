@@ -20,6 +20,7 @@
 | Exportación (art. 21), entregas a la UE (art. 25), servicios a empresas de fuera (art. 69) e inversión del sujeto pasivo (art. 84.Uno.2.º). Canarias, Ceuta y Melilla quedan fuera del IVA (art. 3) | tabla `tipos_impuesto`, `modulos/paises.ts` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 31/12/2026 |
 | Claves F1, F2, R1, R4 y R5, calificación de la operación y régimen | `modulos/facturacion` | Orden HAC/1177/2024, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2024-22138) | 31/12/2026 |
 | Cuentas 706, 708 y 709: qué se apunta en cada una (quinta parte) | `modulos/contabilidad` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 31/12/2026 |
+| Una factura puede reunir entregas del mismo mes natural (art. 13), y a empresas se factura antes del día 16 del mes siguiente (art. 11 y 13). Fecha de la operación si es distinta (art. 6.1.i) | `modulos/previos` | RD 1619/2012, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696) | 31/12/2026 |
 
 ## Sin fuente oficial
 

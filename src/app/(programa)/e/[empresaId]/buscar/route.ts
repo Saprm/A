@@ -2,6 +2,8 @@ import { numero } from '@/modulos/dinero/calculo'
 import { listarContactos } from '@/modulos/contactos/servicio'
 import { listarCuentas } from '@/modulos/contabilidad/servicio'
 import { puedeVer } from '@/modulos/permisos/calculo'
+import { listarPrevios } from '@/modulos/previos/servicio'
+import { RUTA_PREVIO } from '@/modulos/previos/tipos'
 import { listarProductos } from '@/modulos/productos/servicio'
 import { exigirEmpresa } from '@/modulos/sesion/servicio'
 import { listarFacturas } from '@/modulos/ventas/servicio'
@@ -24,11 +26,12 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ emp
   }
   if (!q.trim()) return Response.json([])
   const base = `/e/${empresaId}`
-  const [f, k, a, u] = await Promise.all([
-    ventas ? listarFacturas(c, { q }, 5) : null, ventas ? listarContactos(c, { q }, 5) : null, productos ? listarProductos(c, { q }, 5) : null, puedeVer(rol, 'contabilidad') ? listarCuentas(c, { q }) : null,
+  const [f, d, k, a, u] = await Promise.all([
+    ventas ? listarFacturas(c, { q }, 5) : null, ventas ? listarPrevios(c, { q }, 5) : null, ventas ? listarContactos(c, { q }, 5) : null, productos ? listarProductos(c, { q }, 5) : null, puedeVer(rol, 'contabilidad') ? listarCuentas(c, { q }) : null,
   ])
   return Response.json([
     ...(f?.filas ?? []).map((x) => ({ nombre: `${x.codigo ?? t('ventas.sinNumero')} · ${x.cliente ?? t('ventas.sinCliente')}`, href: `${base}/ventas/facturas/${x.id}`, grupo: t('buscador.facturas') })),
+    ...(d?.filas ?? []).map((x) => ({ nombre: `${x.codigo ?? t('ventas.sinNumero')} · ${x.cliente ?? t('ventas.sinCliente')}`, href: `${base}/ventas/${RUTA_PREVIO[x.clase]}/${x.id}`, grupo: t(`clases.${x.clase}`) })),
     ...(k?.filas ?? []).map((x) => ({ nombre: x.razonSocial, href: `${base}/contactos/${x.id}`, grupo: t('buscador.contactos') })),
     ...(a?.filas ?? []).map((x) => ({ nombre: x.nombre, href: `${base}/productos/${x.id}`, grupo: t('buscador.productos') })),
     ...(u ?? []).slice(0, 5).map((x) => ({ nombre: `${x.codigo} · ${x.nombre}`, href: `${base}/contabilidad/mayor?cuenta=${x.codigo}`, grupo: t('buscador.cuentas') })),

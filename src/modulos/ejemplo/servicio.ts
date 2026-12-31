@@ -7,6 +7,8 @@ import { crearEmpresa } from '@/modulos/empresas/servicio'
 import { controlSociedadCuadra } from '@/modulos/nif/calculo'
 import { SinPermiso } from '@/modulos/permisos/calculo'
 import { conPermiso } from '@/modulos/permisos/servicio'
+import { esquemaPrevio } from '@/modulos/previos/esquema'
+import { convertir, guardarPrevio, obtenerPrevio, terminarPrevio } from '@/modulos/previos/servicio'
 import { crearProducto } from '@/modulos/productos/servicio'
 import { esquemaBorrador } from '@/modulos/ventas/esquema'
 import { borrarPdfs } from '@/modulos/ventas/pdf'
@@ -55,7 +57,7 @@ export async function crearEjemplo(u: ContextoUsuario): Promise<string> {
   }, { esEjemplo: true })
   const c: Contexto = { ...u, empresaId }
   const dia = hoy()
-  const serieId = (await listarSeries(c))[0]!.id
+  const serieId = (await listarSeries(c)).find((s) => s.clase === 'factura')!.id
   const clientes: string[] = [], productos: string[] = []
   for (const { dias, etiquetas, ...x } of CLIENTES) {
     clientes.push(await crearContacto(c, { pais: 'ES', recargo: false, ...x, etiquetas: [...etiquetas], diasVencimiento: dias, esCliente: true, esProveedor: false, nombreComercial: null, email: null, telefono: null, formaPago: 'transferencia', iban: null, retencion: null, notas: null } satisfies DatosContacto))
@@ -98,6 +100,23 @@ export async function crearEjemplo(u: ContextoUsuario): Promise<string> {
   const v = (await obtenerFactura(c, devuelta))!
   await guardarBorrador(c, devuelta, esquemaBorrador.parse({ ...v, clase: undefined, notas: '', lineas: [{ ...v.lineas[0]!, cantidad: '-1' }] }))
   await emitirFactura(c, devuelta)
+  // Un presupuesto en marcha: aceptado, con su pedido y una primera entrega. Y otro esperando respuesta
+  const seriePresupuestos = (await listarSeries(c)).find((s) => s.clase === 'presupuesto')!.id
+  const presupuesto = async (cliente: number, hace: number, lineas: [number, string][]) => {
+    const id = await guardarPrevio(c, null, esquemaPrevio.parse({
+      clase: 'presupuesto', contactoId: clientes[cliente], serieId: seriePresupuestos, fecha: sumarDias(dia, -hace), fechaLimite: sumarDias(dia, 30 - hace), descuento: '0', preciosConIva: false, retencion: null, formaPago: 'transferencia', plazos: [{ dias: CLIENTES[cliente]!.dias, pct: '100' }], notas: '',
+      lineas: lineas.map(([p, cantidad]) => ({ productoId: productos[p], tipo: PRODUCTOS[p]!.tipo, concepto: PRODUCTOS[p]!.nombre, cantidad, precio: PRODUCTOS[p]!.precio, descuento: '0', iva: PRODUCTOS[p]!.iva })),
+    }))
+    await terminarPrevio(c, id)
+    return id
+  }
+  await presupuesto(2, 4, [[4, '3']])
+  const pedido = (await convertir(c, [await presupuesto(1, 8, [[0, '50'], [2, '10']])], 'pedido')).id
+  await terminarPrevio(c, pedido)
+  const albaran = (await convertir(c, [pedido], 'albaran')).id
+  const entrega = (await obtenerPrevio(c, albaran))!
+  await guardarPrevio(c, albaran, esquemaPrevio.parse({ ...entrega, notas: '', lineas: [{ ...entrega.lineas[0]!, cantidad: '20', origenId: entrega.lineas[0]!.origenId! }] }))
+  await terminarPrevio(c, albaran)
   return empresaId
 }
 

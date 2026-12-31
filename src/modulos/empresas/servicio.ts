@@ -8,6 +8,7 @@ import type { DatosEmpresa } from './esquema'
 /** Las rectificativas y las simplificadas llevan series aparte (RD 1619/2012). */
 const SERIES = [
   { nombre: 'Facturas', prefijo: 'F', clase: 'factura' }, { nombre: 'Facturas simplificadas', prefijo: 'S', clase: 'simplificada' }, { nombre: 'Rectificativas', prefijo: 'R', clase: 'rectificativa' },
+  { nombre: 'Presupuestos', prefijo: 'P', clase: 'presupuesto' }, { nombre: 'Proformas', prefijo: 'PF', clase: 'proforma' }, { nombre: 'Pedidos', prefijo: 'PD', clase: 'pedido' }, { nombre: 'Albaranes', prefijo: 'A', clase: 'albaran' },
 ] as const
 
 /** Crea la empresa y deja a quien la crea como administrador. */

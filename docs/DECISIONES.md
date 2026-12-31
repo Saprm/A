@@ -52,3 +52,11 @@
 | 31/12/2026 | El recargo de equivalencia se marca en la ficha del cliente y se aplica solo en líneas de producto | Artículos 156 y 161 de la Ley 37/1992. El 1,75 % del tabaco no se ofrece | Sí |
 | 31/12/2026 | El programa avisa si vendes fuera con IVA español, pero no lo cambia solo | Puede ser correcto, por ejemplo con un particular | Sí |
 | 31/12/2026 | PostgreSQL sin compilación de consultas (JIT) | Con 20.000 facturas tardaba más en compilar que en buscar | Sí |
+| 31/12/2026 | Presupuestos, proformas, pedidos y albaranes van en tablas aparte de las facturas | No llevan asiento ni registro y sí se pueden cambiar. Así nada de lo suyo debilita la protección de las facturas | Sí |
+| 31/12/2026 | Cada línea recuerda de qué línea sale, y de ahí se calcula lo servido y lo facturado | Permite entregar y facturar en parte, saltar pasos y no facturar dos veces | Sí |
+| 31/12/2026 | Lo que está en un borrador ya cuenta como pasado; servido y facturado, solo al entregar o emitir | Evita dos borradores de factura con lo mismo | Sí |
+| 31/12/2026 | Una proforma no gasta el presupuesto del que sale | Es solo una vista previa de la factura | Sí |
+| 31/12/2026 | El estado «visto» llega con el enlace para el cliente, en la fase 11 | Sin ese enlace no hay forma de saberlo | Sí |
+| 31/12/2026 | El número se da al terminar el borrador y se conserva al volver a abrirlo | El cliente ya lo conoce | Sí |
+| 31/12/2026 | Un presupuesto nuevo vale 30 días, y se puede cambiar o quitar | Es lo habitual | Sí |
+| 31/12/2026 | No se juntan albaranes de meses distintos ni con condiciones distintas | Artículo 13 del RD 1619/2012, y una factura solo tiene un descuento general y una retención | Sí |

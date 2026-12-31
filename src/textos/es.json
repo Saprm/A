@@ -40,10 +40,10 @@
     "ventas": "Ventas", "contactos": "Contactos", "productos": "Productos", "contabilidad": "Contabilidad", "nuevo": "Nuevo", "nuevaFactura": "Factura", "nuevoContacto": "Contacto",
     "nuevoProducto": "Producto o servicio", "principal": "Menú principal", "inicio": "Inicio", "ajustes": "Ajustes", "plegar": "Plegar el menú", "desplegar": "Desplegar el menú",
     "empresa": "Cambiar de empresa", "misEmpresas": "Ver todas las empresas", "nuevaEmpresa": "Crear una empresa", "cuenta": "Mi cuenta", "salir": "Cerrar sesión", "temaClaro": "Usar el tema claro",
-    "temaOscuro": "Usar el tema oscuro", "usuario": "Menú de {nombre}", "nuevoTique": "Tique"
+    "temaOscuro": "Usar el tema oscuro", "usuario": "Menú de {nombre}", "nuevoTique": "Tique", "nuevoPresupuesto": "Presupuesto", "nuevoPedido": "Pedido", "nuevoAlbaran": "Albarán"
   },
   "buscador": {
-    "abrir": "Buscar", "titulo": "Buscar en todo el programa", "campo": "Factura, contacto, NIF, producto, cuenta o pantalla", "facturas": "Factura", "contactos": "Contacto", "productos": "Producto",
+    "abrir": "Buscar", "titulo": "Buscar en todo el programa", "campo": "Documento, contacto, NIF, producto, cuenta o pantalla", "facturas": "Factura", "contactos": "Contacto", "productos": "Producto",
     "cuentas": "Cuenta", "acciones": "Crear", "buscando": "Buscando…", "vacio": "No hay nada con ese nombre.", "pantallas": "Pantallas", "empresas": "Cambiar a otra empresa"
   },
   "primerUso": {
@@ -118,7 +118,8 @@
     "productos_cambiar": "ha cambiado el producto", "cuentas_crear": "ha abierto la cuenta", "cuentas_cambiar": "ha cambiado la cuenta", "series_crear": "ha creado la serie",
     "series_cambiar": "ha cambiado la serie", "documentos_venta_crear": "ha creado un borrador de factura", "documentos_venta_cambiar": "ha cambiado la factura",
     "lineas_venta_crear": "ha añadido la línea", "lineas_venta_cambiar": "ha cambiado la línea", "lineas_venta_borrar": "ha quitado la línea", "cobros_crear": "ha registrado un cobro del",
-    "cobros_cambiar": "ha anulado el cobro del"
+    "cobros_cambiar": "ha anulado el cobro del", "documentos_previos_crear": "ha creado un borrador de", "documentos_previos_cambiar": "ha cambiado el documento",
+    "lineas_previas_crear": "ha añadido la línea", "lineas_previas_cambiar": "ha cambiado la línea", "lineas_previas_borrar": "ha quitado la línea"
   },
   "origenes": { "web": "Web", "movil": "Móvil", "tarea": "Tarea automática", "ia": "IA", "mcp": "MCP", "sistema": "Programa" },
   "campos": {
@@ -132,9 +133,10 @@
     "tipo_descuento": "Tipo de descuento", "precios_con_iva": "Precios con IVA incluido", "retencion_pct": "Retención (%)", "plazos": "Vencimientos", "base": "Base imponible", "cuota_iva": "IVA",
     "cuota_retencion": "Retención", "total": "Total", "desglose": "Desglose de IVA", "emisor": "Datos del emisor", "cliente": "Datos del cliente", "emitida_en": "Emitida", "orden": "Posición",
     "concepto": "Concepto", "cantidad": "Cantidad", "iva_pct": "IVA (%)", "importe": "Importe", "medio": "Dónde entró", "anulado_en": "Anulado", "contacto_id": "Contacto", "serie_id": "Serie",
-    "documento_id": "Factura", "producto_id": "Producto", "asiento_id": "Asiento", "asiento_anulacion_id": "Asiento de anulación", "pais": "País", "recargo": "Recargo de equivalencia",
+    "documento_id": "Documento", "producto_id": "Producto", "asiento_id": "Asiento", "asiento_anulacion_id": "Asiento de anulación", "pais": "País", "recargo": "Recargo de equivalencia",
     "clase": "Tipo de documento", "rectifica_id": "Factura que corrige", "motivo": "Motivo de la corrección", "tipo_factura": "Clave de factura", "con_recargo": "Con recargo de equivalencia",
-    "cuota_recargo": "Recargo", "tique_amplio": "Tiques de hasta 3.000 €"
+    "cuota_recargo": "Recargo", "tique_amplio": "Tiques de hasta 3.000 €", "fecha_limite": "Válido hasta o entrega prevista", "origen_id": "Sale de", "tomado": "Pasado a otro documento",
+    "servido": "Entregado", "facturado": "Facturado"
   },
   "copias": {
     "texto": "Cada copia guarda todas las empresas en un archivo cifrado. Se hace una al día, en cuanto el ordenador está encendido.", "hacer": "Hacer una copia ahora",
@@ -193,7 +195,7 @@
     "enPapelera": "Este contacto está en la papelera.",
     "ayuda": "Aquí guardas a quién vendes y a quién compras. Una misma persona o empresa puede ser las dos cosas. Ejemplo: si «Bar Lola SL» te paga siempre a 30 días, ponlo en su ficha y cada factura nueva saldrá con ese vencimiento.",
     "pais": "País", "recargo": "Está en recargo de equivalencia", "recargoAyuda": "Solo tiendas que venden al público y no son sociedades. Te lo dirá el propio cliente.",
-    "nifFuera": "En la Unión Europea, su NIF-IVA. En otros países, su número fiscal o su pasaporte."
+    "nifFuera": "En la Unión Europea, su NIF-IVA. En otros países, su número fiscal o su pasaporte.", "previos": "Presupuestos, pedidos y albaranes"
   },
   "productos": {
     "titulo": "Productos y servicios", "texto": "Lo que vendes, con su precio y su IVA.", "nuevo": "Nuevo producto o servicio", "crear": "Crear", "creando": "Creando…",
@@ -214,7 +216,7 @@
     "formaPago": "Forma de pago", "detalle": "{cantidad} × {precio} €, IVA {iva} %", "detalleDto": "{cantidad} × {precio} €, descuento {dto} %, IVA {iva} %", "lineas": "Líneas", "concepto": "Concepto",
     "conceptoAyuda": "Escribe el concepto o busca un producto", "cantidad": "Cantidad", "precio": "Precio", "descuento": "Dto. %", "iva": "IVA", "importe": "Importe", "anadirLinea": "Añadir línea",
     "quitarLinea": "Quitar la línea {n}", "linea": "Línea {n}", "tipoLinea": "Tipo", "tipoDescuento": "Tipo de descuento", "sinDescuento": "Antes de descuentos", "opciones": "Más opciones",
-    "descuentoGlobal": "Descuento en toda la factura (%)", "preciosConIva": "Los precios ya llevan el IVA", "notas": "Notas para el cliente", "notasAyuda": "Aparecen en la factura.",
+    "descuentoGlobal": "Descuento en toda la factura (%)", "preciosConIva": "Los precios ya llevan el IVA", "notas": "Notas para el cliente", "notasAyuda": "Aparecen en el documento.",
     "vencimientos": "Vencimientos", "plazoDias": "Días desde la factura", "plazoPct": "Porcentaje", "anadirPlazo": "Añadir vencimiento", "quitarPlazo": "Quitar el vencimiento {n}",
     "plazo": "Vencimiento {n}", "suma": "Suma", "base": "Base imponible", "baseDe": "Base al {iva}", "cuotaDe": "Cuota de {iva}", "retencionDe": "Retención {pct} %", "totalPagar": "Total",
     "emitir": "Emitir", "emitiendo": "Emitiendo…", "emitirTitulo": "¿Emitir la factura?",
@@ -233,7 +235,7 @@
     "cliente": "Elegir un cliente.", "clienteDatos": "Completar el NIF y el domicilio del cliente.", "empresaDatos": "Completar el NIF y el domicilio de tu empresa.",
     "lineas": "Añadir al menos una línea.", "conceptos": "Escribir el concepto de todas las líneas.", "total": "Que el total sea mayor que cero.", "fechaFutura": "Poner una fecha que no sea futura.",
     "fechaAnterior": "Poner una fecha igual o posterior al {fecha}, que es la de la última factura emitida en esta serie. La ley pide que números y fechas vayan en el mismo orden.",
-    "impuesto": "Elegir un IVA que esté vigente en la fecha de la factura.", "fechaOperacion": "Que la fecha de la operación no sea posterior a la de la factura.", "completar": "Completar",
+    "impuesto": "Elegir un IVA que esté vigente en la fecha del documento.", "fechaOperacion": "Que la fecha de la operación no sea posterior a la de la factura.", "completar": "Completar",
     "nifIva": "Para usar un IVA de la Unión Europea, el cliente tiene que ser una empresa o autónomo de otro país de la Unión, con su NIF-IVA. Revisa su ficha o cambia el IVA.",
     "fueraUe": "Ese IVA es para clientes de fuera de la Unión Europea, o de Canarias, Ceuta o Melilla. Revisa su ficha o cambia el IVA.",
     "soloProductos": "«Entrega a la UE» y «Exportación» solo valen en líneas de tipo producto.",
@@ -241,7 +243,7 @@
     "ivaTique": "En un tique solo se puede usar el IVA normal o el exento. Para lo demás hace falta una factura completa.", "totalCero": "Que la corrección cambie algo: ahora suma cero.",
     "rectificaDemasiado": "Restar como mucho lo que facturaste. Con algún IVA estás quitando más de lo que queda en la factura.",
     "rectificaFecha": "Poner una fecha igual o posterior al {original}, que es la de la factura que corriges.",
-    "rectificaTarde": "La factura es del {original} y solo se puede corregir durante cuatro años."
+    "rectificaTarde": "La factura es del {original} y solo se puede corregir durante cuatro años.", "fechaLimite": "Que la fecha límite no sea anterior a la del documento."
   },
   "descuentos": { "comercial": "Descuento comercial", "pronto_pago": "Descuento por pronto pago", "rappel": "Rappel por volumen", "promocion": "Descuento por promoción", "otro": "Otro descuento" },
   "cobros": {
@@ -350,11 +352,11 @@
     "ivaIncluido": "Los precios y los importes de las líneas llevan el IVA incluido.", "simplificada": "Factura simplificada {codigo}", "rectificativa": "Factura rectificativa {codigo}",
     "nifIva": "NIF-IVA", "identificador": "Identificación fiscal", "rectifica": "Rectifica la factura {codigo}, del {fecha}", "rectificaMotivo": "Motivo: {motivo}", "noSujeta": "No sujeta",
     "recargo": "Recargo de equivalencia {pct} %", "totalRectificado": "Total rectificado", "lineasNegativas": "Los importes son la diferencia respecto a la factura rectificada.",
-    "inversionCorta": "Inversión s. p."
+    "inversionCorta": "Inversión s. p.", "noEsFactura": "Este documento no es una factura.", "firma": "Recibido por (nombre, fecha y firma):"
   },
   "noEncontrado": { "titulo": "Esta pantalla no existe o no tienes acceso", "texto": "Puede que la dirección esté mal escrita o que la empresa esté en la papelera.", "boton": "Ir al inicio" },
   "fallo": { "titulo": "Esta pantalla ha fallado", "texto": "Tus datos guardados no se han perdido. Vuelve a intentarlo. Si sigue igual, cuéntaselo a Claude.", "boton": "Volver a intentarlo" },
-  "clases": { "factura": "Factura", "simplificada": "Tique", "rectificativa": "Rectificativa" },
+  "clases": { "factura": "Factura", "simplificada": "Tique", "rectificativa": "Rectificativa", "presupuesto": "Presupuesto", "proforma": "Proforma", "pedido": "Pedido", "albaran": "Albarán" },
   "motivos": {
     "devolucion": "Devolución", "descuento": "Descuento posterior", "pronto_pago": "Descuento por pronto pago", "rappel": "Rappel por volumen", "error": "Error en precio o cantidad",
     "impuesto": "IVA equivocado", "datos": "Datos del cliente equivocados"
@@ -379,5 +381,55 @@
     "anular": "Anular la devolución de {importe}", "anularTitulo": "¿Anular la devolución de {importe}?",
     "anularTexto": "El cliente volverá a tener ese importe a su favor. El asiento se conserva y se añade el contrario."
   },
-  "clasesSerie": { "factura": "Facturas", "simplificada": "Tiques", "rectificativa": "Rectificativas" }
+  "clasesSerie": {
+    "factura": "Facturas", "simplificada": "Tiques", "rectificativa": "Rectificativas", "presupuesto": "Presupuestos", "proforma": "Proformas", "pedido": "Pedidos", "albaran": "Albaranes"
+  },
+  "previos": {
+    "noExiste": "Este documento ya no existe.", "noEsBorrador": "Este documento ya no es un borrador. Pulsa «Cambiar» para volver a abrirlo.",
+    "yaPasado": "No se puede recuperar: lo que lleva ya está en otro documento.", "pasoImposible": "Ese paso ya no se puede dar. Vuelve a abrir el documento para ver cómo está.",
+    "yaUsado": "Ya has hecho otro documento a partir de este ({codigo}). Cámbialo allí, o haz un duplicado.", "unBorrador": "un borrador", "elige": "Elige al menos uno.",
+    "soloAlbaranes": "Solo se pueden juntar albaranes.", "otroCliente": "Para juntarlos, todos los albaranes tienen que ser del mismo cliente.",
+    "otroMes": "La ley solo deja juntar en una factura entregas del mismo mes. Haz una factura por cada mes.",
+    "otrasCondiciones": "No se pueden juntar porque tienen distinto descuento, retención o forma de poner los precios. Haz una factura con cada uno.",
+    "nadaPendiente": "Ya no queda nada por pasar: todo está en otro documento.", "referencia": "Según {documentos}.", "referenciaUno": "{clase} {codigo} del {fecha}", "entrega": "Entrega prevista",
+    "valido": "Válido hasta", "secciones": "Documentos de venta", "vieneDe": "Viene de", "parcial": "Si ahora pasas solo una parte, baja las cantidades o quita líneas: el resto queda pendiente.",
+    "faltaTitulo": "Antes falta:", "otroPaso": "Otro paso", "elegir": "Elegir", "elegirUno": "Elegir {codigo}", "unElegido": "1 albarán elegido", "elegidos": "{n} albaranes elegidos",
+    "juntar": "Hacer una factura con todos", "suma": "Suma", "borradorDe": "Borrador: {nombre}", "borradorTexto": "Se guarda solo mientras escribes.", "sinPrecios": "PDF sin precios",
+    "entregadoDe": "Entregado {n} de {de}", "facturadoDe": "Facturado {n} de {de}", "facturadoParte": "Facturado en parte", "derivados": "Documentos que han salido de aquí",
+    "enBorrador": "en borrador", "facturarAntes": "Esta entrega hay que facturarla antes del {fecha}.",
+    "facturarParticular": "Tu cliente es un particular. La factura se hace en el momento de la entrega.", "descuentoGlobal": "Descuento en todo el documento (%)",
+    "eliminarTexto": "Podrás recuperarlo desde la papelera de esta misma lista."
+  },
+  "terminar": { "presupuesto": "Dar por enviado", "proforma": "Dar por enviada", "pedido": "Confirmar el pedido", "albaran": "Dar por entregado" },
+  "terminarTitulo": { "presupuesto": "¿Dar el presupuesto por enviado?", "proforma": "¿Dar la proforma por enviada?", "pedido": "¿Confirmar el pedido?", "albaran": "¿Dar el albarán por entregado?" },
+  "terminarTexto": {
+    "presupuesto": "Recibe su número. Después descarga el PDF y envíaselo tú al cliente. Podrás volver a cambiarlo.",
+    "proforma": "Recibe su número. Después descarga el PDF y envíaselo tú al cliente. Podrás volver a cambiarla.",
+    "pedido": "Recibe su número y queda pendiente de entregar. Podrás volver a cambiarlo.", "albaran": "Recibe su número y queda pendiente de facturar. Podrás volver a cambiarlo."
+  },
+  "listoPrevio": {
+    "presupuesto": "Presupuesto {codigo} listo. Descarga el PDF para enviárselo al cliente.", "proforma": "Proforma {codigo} lista. Descarga el PDF para enviársela al cliente.",
+    "pedido": "Pedido {codigo} confirmado. Cuando entregues algo, haz el albarán.", "albaran": "Albarán {codigo} entregado. Ya puedes hacer la factura."
+  },
+  "nuevoPrevio": { "presupuesto": "Nuevo presupuesto", "proforma": "Nueva proforma", "pedido": "Nuevo pedido", "albaran": "Nuevo albarán" },
+  "vacioPrevio": { "presupuesto": "Aún no hay presupuestos", "proforma": "Aún no hay proformas", "pedido": "Aún no hay pedidos", "albaran": "Aún no hay albaranes" },
+  "textoPrevio": {
+    "presupuesto": "Lo que ofreces a tus clientes, antes de que digan que sí.", "proforma": "El detalle de una venta antes de hacer la factura.",
+    "pedido": "Lo que te han encargado y lo que falta por entregar.", "albaran": "Lo que has entregado y lo que falta por facturar."
+  },
+  "ayudaPrevio": {
+    "presupuesto": "Un presupuesto dice al cliente qué harás y cuánto costará. No es una factura ni cambia tu contabilidad. Ejemplo: presupuestas 10 sillas; cuando el cliente acepta, lo pasas a pedido o directamente a factura sin volver a escribir nada.",
+    "proforma": "Una proforma enseña cómo será la factura, por ejemplo para que el cliente pague por adelantado. No es una factura ni cambia tu contabilidad. Ejemplo: envías la proforma, el cliente paga y entonces haces la factura.",
+    "pedido": "Un pedido apunta lo que te han encargado. Puedes entregarlo en varias veces. Ejemplo: te piden 10 sillas, hoy entregas 4 con un albarán y el pedido recuerda que faltan 6.",
+    "albaran": "Un albarán acompaña a lo que entregas y lo firma quien lo recibe. Después se factura. Ejemplo: haces tres entregas en el mes al mismo cliente, marcas los tres albaranes y sale una sola factura."
+  },
+  "preguntaPrevio": { "presupuesto": "¿Qué ha dicho el cliente?", "proforma": "¿Hay que corregirla?", "pedido": "¿Ha cambiado algo?", "albaran": "¿Hay que corregirlo?" },
+  "pasosPrevio": {
+    "borrador": "Cambiar", "enviado": "Aún no ha contestado", "aceptado": "Lo ha aceptado", "rechazado": "Lo ha rechazado", "cancelado": "Cancelar el pedido", "confirmado": "Volver a confirmarlo"
+  },
+  "pasarA": { "presupuesto": "Hacer el presupuesto", "proforma": "Hacer una proforma", "pedido": "Hacer el pedido", "albaran": "Hacer el albarán", "factura": "Hacer la factura" },
+  "situacionesPrevio": {
+    "borrador": "Borrador", "enviado": "Enviado", "aceptado": "Aceptado", "rechazado": "Rechazado", "caducado": "Caducado", "facturado": "Facturado", "confirmado": "Confirmado",
+    "servido_parte": "Servido en parte", "servido": "Servido", "cancelado": "Cancelado", "entregado": "Entregado"
+  }
 }

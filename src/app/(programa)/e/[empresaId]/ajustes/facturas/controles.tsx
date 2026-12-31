@@ -5,7 +5,7 @@ import { Dialogo } from '@/componentes/dialogo'
 import { Formulario, type Resultado } from '@/componentes/formulario'
 import { Girando } from '@/componentes/movimiento'
 import { Aviso, Boton, Campo, cx, estiloBoton, estiloEntrada } from '@/componentes/ui'
-import { CLASES_FACTURA } from '@/modulos/ventas/tipos'
+import { CLASES_SERIE } from '@/modulos/ventas/tipos'
 import { COLORES } from '@/modulos/ventas/colores'
 import { t } from '@/textos'
 import { anadirSerie, comprobar, guardarAspecto, tocarSerie } from './acciones'
@@ -71,7 +71,7 @@ export function AnadirSerie({ empresaId, anio }: { empresaId: string; anio: stri
     <Dialogo titulo={t('series.nueva')} abierto={abierto} alCambiar={setAbierto} disparador={<Boton><Plus size={16} aria-hidden />{t('series.nueva')}</Boton>}>
       <Formulario accion={anadirSerie.bind(null, empresaId)} boton={t('series.guardar')} alTerminar={() => setAbierto(false)}>
         {(r) => <>
-          <Campo nombre="clase" etiqueta={t('series.clase')} defaultValue={r.valores?.clase}>{CLASES_FACTURA.map((c) => <option key={c} value={c}>{t(`clasesSerie.${c}`)}</option>)}</Campo>
+          <Campo nombre="clase" etiqueta={t('series.clase')} defaultValue={r.valores?.clase}>{CLASES_SERIE.map((c) => <option key={c} value={c}>{t(`clasesSerie.${c}`)}</option>)}</Campo>
           <Campo nombre="nombre" etiqueta={t('series.nombre')} autoComplete="off" defaultValue={r.valores?.nombre} error={r.errores?.nombre} />
           <Campo nombre="prefijo" etiqueta={t('series.prefijo')} ayuda={t('series.prefijoAyuda', { anio })} maxLength={5} autoComplete="off" defaultValue={r.valores?.prefijo} error={r.errores?.prefijo} />
         </>}

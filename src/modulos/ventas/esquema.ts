@@ -9,7 +9,7 @@ const cifra = (error: string, min: number, max: number, decimales: number) => z.
   if (!n || n.lt(min) || n.gt(max) || n.decimalPlaces() > decimales) { ctx.addIssue({ code: 'custom', message: error }); return z.NEVER }
   return n.toString()
 })
-const fecha = z.string().refine(esFecha, t('errores.fecha'))
+export const fecha = z.string().refine(esFecha, t('errores.fecha'))
 const tipoDescuento = z.enum(TIPOS_DESCUENTO).nullish()
 const uuid = z.uuid().nullable()
 
@@ -25,6 +25,7 @@ export const esquemaBorrador = z.object({
   lineas: z.array(z.object({
     productoId: uuid, tipo: z.enum(TIPOS_PRODUCTO), concepto: z.string().trim().max(1000, t('errores.largo', { max: 1000 })),
     cantidad: cifra(t('errores.cantidad'), -1e7, 1e7, 6), precio: cifra(t('errores.precioLinea'), -1e8, 1e8, 6), descuento: cifra(t('errores.porcentaje'), 0, 100, 2), tipoDescuento, iva: z.string().max(20),
+    /** Línea del presupuesto, pedido o albarán de la que sale. */ origenId: uuid.optional(),
   })).max(300, t('errores.muchasLineas')),
 })
 export type EntradaBorrador = z.input<typeof esquemaBorrador>

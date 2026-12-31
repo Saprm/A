@@ -1,28 +1,27 @@
 import { Copy, Download, Lock } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Desglose, Persona, TablaLineas } from '@/componentes/documento'
 import { AsientoTabla } from '@/componentes/asiento'
 import { Dato } from '@/componentes/listado'
 import { Titulo } from '@/componentes/pagina'
 import { Estado } from '@/componentes/situacion'
+import { VieneDe } from '@/componentes/enlaces'
 import { Aviso, cx, estiloBoton, Panel, Pildora } from '@/componentes/ui'
 import type { Contexto } from '@/db/conexion'
 import { explicar } from '@/modulos/contabilidad/porque'
 import { asientosDeDocumento, datosPorque } from '@/modulos/contabilidad/servicio'
-import { euros, importe, numero, paraEditar, aEuros } from '@/modulos/dinero/calculo'
+import { aEuros, euros, paraEditar } from '@/modulos/dinero/calculo'
 import { fecha, hoy } from '@/modulos/dinero/fechas'
 import { puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
 import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
-import { PAISES } from '@/modulos/paises'
 import { textoFalta } from '@/modulos/ventas/faltas'
 import { situacion } from '@/modulos/ventas/calculo'
 import { obtenerFactura, type Factura } from '@/modulos/ventas/servicio'
-import { descuentosDe } from '@/modulos/ventas/textos'
-import type { Fiscal } from '@/modulos/ventas/tipos'
 import { fechaHora, t } from '@/textos'
 import { AnularCobro, Cobrar, Corregir } from '../controles'
 import { Editor } from '../editor'
-import { paraEditor, preparar } from '../preparar'
+import { aEditar, paraEditor, preparar } from '../preparar'
 
 export const metadata = { title: t('ventas.titulo') }
 
@@ -36,26 +35,20 @@ export default async function PaginaFactura({ params, searchParams }: { params: 
     return (
       <div className="entrada flex flex-col gap-5">
         <Titulo titulo={f.original ? t('rectificar.borrador', { codigo: f.original.codigo }) : t(f.clase === 'simplificada' ? 'ventas.borradorTique' : 'ventas.borrador')} texto={t(f.original ? 'rectificar.borradorTexto' : 'ventas.borradorTexto')} ayuda={t('ventas.ayuda')} />
+        <VieneDe origenes={f.origenes} empresaId={empresaId} aviso />
         <Editor clase={f.clase} fechaImpuestos={f.original?.fecha} empresaId={empresaId} id={f.id} cliente={f.contacto && { ...paraEditor(f.contacto), ...(f.original ? { nombre: f.cliente?.razonSocial ?? '', recargo: f.conRecargo } : {}) }} series={series} impuestos={impuestos} administra={puedeTodo(rol, 'ajustes')}
           faltas={f.faltas.map((cual) => ({ cual, texto: textoFalta(cual, f) }))}
-          inicial={{
-            contactoId: f.contactoId, serieId: f.serieId, fecha: f.fecha, fechaOperacion: f.fechaOperacion, descuento: Number(f.descuento) ? paraEditar(f.descuento) : '', tipoDescuento: f.tipoDescuento, preciosConIva: f.preciosConIva, retencion: f.retencion, formaPago: f.formaPago,
-            plazos: f.plazos.map((p) => ({ ...p, pct: paraEditar(p.pct) })), notas: f.notas ?? '',
-            lineas: f.lineas.map((l) => ({ productoId: l.productoId, tipo: l.tipo, concepto: l.concepto, cantidad: paraEditar(l.cantidad), precio: paraEditar(l.precio, 2), descuento: Number(l.descuento) ? paraEditar(l.descuento) : '', tipoDescuento: l.tipoDescuento, iva: l.iva })),
-          }} />
+          inicial={aEditar(f)} />
       </div>
     )
   }
   return <Ficha f={f} empresaId={empresaId} contexto={contexto} cambia={cambia} contable={puedeVer(rol, 'contabilidad')} recien={(await searchParams).emitida === 'si'} />
 }
 
-const Persona = ({ p }: { p: Fiscal }) => <>{p.razonSocial}<span className="block text-suave">{p.nif}</span><span className="block text-suave">{[p.direccion, `${p.codigoPostal ?? ''} ${p.municipio ?? ''}`.trim(), p.pais && p.pais !== 'ES' ? PAISES[p.pais] : null].filter(Boolean).join(', ')}</span></>
-
 async function Ficha({ f, empresaId, contexto, cambia, contable, recien }: { f: Factura; empresaId: string; contexto: Contexto; cambia: boolean; contable: boolean; recien: boolean }) {
   const dia = hoy(), s = situacion(f, dia)
   const [asientos, datos] = contable && f.estado === 'emitida' ? await Promise.all([asientosDeDocumento(contexto, f.id), datosPorque(contexto, [f.id])]) : [[], null]
   const base = `/e/${empresaId}/ventas/facturas`, corrige = f.clase === 'rectificativa', debe = f.pendiente < 0n ? -f.pendiente : f.pendiente
-  const celdas = 'py-2 pl-3 text-right first:pl-0 first:text-left align-top'
   return (
     <div className="entrada flex flex-col gap-5">
       <Titulo titulo={f.codigo ? t(f.clase === 'factura' ? 'ventas.factura' : `pdf.${f.clase}`, { codigo: f.codigo }) : t('ventas.borrador')} ayuda={t('ventas.ayuda')}>
@@ -72,14 +65,10 @@ async function Ficha({ f, empresaId, contexto, cambia, contable, recien }: { f: 
             <dl className="grid gap-4 sm:grid-cols-3">
               <Dato nombre={t('ventas.cliente')}>{f.cliente ? <Persona p={f.cliente} /> : t('ventas.sinIdentificar')}</Dato><Dato nombre={t('ventas.fecha')}>{fecha(f.fecha)}</Dato><Dato nombre={t('ventas.formaPago')}>{t(`formasPago.${f.formaPago}`)}</Dato>
               {f.original && <><Dato nombre={t('rectificar.corrige')}><Link href={`${base}/${f.original.id}`} className="font-semibold text-principal underline">{f.original.codigo}</Link></Dato><Dato nombre={t('rectificar.motivoCorto')}>{t(`motivos.${f.motivo!}`)}</Dato></>}
+              {f.origenes.length > 0 && <Dato nombre={t('previos.vieneDe')}><VieneDe origenes={f.origenes} empresaId={empresaId} /></Dato>}
               {f.fechaOperacion && <Dato nombre={t('ventas.fechaOperacion')}>{fecha(f.fechaOperacion)}</Dato>}{f.notas && <Dato nombre={t('ventas.notas')}>{f.notas}</Dato>}
             </dl>
-            <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label={t('ventas.lineas')}>
-              <table className="w-full">
-                <thead className="text-sm text-suave"><tr>{[t('ventas.concepto'), t('ventas.cantidad'), t('ventas.precio'), t('ventas.descuento'), t('ventas.iva'), t('ventas.importe')].map((x, i) => <th key={x} scope="col" className={cx(celdas, i > 0 && i < 5 && 'max-sm:hidden', 'border-b border-linea font-medium whitespace-nowrap')}>{x}</th>)}</tr></thead>
-                <tbody className="divide-y divide-linea">{f.lineas.map((l) => <tr key={l.id}><td className={cx(celdas, 'break-words whitespace-pre-line sm:min-w-40')}>{l.concepto}<span className="block text-sm text-suave sm:hidden">{t(Number(l.descuento) ? 'ventas.detalleDto' : 'ventas.detalle', { cantidad: numero(l.cantidad), precio: numero(l.precio, 2), dto: numero(l.descuento), iva: numero(l.ivaPct) })}</span></td><td className={cx(celdas, 'max-sm:hidden')}>{numero(l.cantidad)}</td><td className={cx(celdas, 'max-sm:hidden')}>{numero(l.precio, 2)}</td><td className={cx(celdas, 'max-sm:hidden')}>{Number(l.descuento) ? `${numero(l.descuento)} %` : ''}</td><td className={cx(celdas, 'whitespace-nowrap max-sm:hidden')}>{numero(l.ivaPct)} %</td><td className={celdas}>{importe(l.importe)}</td></tr>)}</tbody>
-              </table>
-            </div>
+            <TablaLineas lineas={f.lineas} />
           </Panel>
           {asientos.length > 0 && (
             <section aria-labelledby="titulo-asientos" className="flex flex-col gap-3">
@@ -96,9 +85,7 @@ async function Ficha({ f, empresaId, contexto, cambia, contable, recien }: { f: 
             {f.estado === 'emitida' && !corrige && <p className="mt-2 text-sm tabular-nums">{t(f.pendiente < 0n ? 'situaciones.devolver' : 'ventas.pendiente')}: <strong>{euros(debe)}</strong></p>}
           </section>
           <Panel>
-            <dl className="flex flex-col gap-1.5 tabular-nums">{([
-              ...descuentosDe(f), ...f.desglose.flatMap((g) => [[t('ventas.baseDe', { iva: g.nombre }), BigInt(g.base)], ...(g.mencion ? [] : [[g.nombre, BigInt(g.cuota)]]), ...(g.recargo ? [[t('ventas.recargo', { pct: numero(g.recargoPct!) }), BigInt(g.recargo)]] : [])]), ...(f.cuotaRetencion ? [[t('ventas.retencionDe', { pct: numero(f.retencionPct) }), -f.cuotaRetencion]] : []),
-            ] as [string, bigint][]).map(([k, v], i) => <div key={i} className="flex justify-between gap-4"><dt className="text-suave">{k}</dt><dd>{euros(v)}</dd></div>)}</dl>
+            <Desglose d={f} />
             {f.vencimientos.length > 0 && !corrige && <><h3 className="mt-4 mb-1 font-semibold">{t('ventas.vencimientos')}</h3>
               <ul className="tabular-nums">{f.vencimientos.map((v, i) => <li key={i} className="flex justify-between gap-4 py-0.5"><span>{fecha(v.fecha)}</span><span className={v.pendiente ? '' : 'text-suave'}>{v.pendiente ? euros(v.pendiente) : t(corrige || f.rectificado ? 'rectificar.nada' : 'situaciones.cobrada')}</span></li>)}</ul></>}
           </Panel>

@@ -2,7 +2,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import type { Accion, Resultado } from '@/componentes/formulario'
-import { CLASES_FACTURA } from '@/modulos/ventas/tipos'
+import { CLASES_SERIE } from '@/modulos/ventas/tipos'
 import { COLORES } from '@/modulos/ventas/colores'
 import { editarFacturacion } from '@/modulos/empresas/servicio'
 import { comprobarCadena } from '@/modulos/facturacion/servicio'
@@ -38,7 +38,7 @@ export async function guardarAspecto(empresaId: string, ...[, datos]: Parameters
   return r
 }
 
-const serie = z.object({ clase: z.enum(CLASES_FACTURA),  nombre: z.string().trim().min(1, t('errores.nombre')).max(60, t('errores.largo', { max: 60 })), prefijo: z.string().trim().toUpperCase().regex(/^[A-Z]{1,5}$/, t('errores.prefijo')) })
+const serie = z.object({ clase: z.enum(CLASES_SERIE), nombre: z.string().trim().min(1, t('errores.nombre')).max(60, t('errores.largo', { max: 60 })), prefijo: z.string().trim().toUpperCase().regex(/^[A-Z]{1,5}$/, t('errores.prefijo')) })
 
 export async function anadirSerie(empresaId: string, ...[, datos]: Parameters<Accion>): ReturnType<Accion> {
   const { contexto } = await exigirAjustes(empresaId)

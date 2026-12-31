@@ -1,3 +1,5 @@
+import { CLASES_PREVIO } from '../previos/tipos'
+
 // Aparte del esquema de la base de datos, para poder usarlos en el navegador
 export const TIPOS_CONTACTO = ['empresa', 'autonomo', 'particular'] as const
 export const TIPOS_PRODUCTO = ['producto', 'servicio'] as const
@@ -9,6 +11,8 @@ export type TipoDescuento = (typeof TIPOS_DESCUENTO)[number]
 /** Facturas de verdad: con número, asiento y registro. Una vez emitidas no se tocan. */
 export const CLASES_FACTURA = ['factura', 'simplificada', 'rectificativa'] as const
 export type ClaseFactura = (typeof CLASES_FACTURA)[number]
+export const CLASES_SERIE = [...CLASES_FACTURA, ...CLASES_PREVIO] as const
+export type ClaseSerie = (typeof CLASES_SERIE)[number]
 /** Por qué se corrige una factura. Decide la cuenta del asiento y la clave del registro. */
 export const MOTIVOS = ['devolucion', 'descuento', 'pronto_pago', 'rappel', 'error', 'impuesto', 'datos'] as const
 export type Motivo = (typeof MOTIVOS)[number]

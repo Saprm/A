@@ -2,8 +2,9 @@ import { sql } from 'drizzle-orm'
 import {
   bigint, bigserial, boolean, check, date, foreignKey, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, unique, uuid,
 } from 'drizzle-orm/pg-core'
-import { CLASES_FACTURA, FORMAS_PAGO, MEDIOS_COBRO, MOTIVOS, TIPOS_CONTACTO, TIPOS_DESCUENTO, TIPOS_PRODUCTO } from '../modulos/ventas/tipos'
+import { CLASES_FACTURA, CLASES_SERIE, FORMAS_PAGO, MEDIOS_COBRO, MOTIVOS, TIPOS_CONTACTO, TIPOS_DESCUENTO, TIPOS_PRODUCTO } from '../modulos/ventas/tipos'
 import type { Fiscal, GrupoIva } from '../modulos/ventas/tipos'
+import { AVANCES, CLASES_PREVIO, ESTADOS_PREVIO } from '../modulos/previos/tipos'
 import { empresas } from './esquema'
 
 const lista = (valores: readonly string[]) => sql.raw(valores.map((v) => `'${v}'`).join(', '))
@@ -174,7 +175,7 @@ export const series = pgTable('series', {
   empresaId: empresaId(),
   nombre: text('nombre').notNull(),
   /** Rectificativas y simplificadas llevan series aparte (RD 1619/2012, artículos 6 y 7). */
-  clase: text('clase', { enum: CLASES_FACTURA }).notNull().default('factura'),
+  clase: text('clase', { enum: CLASES_SERIE }).notNull().default('factura'),
   /** Delante del año: con «F», las facturas de 2027 son F27-0001, F27-0002... */
   prefijo: text('prefijo').notNull(),
   predeterminada: boolean('predeterminada').notNull().default(false),
@@ -185,7 +186,7 @@ export const series = pgTable('series', {
 }, (t) => [
   unique('series_de_empresa').on(t.empresaId, t.id),
   unique('series_prefijo').on(t.empresaId, t.prefijo),
-  check('series_clase', sql`${t.clase} in (${lista(CLASES_FACTURA)})`),
+  check('series_clase', sql`${t.clase} in (${lista(CLASES_SERIE)})`),
   check('series_forma', sql`${t.prefijo} ~ '^[A-Z]{1,5}$'`),
 ])
 
@@ -270,10 +271,99 @@ export const lineasVenta = pgTable('lineas_venta', {
   iva: text('iva').notNull(),
   ivaPct: porcentaje('iva_pct').notNull(),
   importe: centimos('importe').notNull(),
+  /** Línea del presupuesto, pedido o albarán de la que sale. */
+  origenId: uuid('origen_id'),
 }, (t) => [
   index('lineas_documento').on(t.documentoId),
   foreignKey({ name: 'lineas_de_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
+  index('lineas_origen').on(t.origenId),
+  foreignKey({ name: 'lineas_de_origen', columns: [t.empresaId, t.origenId], foreignColumns: [lineasPrevias.empresaId, lineasPrevias.id] }),
   foreignKey({ name: 'lineas_producto', columns: [t.empresaId, t.productoId], foreignColumns: [productos.empresaId, productos.id] }),
+])
+
+// ─── Presupuestos, proformas, pedidos y albaranes ───
+
+const avance = (n: string) => text(n, { enum: AVANCES }).notNull().default('nada')
+
+/** Ninguno es una factura: no llevan asiento ni registro, y se pueden volver a abrir mientras nada salga de ellos. */
+export const documentosPrevios = pgTable('documentos_previos', {
+  id: id(),
+  empresaId: empresaId(),
+  clase: text('clase', { enum: CLASES_PREVIO }).notNull(),
+  estado: text('estado', { enum: ESTADOS_PREVIO }).notNull().default('borrador'),
+  serieId: uuid('serie_id').notNull(),
+  /** Se asigna al terminar el borrador, y se conserva aunque se vuelva a abrir. */
+  codigo: text('codigo'),
+  fecha: date('fecha').notNull(),
+  /** Presupuesto y proforma: hasta cuándo valen. Pedido: entrega prevista. */
+  fechaLimite: date('fecha_limite'),
+  contactoId: uuid('contacto_id'),
+  descuento: porcentaje('descuento').notNull().default('0'),
+  tipoDescuento: text('tipo_descuento', { enum: TIPOS_DESCUENTO }),
+  preciosConIva: boolean('precios_con_iva').notNull().default(false),
+  retencion: text('retencion'),
+  retencionPct: porcentaje('retencion_pct').notNull().default('0'),
+  formaPago: text('forma_pago', { enum: FORMAS_PAGO }).notNull().default('transferencia'),
+  plazos: jsonb('plazos').$type<{ dias: number; pct: string }[]>().notNull().default([{ dias: 0, pct: '100' }]),
+  notas: text('notas'),
+  base: centimos('base').notNull().default(sql`0`),
+  cuotaIva: centimos('cuota_iva').notNull().default(sql`0`),
+  cuotaRetencion: centimos('cuota_retencion').notNull().default(sql`0`),
+  conRecargo: boolean('con_recargo').notNull().default(false),
+  cuotaRecargo: centimos('cuota_recargo').notNull().default(sql`0`),
+  total: centimos('total').notNull().default(sql`0`),
+  /** Copia de lo que se le dio al cliente. Vacía en borrador. */
+  desglose: jsonb('desglose').$type<GrupoIva[]>(),
+  emisor: jsonb('emisor').$type<Fiscal>(),
+  cliente: jsonb('cliente').$type<Fiscal>(),
+  /** Resumen de sus líneas: pasado a otro documento, entregado y facturado. */
+  tomado: avance('tomado'),
+  servido: avance('servido'),
+  facturado: avance('facturado'),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+  eliminadoEn: eliminadoEn(),
+}, (t) => [
+  unique('previos_de_empresa').on(t.empresaId, t.id),
+  unique('previos_codigo').on(t.empresaId, t.codigo),
+  index('previos_fecha').on(t.empresaId, t.clase, t.fecha),
+  index('previos_contacto').on(t.empresaId, t.contactoId),
+  foreignKey({ name: 'previos_serie', columns: [t.empresaId, t.serieId], foreignColumns: [series.empresaId, series.id] }),
+  foreignKey({ name: 'previos_contacto_fk', columns: [t.empresaId, t.contactoId], foreignColumns: [contactos.empresaId, contactos.id] }),
+  check('previos_clase', sql`${t.clase} in (${lista(CLASES_PREVIO)})`),
+  check('previos_estado', sql`${t.estado} = 'borrador' or (num_nulls(${t.codigo}, ${t.contactoId}, ${t.cliente}, ${t.emisor}, ${t.desglose}) = 0 and ${t.eliminadoEn} is null and case ${t.clase}
+    when 'presupuesto' then ${t.estado} in ('enviado', 'aceptado', 'rechazado') when 'proforma' then ${t.estado} = 'enviado' when 'pedido' then ${t.estado} in ('confirmado', 'cancelado') else ${t.estado} = 'entregado' end)`),
+  check('previos_total', sql`${t.total} = ${t.base} + ${t.cuotaIva} + ${t.cuotaRecargo} - ${t.cuotaRetencion}`),
+  check('previos_avance', sql`${t.tomado} in (${lista(AVANCES)}) and ${t.servido} in (${lista(AVANCES)}) and ${t.facturado} in (${lista(AVANCES)})`),
+])
+
+export const lineasPrevias = pgTable('lineas_previas', {
+  id: id(),
+  empresaId: empresaId(),
+  documentoId: uuid('documento_id').notNull(),
+  orden: integer('orden').notNull(),
+  productoId: uuid('producto_id'),
+  tipo: text('tipo', { enum: TIPOS_PRODUCTO }).notNull().default('servicio'),
+  concepto: text('concepto').notNull(),
+  cantidad: decimal('cantidad').notNull(),
+  precio: decimal('precio').notNull(),
+  descuento: porcentaje('descuento').notNull().default('0'),
+  tipoDescuento: text('tipo_descuento', { enum: TIPOS_DESCUENTO }),
+  iva: text('iva').notNull(),
+  ivaPct: porcentaje('iva_pct').notNull(),
+  importe: centimos('importe').notNull(),
+  origenId: uuid('origen_id'),
+  /** Cantidades que ya han pasado a otro documento (aunque esté en borrador), que se han entregado y que se han facturado. */
+  tomado: decimal('tomado').notNull().default('0'),
+  servido: decimal('servido').notNull().default('0'),
+  facturado: decimal('facturado').notNull().default('0'),
+}, (t) => [
+  unique('previas_de_empresa').on(t.empresaId, t.id),
+  index('previas_documento').on(t.documentoId),
+  index('previas_origen').on(t.origenId),
+  foreignKey({ name: 'previas_de_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosPrevios.empresaId, documentosPrevios.id] }),
+  foreignKey({ name: 'previas_producto', columns: [t.empresaId, t.productoId], foreignColumns: [productos.empresaId, productos.id] }),
+  foreignKey({ name: 'previas_de_origen', columns: [t.empresaId, t.origenId], foreignColumns: [t.empresaId, t.id] }),
 ])
 
 export const vencimientos = pgTable('vencimientos', {

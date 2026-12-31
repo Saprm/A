@@ -1,10 +1,11 @@
 'use client'
-import { BookOpen, Building2, Check, ChevronsUpDown, FileText, House, LogOut, Moon, Package, ReceiptText, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Sun, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, Check, ChevronsUpDown, ClipboardList, FileText, House, LogOut, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, ReceiptText, Search, Settings, ShoppingCart, Sun, Truck, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { DropdownMenu } from 'radix-ui'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { accesoCliente } from '@/modulos/sesion/cliente'
+import { CLASES_PREVIO, RUTA_PREVIO } from '@/modulos/previos/tipos'
 import { t } from '@/textos'
 import { Dialogo } from './dialogo'
 import { FondoActivo, Latido, useMarcada } from './movimiento'
@@ -123,7 +124,7 @@ function MenuNuevo({ empresa }: { empresa: NonNullable<Props['empresa']> }) {
 }
 
 const accionesNuevo = (e: NonNullable<Props['empresa']>) => [
-  ...(e.crea.ventas ? [{ href: `/e/${e.id}/ventas/facturas/nueva`, nombre: t('menu.nuevaFactura'), Icono: FileText }, { href: `/e/${e.id}/ventas/facturas/nueva?tipo=tique`, nombre: t('menu.nuevoTique'), Icono: ReceiptText }, { href: `/e/${e.id}/contactos/nuevo`, nombre: t('menu.nuevoContacto'), Icono: UserRoundPlus }] : []),
+  ...(e.crea.ventas ? [{ href: `/e/${e.id}/ventas/facturas/nueva`, nombre: t('menu.nuevaFactura'), Icono: FileText }, { href: `/e/${e.id}/ventas/facturas/nueva?tipo=tique`, nombre: t('menu.nuevoTique'), Icono: ReceiptText }, { href: `/e/${e.id}/ventas/presupuestos/nuevo`, nombre: t('menu.nuevoPresupuesto'), Icono: ClipboardList }, { href: `/e/${e.id}/ventas/pedidos/nuevo`, nombre: t('menu.nuevoPedido'), Icono: ShoppingCart }, { href: `/e/${e.id}/ventas/albaranes/nuevo`, nombre: t('menu.nuevoAlbaran'), Icono: Truck }, { href: `/e/${e.id}/contactos/nuevo`, nombre: t('menu.nuevoContacto'), Icono: UserRoundPlus }] : []),
   ...(e.crea.productos ? [{ href: `/e/${e.id}/productos/nuevo`, nombre: t('menu.nuevoProducto'), Icono: Package }] : []),
 ]
 
@@ -204,7 +205,7 @@ function Buscador({ empresas, empresa, copias }: { empresas: EmpresaMenu[]; empr
     const base = empresa && `/e/${empresa.id}`
     const pantallas = [
       ...(base ? [[t('menu.inicio'), `${base}/inicio`]] : []),
-      ...(base && empresa.ve.ventas ? [[t('ventas.titulo'), `${base}/ventas/facturas`], [t('contactos.titulo'), `${base}/contactos`]] : []),
+      ...(base && empresa.ve.ventas ? [[t('ventas.titulo'), `${base}/ventas/facturas`], ...CLASES_PREVIO.map((x) => [t(`clasesSerie.${x}`), `${base}/ventas/${RUTA_PREVIO[x]}`]), [t('contactos.titulo'), `${base}/contactos`]] : []),
       ...(base && empresa.ve.productos ? [[t('productos.titulo'), `${base}/productos`]] : []),
       ...(base && empresa.ve.contabilidad ? [[t('contabilidad.diario'), `${base}/contabilidad/asientos`], [t('contabilidad.mayor'), `${base}/contabilidad/mayor`], [t('contabilidad.plan'), `${base}/contabilidad/plan`]] : []),
       ...(base && empresa.administra ? [

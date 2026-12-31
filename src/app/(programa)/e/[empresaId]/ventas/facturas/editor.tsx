@@ -15,17 +15,21 @@ import { D, euros, importe, leerNumero, numero, paraEditar } from '@/modulos/din
 import { calcular, resumenDescuentos } from '@/modulos/ventas/calculo'
 import type { EntradaBorrador } from '@/modulos/ventas/esquema'
 import type { ZonaCliente } from '@/modulos/paises'
-import { FORMAS_PAGO, TIPOS_DESCUENTO, TIPOS_PRODUCTO, type ClaseFactura, type TipoDescuento, type TipoProducto } from '@/modulos/ventas/tipos'
+import { RUTA_PREVIO } from '@/modulos/previos/tipos'
+import { FORMAS_PAGO, TIPOS_DESCUENTO, TIPOS_PRODUCTO, type ClaseSerie, type TipoDescuento, type TipoProducto } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
 import { filasDescuentos } from '@/modulos/ventas/textos'
+import { guardarDocumento, mandarPapelera, terminar } from '../[clase]/acciones'
 import { datosCliente, emitir, guardar, papelera, type ClienteElegido, type Guardado } from './acciones'
 
 type Impuesto = { clave: string; clase: 'iva' | 'retencion'; nombre: string; porcentaje: string; recargo: string | null; /** Exportación, UE o inversión del sujeto pasivo. */ paraFuera: boolean; desde: string; hasta: string | null }
 type Linea = EntradaBorrador['lineas'][number] & { k: number }
-type Estado = Omit<EntradaBorrador, 'lineas'> & { lineas: Linea[] }
+/** Lo que se edita vale para una factura y para los documentos de antes: a cada uno se le guarda lo suyo. */
+export type EntradaEditor = Omit<EntradaBorrador, 'clase'> & { fechaLimite?: string | null }
+type Estado = Omit<EntradaEditor, 'lineas'> & { lineas: Linea[] }
 type Cliente = { id: string; nombre: string; recargo: boolean; zona: ZonaCliente }
 type Props = {
-  clase: ClaseFactura; /** Solo en una rectificativa: con qué fecha se buscan los tipos de IVA. */ fechaImpuestos?: string; empresaId: string; id: string | null; inicial: EntradaBorrador; cliente: Cliente | null; series: { id: string; nombre: string; prefijo: string }[]; impuestos: Impuesto[]
+  clase: ClaseSerie; /** Solo en una rectificativa: con qué fecha se buscan los tipos de IVA. */ fechaImpuestos?: string; empresaId: string; id: string | null; inicial: EntradaEditor; cliente: Cliente | null; series: { id: string; nombre: string; prefijo: string }[]; impuestos: Impuesto[]
   faltas: Guardado['faltas']; administra: boolean
 }
 
@@ -40,6 +44,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
   const [textoCliente, setTextoCliente] = useState(clienteInicial?.nombre ?? '')
   const [cliente, setCliente] = useState(clienteInicial)
   const corrige = clase === 'rectificativa', tique = clase === 'simplificada'
+  const previo = clase === 'factura' || corrige || tique ? null : clase, ruta = `/e/${empresaId}/ventas/${previo ? RUTA_PREVIO[previo] : 'facturas'}`
   const [creando, setCreando] = useState<string | null>(null)
   const [id, setId] = useState(idInicial)
   const [estado, setEstado] = useState<'guardado' | 'pendiente' | 'guardando' | 'revisar' | 'nuevo'>(idInicial ? 'guardado' : 'nuevo')
@@ -61,7 +66,8 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
       const llenas = lineas.map((l, i) => [l, i] as const).filter(([l]) => l.concepto.trim() || l.precio.trim())
       let g: Guardado
       try {
-        g = await guardar(empresaId, idActual.current, { ...ahora, lineas: llenas.map(([l]) => l) })
+        const datos = { ...ahora, lineas: llenas.map(([l]) => l) }
+        g = previo ? await guardarDocumento(empresaId, idActual.current, { ...datos, clase: previo, fechaLimite: datos.fechaLimite ?? null }) : await guardar(empresaId, idActual.current, { ...datos, clase: tique ? 'simplificada' : 'factura' })
       } catch (e) {
         if (String((e as { digest?: unknown })?.digest).startsWith('NEXT_')) throw e
         g = { id: idActual.current, faltas: [], errores: {}, mensaje: t('comun.errorInesperado') }
@@ -75,7 +81,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
         if (!idActual.current) {
           idActual.current = g.id
           setId(g.id)
-          history.replaceState(null, '', `/e/${empresaId}/ventas/facturas/${g.id}`)
+          history.replaceState(null, '', `${ruta}/${g.id}`)
         }
       }
       setEstado(!bien ? 'revisar' : ultimo.current === ahora ? 'guardado' : 'pendiente')
@@ -83,7 +89,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
     })
     cola.current = turno.catch(() => {})
     return turno
-  }, [empresaId])
+  }, [empresaId, previo, ruta, tique])
 
   const cambiar = useCallback((x: Partial<Estado>) => {
     const nuevo = { ...ultimo.current, ...x }
@@ -137,7 +143,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
     setErrorEmitir('')
     const g = await enviar()
     if (g && (g.mensaje || Object.keys(g.errores).length || g.faltas.length)) return
-    const x = await emitir(empresaId, idActual.current!)
+    const x = await (previo ? terminar : emitir)(empresaId, idActual.current!)
     if (x?.mensaje) setErrorEmitir(x.mensaje)
   })
   const enlaceFalta: Partial<Record<Guardado['faltas'][number]['cual'], string>> = { clienteDatos: `/e/${empresaId}/contactos/${d.contactoId}`, ...(administra ? { empresaDatos: `/e/${empresaId}/ajustes/empresa` } : {}) }
@@ -150,8 +156,8 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
           {estado === 'guardando' && <><Girando size={15} />{t('ventas.guardando')}</>}{estado === 'pendiente' && t('ventas.sinGuardar')}
           {estado === 'guardado' && <><Check size={15} className="animate-brotar text-correcto" aria-hidden />{t('ventas.guardado')}</>}{estado === 'revisar' && <><CircleAlert size={15} aria-hidden />{r.mensaje ?? t('ventas.revisar')}</>}
         </p>
-        {id && <a href={`/e/${empresaId}/ventas/facturas/${id}/pdf`} target="_blank" rel="noreferrer" className={estiloBoton()}><FileText size={16} aria-hidden />{t('ventas.verPdf')}</a>}
-        <Boton tono="principal" onClick={abrirEmitir}>{t('ventas.emitir')}</Boton>
+        {id && <a href={`${ruta}/${id}/pdf`} target="_blank" rel="noreferrer" className={estiloBoton()}><FileText size={16} aria-hidden />{t('ventas.verPdf')}</a>}
+        <Boton tono="principal" onClick={abrirEmitir}>{t(previo ? `terminar.${previo}` : 'ventas.emitir')}</Boton>
       </div>
 
       <Panel className="grid gap-4 sm:grid-cols-6">
@@ -218,9 +224,10 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
             {!corrige && <>
             <div><label htmlFor="formaPago" className={etiqueta}>{t('ventas.formaPago')}</label><select id="formaPago" value={d.formaPago} onChange={(e) => cambiar({ formaPago: e.target.value as Estado['formaPago'] })} className={estiloEntrada}>{FORMAS_PAGO.map((x) => <option key={x} value={x}>{t(`formasPago.${x}`)}</option>)}</select></div>
             {!tique && <div><label htmlFor="retencion" className={etiqueta}>{t('ventas.retencion')}</label><select id="retencion" value={d.retencion ?? ''} onChange={(e) => cambiar({ retencion: e.target.value || null })} className={estiloEntrada}><option value="">{t('ventas.sinRetencion')}</option>{retenciones.map((x) => <option key={x.clave} value={x.clave}>{x.nombre}</option>)}</select></div>}
-            <div><label htmlFor="descuento" className={etiqueta}>{t('ventas.descuentoGlobal')}</label><input id="descuento" inputMode="decimal" autoComplete="off" value={d.descuento} placeholder="0" aria-invalid={err('descuento') ? true : undefined} onChange={(e) => cambiar({ descuento: e.target.value })} className={estiloEntrada} /><Error_>{err('descuento')}</Error_>
+            <div><label htmlFor="descuento" className={etiqueta}>{t(previo ? 'previos.descuentoGlobal' : 'ventas.descuentoGlobal')}</label><input id="descuento" inputMode="decimal" autoComplete="off" value={d.descuento} placeholder="0" aria-invalid={err('descuento') ? true : undefined} onChange={(e) => cambiar({ descuento: e.target.value })} className={estiloEntrada} /><Error_>{err('descuento')}</Error_>
               {Number(cifra(d.descuento)) > 0 && <ElegirDescuento id="descuento-tipo" valor={d.tipoDescuento} alElegir={(tipoDescuento) => cambiar({ tipoDescuento })} className="mt-2" />}</div>
-            <div><label htmlFor="operacion" className={etiqueta}>{t('ventas.fechaOperacion')}</label><input id="operacion" type="date" value={d.fechaOperacion ?? ''} onChange={(e) => cambiar({ fechaOperacion: e.target.value || null })} className={estiloEntrada} aria-describedby="operacion-ayuda" /><p id="operacion-ayuda" className="mt-1 text-sm text-suave">{t('ventas.fechaOperacionAyuda')}</p></div>
+            {previo && previo !== 'albaran' && <div><label htmlFor="limite" className={etiqueta}>{t(previo === 'pedido' ? 'previos.entrega' : 'previos.valido')}<span className="font-normal text-suave"> ({t('comun.opcional')})</span></label><input id="limite" type="date" value={d.fechaLimite ?? ''} onChange={(e) => cambiar({ fechaLimite: e.target.value || null })} className={estiloEntrada} /></div>}
+            {!previo && <div><label htmlFor="operacion" className={etiqueta}>{t('ventas.fechaOperacion')}</label><input id="operacion" type="date" value={d.fechaOperacion ?? ''} onChange={(e) => cambiar({ fechaOperacion: e.target.value || null })} className={estiloEntrada} aria-describedby="operacion-ayuda" /><p id="operacion-ayuda" className="mt-1 text-sm text-suave">{t('ventas.fechaOperacionAyuda')}</p></div>}
             <label className="flex min-h-10 items-center gap-2.5 sm:col-span-2"><input type="checkbox" checked={d.preciosConIva} onChange={(e) => cambiar({ preciosConIva: e.target.checked })} className="size-5 accent-principal" />{t('ventas.preciosConIva')}</label>
             {!tique && <fieldset className="sm:col-span-2"><legend className="mb-1.5 font-medium">{t('ventas.vencimientos')}</legend>
               <div className="flex flex-col gap-2">{d.plazos.map((p, i) => (
@@ -254,16 +261,16 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
           <div className="flex items-baseline justify-between gap-4 rounded-panel bg-principal p-5 text-sobre-principal"><span className="text-lg">{t(corrige ? 'ventas.totalCorregido' : 'ventas.totalPagar')}</span><output aria-live="polite" className="text-2xl font-semibold tracking-tight tabular-nums">{euros(calculo.total)}</output></div>
         </div>
       </div>
-      {id && <div><Confirmar boton={t('comun.eliminar')} titulo={t('ventas.eliminarTitulo')} texto={t('ventas.eliminarTexto')} confirmar={t('comun.eliminar')} accion={async () => { clearTimeout(espera.current); await cola.current; hecho.current = ultimo.current; await papelera(empresaId, id, true); return {} }} /></div>}
+      {id && <div><Confirmar boton={t('comun.eliminar')} titulo={t('ventas.eliminarTitulo')} texto={t(previo ? 'previos.eliminarTexto' : 'ventas.eliminarTexto')} confirmar={t('comun.eliminar')} accion={async () => { clearTimeout(espera.current); await cola.current; hecho.current = ultimo.current; await (previo ? mandarPapelera : papelera)(empresaId, id, true); return {} }} /></div>}
 
-      <Dialogo titulo={t(corrige ? 'rectificar.emitirTitulo' : tique ? 'ventas.emitirTituloTique' : 'ventas.emitirTitulo')} descripcion={t('ventas.emitirTexto')} abierto={abierto} alCambiar={(a) => { setAbierto(a); setErrorEmitir('') }}>
-        {r.faltas.length > 0 && <div className="mb-4 rounded-xl bg-aviso-fondo p-4"><p className="font-semibold text-aviso">{t('ventas.faltaTitulo')}</p>
+      <Dialogo titulo={t(previo ? `terminarTitulo.${previo}` : corrige ? 'rectificar.emitirTitulo' : tique ? 'ventas.emitirTituloTique' : 'ventas.emitirTitulo')} descripcion={t(previo ? `terminarTexto.${previo}` : 'ventas.emitirTexto')} abierto={abierto} alCambiar={(a) => { setAbierto(a); setErrorEmitir('') }}>
+        {r.faltas.length > 0 && <div className="mb-4 rounded-xl bg-aviso-fondo p-4"><p className="font-semibold text-aviso">{t(previo ? 'previos.faltaTitulo' : 'ventas.faltaTitulo')}</p>
           <ul className="mt-1.5 flex list-disc flex-col gap-1 pl-5">{r.faltas.map((f) => <li key={f.cual}>{f.texto} {enlaceFalta[f.cual] && <Link href={enlaceFalta[f.cual]!} className="font-semibold text-principal underline">{t('faltas.completar')}</Link>}</li>)}</ul></div>}
         {estado === 'revisar' && <Aviso tono="error" className="mb-4">{r.mensaje ?? t('ventas.revisar')}</Aviso>}
         {errorEmitir && <Aviso tono="error" className="mb-4">{errorEmitir}</Aviso>}
         {puede && <p className="mb-4 flex items-baseline justify-between gap-4 rounded-xl bg-tinte px-4 py-3"><span className="min-w-0 truncate">{textoCliente || t('ventas.sinIdentificar')}</span><strong className="text-lg tabular-nums">{importe(calculo.total)} €</strong></p>}
         <div className="flex flex-wrap justify-end gap-3"><Boton onClick={() => setAbierto(false)}>{t('comun.cancelar')}</Boton>
-          <Boton tono="principal" disabled={!puede || emitiendo} onClick={hacerEmitir}>{(emitiendo || estado === 'guardando') && <Girando />}{t(emitiendo ? 'ventas.emitiendo' : corrige ? 'rectificar.emitirBoton' : tique ? 'ventas.emitirBotonTique' : 'ventas.emitirBoton')}</Boton></div>
+          <Boton tono="principal" disabled={!puede || emitiendo} onClick={hacerEmitir}>{(emitiendo || estado === 'guardando') && <Girando />}{t(emitiendo ? (previo ? 'ventas.guardando' : 'ventas.emitiendo') : previo ? `terminar.${previo}` : corrige ? 'rectificar.emitirBoton' : tique ? 'ventas.emitirBotonTique' : 'ventas.emitirBoton')}</Boton></div>
       </Dialogo>
 
       <Dialogo titulo={t('contactos.nuevo')} abierto={creando !== null} alCambiar={(a) => { if (!a) setCreando(null) }}>

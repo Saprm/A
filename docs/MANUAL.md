@@ -69,6 +69,19 @@ Pon el país y su número fiscal en la ficha del cliente. En cada línea de la f
 
 Si tu cliente es una tienda en este régimen, márcalo en su ficha. El recargo se añade solo a los productos.
 
+## Del presupuesto a la factura
+
+En **Ventas** hay una pestaña para cada documento. Ninguno, salvo la factura, cambia tu contabilidad.
+
+1. Haz el presupuesto en **Nuevo, Presupuesto** y pulsa **Dar por enviado**. Descarga el PDF y mándaselo al cliente.
+2. Cuando diga que sí, pulsa **Hacer el pedido**. También puedes ir directamente al albarán o a la factura con **Otro paso**.
+3. En el pedido, pulsa **Hacer el albarán** cada vez que entregues algo. Si entregas solo una parte, baja las cantidades: el pedido recuerda lo que falta.
+4. En el albarán, pulsa **Hacer la factura**. Para juntar varios, márcalos en la lista de albaranes. Tienen que ser del mismo cliente y del mismo mes.
+
+Ejemplo: te piden 10 sillas. Hoy entregas 4 y la semana que viene 6. Son dos albaranes y una sola factura de 10 sillas.
+
+Para corregir uno, pulsa **Cambiar**. Si ya has hecho otro documento con él, cámbialo en ese otro. El albarán también se descarga sin precios.
+
 ## Contactos y productos
 
 - **Contactos:** tus clientes y proveedores. En la ficha de cada uno ves sus facturas y lo que te debe.

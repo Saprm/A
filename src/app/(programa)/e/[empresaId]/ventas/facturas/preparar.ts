@@ -1,11 +1,13 @@
 import type { Contexto } from '@/db/conexion'
 import { impuestosDesde } from '@/modulos/contactos/servicio'
-import type { ClaseFactura } from '@/modulos/ventas/tipos'
+import { paraEditar } from '@/modulos/dinero/calculo'
+import type { ClaseSerie, TipoDescuento, TipoProducto } from '@/modulos/ventas/tipos'
+import type { EntradaEditor } from './editor'
 import { zonaCliente } from '@/modulos/paises'
 import { listarSeries } from '@/modulos/ventas/servicio'
 
 /** Series e impuestos que ofrece el editor. */
-export async function preparar(c: Contexto, clase: ClaseFactura, serieId?: string) {
+export async function preparar(c: Contexto, clase: ClaseSerie, serieId?: string) {
   const [series, impuestos] = await Promise.all([listarSeries(c), impuestosDesde(c)])
   return {
     series: series.filter((s) => s.clase === clase && (s.activa || s.id === serieId)).map(({ id, nombre, prefijo }) => ({ id, nombre, prefijo })),
@@ -15,3 +17,11 @@ export async function preparar(c: Contexto, clase: ClaseFactura, serieId?: strin
 }
 
 export const paraEditor = (k: { id: string; razonSocial: string; recargo: boolean; pais: string; codigoPostal: string | null }) => ({ id: k.id, nombre: k.razonSocial, recargo: k.recargo, zona: zonaCliente(k.pais, k.codigoPostal) })
+
+type Guardada = { productoId: string | null; tipo: TipoProducto; concepto: string; cantidad: string; precio: string; descuento: string; tipoDescuento: TipoDescuento | null; iva: string; origenId?: string | null }
+/** Un documento guardado, con sus cifras como se escriben. */
+export const aEditar = (d: Omit<EntradaEditor, 'lineas' | 'notas'> & { notas: string | null; lineas: Guardada[] }): EntradaEditor => ({
+  contactoId: d.contactoId, serieId: d.serieId, fecha: d.fecha, fechaOperacion: d.fechaOperacion, fechaLimite: d.fechaLimite, descuento: Number(d.descuento) ? paraEditar(d.descuento) : '', tipoDescuento: d.tipoDescuento, preciosConIva: d.preciosConIva,
+  retencion: d.retencion, formaPago: d.formaPago, plazos: d.plazos.map((p) => ({ ...p, pct: paraEditar(p.pct) })), notas: d.notas ?? '',
+  lineas: d.lineas.map((l) => ({ productoId: l.productoId, tipo: l.tipo, concepto: l.concepto, cantidad: paraEditar(l.cantidad), precio: paraEditar(l.precio, 2), descuento: Number(l.descuento) ? paraEditar(l.descuento) : '', tipoDescuento: l.tipoDescuento, iva: l.iva, ...(l.origenId ? { origenId: l.origenId } : {}) })),
+})

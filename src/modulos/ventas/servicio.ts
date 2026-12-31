@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
 import type { Contexto, Tx } from '@/db/conexion'
-import { cobros, contactos, documentosVenta, empresas, lineasVenta, series, tiposImpuesto, vencimientos } from '@/db/esquema'
+import { cobros, contactos, documentosVenta, empresas, lineasVenta, series, vencimientos } from '@/db/esquema'
 import { asientoCobro, asientoFactura, RAIZ, raizMedio, raizMotivo } from '@/modulos/contabilidad/calculo'
-import { crearAsiento, cuentaDeCliente, cuentaGeneral, cuentaRecargo, siguiente } from '@/modulos/contabilidad/servicio'
+import { crearAsiento, cuentaDeCliente, cuentaGeneral, cuentaRecargo } from '@/modulos/contabilidad/servicio'
 import { aCentimos, aEuros, D, euros, numero, sumar } from '@/modulos/dinero/calculo'
 import { fecha as verFecha, hoy, inicioMes, mesAnterior } from '@/modulos/dinero/fechas'
 import { registrarAlta } from '@/modulos/facturacion/servicio'
@@ -11,18 +11,16 @@ import { NoSePuede } from '@/modulos/permisos/calculo'
 import { conPermiso } from '@/modulos/permisos/servicio'
 import { t } from '@/textos'
 import { calcular, calcularVencimientos, pendientes } from './calculo'
+import { completo, conOrigen, conTipos, datosContacto, datosEmpresa, desglosar, exigirSerie, impuestosDe, llevaRecargo, numerar, opciones, valorar, type Impuesto } from './comun'
+import { documentosOrigen, origenesDe, refrescar } from './origenes'
 import { limiteTique, textoFalta, type Falta } from './faltas'
 import type { DatosBorrador } from './esquema'
-import { MOTIVOS_DESCUENTO, type ClaseFactura, type Fiscal, type GrupoIva, type MedioCobro, type Motivo, type Situacion } from './tipos'
+import { MOTIVOS_DESCUENTO, CLASES_SERIE, type ClaseFactura, type ClaseSerie, type MedioCobro, type Motivo, type Situacion } from './tipos'
 
 export const POR_PAGINA = 25
 
 type Documento = typeof documentosVenta.$inferSelect
 type Linea = typeof lineasVenta.$inferSelect
-type Impuesto = typeof tiposImpuesto.$inferSelect
-
-const impuestosDe = async (tx: Tx, fecha: string) => new Map((await tx.select().from(tiposImpuesto)
-  .where(sql`${tiposImpuesto.desde} <= ${fecha} and (${tiposImpuesto.hasta} is null or ${tiposImpuesto.hasta} >= ${fecha})`)).map((x) => [x.clave, x]))
 
 /** Una rectificativa lleva los tipos que había al hacer la operación, no los de hoy. */
 async function fechaImpuestos(tx: Tx, d: { fecha: string; rectificaId: string | null }) {
@@ -30,9 +28,6 @@ async function fechaImpuestos(tx: Tx, d: { fecha: string; rectificaId: string | 
   const [o] = await tx.select({ fecha: documentosVenta.fecha }).from(documentosVenta).where(eq(documentosVenta.id, d.rectificaId))
   return o!.fecha
 }
-
-const opciones = (d: Pick<Documento, 'descuento' | 'preciosConIva' | 'retencionPct' | 'conRecargo'>) => ({ descuento: d.descuento, preciosConIva: d.preciosConIva, retencionPct: d.retencionPct, recargo: d.conRecargo })
-const conTipos = (lineas: Linea[], impuestos: Map<string, Impuesto>) => lineas.map((l) => ({ ...l, recargoPct: impuestos.get(l.iva)?.recargo ?? '0' }))
 
 async function bloquear(tx: Tx, c: Contexto, id: string) {
   const [d] = await tx.select().from(documentosVenta).where(and(eq(documentosVenta.empresaId, c.empresaId), eq(documentosVenta.id, id))).for('update')
@@ -44,39 +39,41 @@ async function bloquear(tx: Tx, c: Contexto, id: string) {
 export const guardarBorrador = (c: Contexto, id: string | null, entrada: DatosBorrador) => conPermiso(c, 'ventas', 'cambiar', async (tx) => {
   const antes = id ? await bloquear(tx, c, id) : null
   if (antes && antes.estado !== 'borrador') throw new NoSePuede(t('ventas.yaEmitida'))
+  return escribirBorrador(tx, c, antes, entrada)
+})
+
+/** Dentro de otra operación. Los enlaces con pedidos y albaranes solo se aceptan si los ha puesto el propio programa. */
+export async function escribirBorrador(tx: Tx, c: Contexto, antes: Documento | null, entrada: DatosBorrador, enlazar = false) {
   const clase = antes?.clase ?? entrada.clase
   // En una rectificativa, el cliente y las condiciones son los de la factura que corrige
   const d = antes?.clase === 'rectificativa' ? { ...entrada, contactoId: antes.contactoId, preciosConIva: antes.preciosConIva, retencion: antes.retencion, descuento: antes.descuento, tipoDescuento: antes.tipoDescuento, plazos: antes.plazos }
     : clase === 'simplificada' ? { ...entrada, retencion: null } : entrada
-  const [serie] = await tx.select({ clase: series.clase }).from(series).where(and(eq(series.empresaId, c.empresaId), eq(series.id, d.serieId)))
-  if (serie && serie.clase !== clase) throw new NoSePuede(t('series.deOtraClase'))
-  const [contacto] = d.contactoId && !antes?.rectificaId ? await tx.select({ recargo: contactos.recargo }).from(contactos).where(and(eq(contactos.empresaId, c.empresaId), eq(contactos.id, d.contactoId))) : []
-  const conRecargo = antes?.rectificaId ? antes.conRecargo : contacto?.recargo ?? false
+  await exigirSerie(tx, c, d.serieId, clase)
+  const conRecargo = antes?.rectificaId ? antes.conRecargo : await llevaRecargo(tx, c, d.contactoId)
   const impuestos = await impuestosDe(tx, await fechaImpuestos(tx, { fecha: d.fecha, rectificaId: antes?.rectificaId ?? null }))
-  const retencion = d.retencion ? impuestos.get(d.retencion) : undefined
-  const tipoDe = (x: Pick<DatosBorrador, 'descuento' | 'tipoDescuento'>) => (Number(x.descuento) ? x.tipoDescuento ?? 'comercial' : null)
-  const lineas = d.lineas.map((l) => ({ ...l, tipoDescuento: tipoDe(l), ivaPct: impuestos.get(l.iva)?.porcentaje ?? '0', recargoPct: impuestos.get(l.iva)?.recargo ?? '0' }))
   const { lineas: _, clase: __, ...campos } = d
   void _; void __
-  const retencionPct = retencion?.porcentaje ?? '0'
-  const r = calcular(lineas, { ...d, retencionPct, recargo: conRecargo })
-  const valores = { ...campos, conRecargo, cuotaRecargo: r.cuotaRecargo, tipoDescuento: tipoDe(d), retencion: retencion?.clave ?? null, retencionPct, base: r.base, cuotaIva: r.cuotaIva, cuotaRetencion: r.cuotaRetencion, total: r.total, actualizadoEn: new Date() }
+  const { lineas, importes, ...calculado } = valorar(d, impuestos, conRecargo)
+  const valores = { ...campos, ...calculado, conRecargo, actualizadoEn: new Date() }
+  const id = antes?.id
   const [doc] = id
     ? await tx.update(documentosVenta).set(valores).where(eq(documentosVenta.id, id)).returning({ id: documentosVenta.id })
     : await tx.insert(documentosVenta).values({ empresaId: c.empresaId, clase, ...valores }).returning({ id: documentosVenta.id })
+  const suyas = id ? await tx.select({ id: lineasVenta.id, origenId: lineasVenta.origenId }).from(lineasVenta).where(eq(lineasVenta.documentoId, id)).orderBy(asc(lineasVenta.orden)) : []
+  const nuevas = conOrigen(lineas, suyas, enlazar).map((l, orden) => ({ ...l, orden, importe: importes[orden]!, empresaId: c.empresaId, documentoId: doc!.id }))
   // Se cambian las líneas en su sitio: así el historial solo recoge lo que de verdad ha cambiado
-  const suyas = id ? await tx.select({ id: lineasVenta.id }).from(lineasVenta).where(eq(lineasVenta.documentoId, id)).orderBy(asc(lineasVenta.orden)) : []
-  const nuevas = lineas.map((l, orden) => ({ ...l, orden, importe: r.importes[orden]!, empresaId: c.empresaId, documentoId: doc!.id }))
   for (const [i, l] of nuevas.slice(0, suyas.length).entries()) await tx.update(lineasVenta).set(l).where(eq(lineasVenta.id, suyas[i]!.id))
   if (nuevas.length > suyas.length) await tx.insert(lineasVenta).values(nuevas.slice(suyas.length))
   if (suyas.length > nuevas.length) await tx.delete(lineasVenta).where(inArray(lineasVenta.id, suyas.slice(nuevas.length).map((x) => x.id)))
+  await refrescar(tx, [...suyas, ...nuevas].map((x) => x.origenId))
   return doc!.id
-})
+}
 
 export const papeleraFactura = (c: Contexto, id: string, dentro: boolean) => conPermiso(c, 'ventas', 'cambiar', async (tx) => {
   const r = await tx.update(documentosVenta).set({ eliminadoEn: dentro ? new Date() : null, actualizadoEn: new Date() })
     .where(and(eq(documentosVenta.empresaId, c.empresaId), eq(documentosVenta.id, id), eq(documentosVenta.estado, 'borrador'))).returning({ id: documentosVenta.id })
   if (!r.length) throw new NoSePuede(t('ventas.yaEmitida'))
+  await refrescar(tx, await origenesDe(tx, 'factura', id), !dentro)
 })
 
 export const listarPapelera = (c: Contexto) => conPermiso(c, 'ventas', 'ver', (tx) =>
@@ -90,16 +87,6 @@ export const duplicarFactura = (c: Contexto, id: string) => conPermiso(c, 'venta
   const lineas = await tx.select().from(lineasVenta).where(eq(lineasVenta.documentoId, id)).orderBy(asc(lineasVenta.orden))
   return { clase: d.clase, contactoId, serieId, fecha: hoy(), fechaOperacion: null, descuento, tipoDescuento, preciosConIva, retencion, formaPago, plazos, notas: notas ?? '', lineas: lineas.map(({ productoId, tipo, concepto, cantidad, precio, descuento, tipoDescuento, iva }) => ({ productoId, tipo, concepto, cantidad, precio, descuento, tipoDescuento, iva })) }
 })
-
-const datosEmpresa = (e: typeof empresas.$inferSelect): Fiscal => ({
-  razonSocial: e.razonSocial, nombreComercial: e.nombreComercial, nif: e.nif ?? '', direccion: e.direccion, codigoPostal: e.codigoPostal, municipio: e.municipio, provincia: e.provincia,
-  email: e.email, telefono: e.telefono, iban: e.iban, pie: e.pieFactura, color: e.colorFactura, logo: e.logo,
-})
-const datosContacto = (x: typeof contactos.$inferSelect): Fiscal => ({
-  pais: x.pais, razonSocial: x.razonSocial, nombreComercial: x.nombreComercial, nif: x.nif ?? '', direccion: x.direccion, codigoPostal: x.codigoPostal, municipio: x.municipio, provincia: x.provincia, email: x.email, telefono: x.telefono,
-})
-/** Fuera de España no siempre hay código postal ni provincia. */
-const completo = (f: Fiscal) => !!(f.nif && f.direccion && f.municipio && ((f.pais && f.pais !== 'ES') || (f.codigoPostal && f.provincia)))
 
 const bases = (grupos: { iva: string; base: bigint | string }[]) => { const m = new Map<string, bigint>(); for (const g of grupos) m.set(g.iva, (m.get(g.iva) ?? 0n) + BigInt(g.base)); return m }
 
@@ -176,9 +163,7 @@ export const emitirFactura = (c: Contexto, id: string) => conPermiso(c, 'ventas'
   const [falta] = queFalta(d, r, impuestos)
   if (falta) throw new NoSePuede(textoFalta(falta, r))
 
-  const anio = Number(d.fecha.slice(0, 4))
-  const numero = await siguiente(tx, c.empresaId, `serie:${d.serieId}`, anio)
-  const codigo = `${r.serie.prefijo}${String(anio).slice(2)}-${String(numero).padStart(4, '0')}`
+  const { anio, numero, codigo } = await numerar(tx, c, r.serie, d.fecha)
   const calculo = calcular(conTipos(r.lineas, impuestos), opciones(d))
   const desglose = desglosar(calculo, impuestos)
   // Una rectificativa va a nombre de quien figura en la original, aunque su ficha haya cambiado
@@ -198,12 +183,8 @@ export const emitirFactura = (c: Contexto, id: string) => conPermiso(c, 'ventas'
   await registrarAlta(tx, c.empresaId, { id, codigo, fecha: d.fecha, fechaOperacion: d.fechaOperacion, tipoFactura, original: r.original && { codigo: r.original.codigo!, fecha: r.original.fecha, nif: r.original.emisor!.nif }, base: calculo.base, cuotaIva: calculo.cuotaIva + calculo.cuotaRecargo, desglose, emisor, cliente, descripcion: r.lineas.map((l) => l.concepto).join('; ') })
   await tx.update(series).set({ ultimaFecha: d.fecha }).where(eq(series.id, d.serieId))
   await tx.update(documentosVenta).set({ estado: 'emitida', tipoFactura, anio, numero, codigo, desglose, emisor, cliente, asientoId, emitidaEn: new Date(), actualizadoEn: new Date() }).where(eq(documentosVenta.id, id))
+  await refrescar(tx, r.lineas.map((l) => l.origenId))
   return { codigo }
-})
-
-const desglosar = (r: ReturnType<typeof calcular>, impuestos: Map<string, Impuesto>): GrupoIva[] => r.grupos.map((g) => {
-  const x = impuestos.get(g.iva)
-  return { iva: g.iva, nombre: x?.nombre ?? g.iva, pct: g.pct, base: String(g.base), cuota: String(g.cuota), mencion: x?.mencion ?? null, ...(x?.calificacion ? { calificacion: x.calificacion } : {}), ...(g.recargo ? { recargoPct: g.recargoPct, recargo: String(g.recargo) } : {}) }
 })
 
 /** La subcuenta del cliente. Un tique sin cliente va a la general de clientes. */
@@ -265,7 +246,7 @@ export const obtenerFactura = (c: Contexto, id: string) => conPermiso(c, 'ventas
     ...d, desglose, lineas: r.lineas as Linea[], serie: r.serie, contacto: r.contacto, emisor: d.emisor ?? datosEmpresa(r.empresa), empresa: { tiqueAmplio: r.empresa.tiqueAmplio },
     cliente: d.estado === 'emitida' ? d.cliente : r.original ? r.original.cliente : r.contacto && datosContacto(r.contacto), original, rectificativas, rectificado,
     cobros: listaCobros, cobrado, pendiente: d.estado === 'emitida' && !original ? d.total + rectificado - cobrado : 0n, vencimientos: plazos, vence: original ? null : plazos.find((v) => v.pendiente > 0n)?.fecha ?? null,
-    faltas: d.estado === 'borrador' ? queFalta(d, r, impuestos) : [],
+    faltas: d.estado === 'borrador' ? queFalta(d, r, impuestos) : [], origenes: await documentosOrigen(tx, r.lineas.map((l) => l.origenId)),
   }
 })
 
@@ -391,9 +372,10 @@ export const resumenInicio = (c: Contexto, dia = hoy()) => conPermiso(c, 'ventas
 
 // ─── Series ───
 
-export const listarSeries = (c: Contexto) => conPermiso(c, 'ventas', 'ver', (tx) => tx.select().from(series).where(eq(series.empresaId, c.empresaId)).orderBy(asc(series.clase), desc(series.predeterminada), asc(series.prefijo)))
+export const listarSeries = (c: Contexto) => conPermiso(c, 'ventas', 'ver', (tx) => tx.select().from(series).where(eq(series.empresaId, c.empresaId))
+  .orderBy(sql`array_position(${sql.raw(`array[${CLASES_SERIE.map((x) => `'${x}'`).join(',')}]`)}, ${series.clase})`, desc(series.predeterminada), asc(series.prefijo)))
 
-export const crearSerie = (c: Contexto, d: { nombre: string; prefijo: string; clase?: ClaseFactura }) => conPermiso(c, 'ajustes', 'cambiar', async (tx) => {
+export const crearSerie = (c: Contexto, d: { nombre: string; prefijo: string; clase?: ClaseSerie }) => conPermiso(c, 'ajustes', 'cambiar', async (tx) => {
   const r = await tx.insert(series).values({ empresaId: c.empresaId, ...d }).onConflictDoNothing().returning({ id: series.id })
   if (!r.length) throw new NoSePuede(t('series.repetida'), 'prefijo')
 })

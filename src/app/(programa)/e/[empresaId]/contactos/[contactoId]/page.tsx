@@ -3,12 +3,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Dato } from '@/componentes/listado'
 import { Titulo } from '@/componentes/pagina'
-import { Estado } from '@/componentes/situacion'
+import { Estado, EstadoDe } from '@/componentes/situacion'
 import { Aviso, estiloBoton, Panel } from '@/componentes/ui'
 import { impuestosEn, obtenerContacto } from '@/modulos/contactos/servicio'
 import { euros } from '@/modulos/dinero/calculo'
 import { fecha, hoy } from '@/modulos/dinero/fechas'
 import { PAISES } from '@/modulos/paises'
+import { listarPrevios } from '@/modulos/previos/servicio'
+import { RUTA_PREVIO, situacionPrevio } from '@/modulos/previos/tipos'
 import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
 import { situacion } from '@/modulos/ventas/calculo'
 import { listarFacturas } from '@/modulos/ventas/servicio'
@@ -22,7 +24,7 @@ export default async function Contacto({ params }: { params: Promise<{ empresaId
   const { contexto, cambia } = await exigirArea(empresaId, 'ventas')
   const k = await obtenerContacto(contexto, exigirId(contactoId))
   if (!k) notFound()
-  const [facturas, impuestos] = await Promise.all([listarFacturas(contexto, { contactoId }, 10), impuestosEn(contexto, hoy())])
+  const [facturas, previos, impuestos] = await Promise.all([listarFacturas(contexto, { contactoId }, 10), listarPrevios(contexto, { contactoId }, 10), impuestosEn(contexto, hoy())])
   const s = (v: string | null) => v ?? ''
   return (
     <div className="entrada flex flex-col gap-5">
@@ -58,6 +60,13 @@ export default async function Contacto({ params }: { params: Promise<{ empresaId
             ))}</ul>
             {facturas.cuantos > 10 && <Link href={`/e/${empresaId}/ventas/facturas?q=${encodeURIComponent(k.razonSocial)}`} className={estiloBoton({ tono: 'discreto' })}>{t('inicio.verTodas')}</Link>}
           </Panel>
+          {previos.filas.length > 0 && <Panel>
+            <h2 className="mb-1 text-lg font-semibold">{t('contactos.previos')}</h2>
+            <ul className="divide-y divide-linea">{previos.filas.map((x) => (
+              <li key={x.id}><Link href={`/e/${empresaId}/ventas/${RUTA_PREVIO[x.clase]}/${x.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 transition-colors hover:text-principal">
+                <span className="font-medium">{t(`clases.${x.clase}`)} {x.codigo ?? ''}</span><span className="text-sm text-suave">{fecha(x.fecha)}</span><span className="ml-auto tabular-nums">{euros(x.total)}</span><EstadoDe s={situacionPrevio(x, hoy())} /></Link></li>
+            ))}</ul>
+          </Panel>}
           {cambia && !k.eliminadoEn && <div><Eliminar empresaId={empresaId} id={k.id} nombre={k.razonSocial} /></div>}
         </div>
       </div>

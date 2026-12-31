@@ -35,7 +35,7 @@ Queda para después: asientos a mano, modo simplificado y bloqueo de meses (fase
 ## Fase 2. Ventas completas 🔄
 
 - ✅ Parte 1: rectificativas, dinero devuelto, tiques, clientes de otros países, recargo de equivalencia y resto de tipos de IVA. Probada en Linux, también el paso desde la fase 1 con datos
-- ⬜ Parte 2: presupuestos, proformas, pedidos y albaranes que acaban en factura
+- ✅ Parte 2: presupuestos, proformas, pedidos y albaranes que acaban en factura, con entregas parciales y varios albaranes en una factura. Probada en Linux, también el paso desde la parte 1 con datos
 - ⬜ Parte 3: tarifas, portes, suplidos, cuotas y contratos
 - ⬜ Parte 4: email, WhatsApp, recordatorios, factura electrónica UBL, VIES, y varias personas y direcciones, campos propios y adjuntos en contactos
 - ⬜ Aprobación del usuario
