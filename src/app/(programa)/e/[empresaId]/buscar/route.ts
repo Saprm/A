@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { numero } from '@/modulos/dinero/calculo'
 import { listarContactos } from '@/modulos/contactos/servicio'
 import { listarCuentas } from '@/modulos/contabilidad/servicio'
@@ -7,6 +8,7 @@ import { RUTA_PREVIO } from '@/modulos/previos/tipos'
 import { listarProductos } from '@/modulos/productos/servicio'
 import { exigirEmpresa } from '@/modulos/sesion/servicio'
 import { listarFacturas } from '@/modulos/ventas/servicio'
+import { conTarifa } from '@/modulos/tarifas/servicio'
 import { t } from '@/textos'
 
 /** Búsquedas de los campos que proponen opciones y del buscador general. Cada rol encuentra solo lo que puede ver. */
@@ -22,7 +24,9 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ emp
   }
   if (que === 'productos') {
     const { filas } = productos ? await listarProductos(c, { q }, 8) : { filas: [] }
-    return Response.json(filas.map((x) => ({ id: x.id, nombre: x.nombre, tipo: x.tipo, precio: x.precio, verPrecio: numero(x.precio, 2), iva: x.iva })))
+    const contacto = z.uuid().safeParse(p.get('contacto'))
+    const suyas = contacto.success && ventas ? await conTarifa(c, contacto.data, filas) : filas
+    return Response.json(suyas.map((x) => ({ id: x.id, nombre: x.nombre, tipo: x.tipo, precio: x.precio, verPrecio: numero(x.precio, 2), iva: x.iva })))
   }
   if (!q.trim()) return Response.json([])
   const base = `/e/${empresaId}`

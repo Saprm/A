@@ -36,7 +36,7 @@ Queda para después: asientos a mano, modo simplificado y bloqueo de meses (fase
 
 - ✅ Parte 1: rectificativas, dinero devuelto, tiques, clientes de otros países, recargo de equivalencia y resto de tipos de IVA. Probada en Linux, también el paso desde la fase 1 con datos
 - ✅ Parte 2: presupuestos, proformas, pedidos y albaranes que acaban en factura, con entregas parciales y varios albaranes en una factura. Probada en Linux, también el paso desde la parte 1 con datos
-- ⬜ Parte 3: tarifas, portes, suplidos, cuotas y contratos
+- ✅ Parte 3: tarifas por cliente, portes, suplidos, y contratos que preparan sus facturas. Probada en Linux, también el paso desde la parte 2 con datos. Falta que el usuario confirme la cuenta de los suplidos
 - ⬜ Parte 4: email, WhatsApp, recordatorios, factura electrónica UBL, VIES, y varias personas y direcciones, campos propios y adjuntos en contactos
 - ⬜ Aprobación del usuario
 

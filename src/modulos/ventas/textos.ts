@@ -16,7 +16,10 @@ export function filasDescuentos(r: ResumenDescuentos): [string, bigint][] {
   ]
 }
 
+type LineaDescuento = Pick<Factura['lineas'][number], 'tipo' | 'cantidad' | 'precio' | 'descuento' | 'tipoDescuento' | 'importe'>
+const sinSuplidos = (l: LineaDescuento[]) => l.filter((x) => x.tipo !== 'suplido')
+
 /** Descuentos de una factura guardada. El de toda la factura es lo que falta entre las líneas y la base. */
-export const descuentosDe = (f: Pick<Factura, 'lineas' | 'descuento' | 'tipoDescuento' | 'base' | 'cuotaIva' | 'preciosConIva'>) => filasDescuentos(resumenDescuentos(f.lineas, {
-  pct: f.descuento, tipo: f.tipoDescuento, importe: f.lineas.reduce((s, l) => s + l.importe, 0n) - f.base - (f.preciosConIva ? f.cuotaIva : 0n),
+export const descuentosDe = (f: { lineas: LineaDescuento[] } & Pick<Factura, 'descuento' | 'tipoDescuento' | 'base' | 'cuotaIva' | 'preciosConIva'>) => filasDescuentos(resumenDescuentos(sinSuplidos(f.lineas), {
+  pct: f.descuento, tipo: f.tipoDescuento, importe: sinSuplidos(f.lineas).reduce((s, l) => s + l.importe, 0n) - f.base - (f.preciosConIva ? f.cuotaIva : 0n),
 }))

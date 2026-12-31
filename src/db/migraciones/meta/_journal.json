@@ -71,6 +71,20 @@
       "when": 1798744217988,
       "tag": "0009_previos_reglas",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798745150201,
+      "tag": "0010_tarifas_contratos",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798745150710,
+      "tag": "0011_tarifas_contratos_reglas",
+      "breakpoints": true
     }
   ]
 }

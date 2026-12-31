@@ -9,3 +9,9 @@ export function mesAnterior(s: string) {
   const [a, m] = s.split('-').map(Number)
   return m === 1 ? `${a! - 1}-12-01` : `${a}-${String(m! - 1).padStart(2, '0')}-01`
 }
+/** El mismo día de otro mes, o el último si ese mes es más corto. */
+export function sumarMeses(s: string, meses: number) {
+  const [a, m, d] = s.split('-').map(Number) as [number, number, number]
+  const n = a * 12 + m - 1 + meses, anio = Math.floor(n / 12), mes = (n % 12) + 1
+  return `${anio}-${String(mes).padStart(2, '0')}-${String(Math.min(d, new Date(Date.UTC(anio, mes, 0)).getUTCDate())).padStart(2, '0')}`
+}

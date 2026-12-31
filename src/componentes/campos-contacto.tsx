@@ -9,7 +9,7 @@ import { Campo, cx, estiloEntrada } from './ui'
 export type OpcionImpuesto = { clave: string; nombre: string }
 
 /** `breve` deja solo lo necesario para emitir una factura. */
-export function CamposContacto({ r, inicial = {}, retenciones = [], breve }: { r: Resultado; inicial?: Record<string, string>; retenciones?: OpcionImpuesto[]; breve?: boolean }) {
+export function CamposContacto({ r, inicial = {}, retenciones = [], tarifas = [], breve }: { r: Resultado; inicial?: Record<string, string>; retenciones?: OpcionImpuesto[]; tarifas?: { id: string; nombre: string }[]; breve?: boolean }) {
   const e = r.errores ?? {}
   const v = r.valores ?? inicial
   const [pais, setPais] = useState(v.pais || 'ES')
@@ -58,6 +58,7 @@ export function CamposContacto({ r, inicial = {}, retenciones = [], breve }: { r
             <Campo {...campo('formaPago')} etiqueta={t('contactos.formaPago')} className="sm:col-span-2">{FORMAS_PAGO.map((x) => <option key={x} value={x}>{t(`formasPago.${x}`)}</option>)}</Campo>
             <Campo {...campo('diasVencimiento')} etiqueta={t('contactos.dias')} ayuda={t('contactos.diasAyuda')} inputMode="numeric" className="sm:col-span-2" />
             <Campo {...campo('retencion')} etiqueta={t('contactos.retencion')} className="sm:col-span-2"><option value="">{t('contactos.sinRetencion')}</option>{retenciones.map((x) => <option key={x.clave} value={x.clave}>{x.nombre}</option>)}</Campo>
+            {tarifas.length > 0 && <Campo {...campo('tarifaId')} etiqueta={t('tarifas.una')} ayuda={t('tarifas.contactoAyuda')} className="sm:col-span-3"><option value="">{t('tarifas.ninguna')}</option>{tarifas.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</Campo>}
             {espana && <div className="sm:col-span-6"><label className={casilla}><input type="checkbox" name="recargo" defaultChecked={v.recargo === 'on'} aria-describedby="recargo-ayuda" aria-invalid={e.recargo ? true : undefined} className="size-5 accent-principal" />{t('contactos.recargo')}</label>
               <p id="recargo-ayuda" className="text-sm text-suave">{t('contactos.recargoAyuda')}</p>{e.recargo && <p className="mt-1 text-sm font-medium text-error">{e.recargo}</p>}</div>}
             <Campo {...campo('iban')} etiqueta={t('contactos.iban')} opcional autoComplete="off" className="sm:col-span-3" />

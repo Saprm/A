@@ -1,19 +1,20 @@
 import { aCentimos, D, redondear, repartir, sumar, type Numero } from '@/modulos/dinero/calculo'
 import { sumarDias } from '@/modulos/dinero/fechas'
-import type { ClaseFactura, Situacion, TipoDescuento, TipoProducto } from './tipos'
+import type { ClaseFactura, Situacion, TipoDescuento, TipoLinea, TipoProducto } from './tipos'
 
-export type LineaCalculo = { cantidad: Numero; precio: Numero; descuento?: Numero; iva: string; ivaPct: Numero; recargoPct?: Numero | null; tipo?: TipoProducto }
+export type LineaCalculo = { cantidad: Numero; precio: Numero; descuento?: Numero; iva: string; ivaPct: Numero; recargoPct?: Numero | null; tipo?: TipoLinea }
 export type OpcionesCalculo = { descuento?: Numero; preciosConIva?: boolean; retencionPct?: Numero; /** El cliente está en recargo de equivalencia. */ recargo?: boolean }
 
 export type Grupo = { iva: string; pct: string; base: bigint; cuota: bigint; recargoPct: string; recargo: bigint; /** Base repartida entre ventas de productos y servicios. */ ingresos: Record<TipoProducto, bigint> }
-export type Calculo = { importes: bigint[]; bruto: bigint; descuento: bigint; grupos: Grupo[]; base: bigint; cuotaIva: bigint; cuotaRecargo: bigint; cuotaRetencion: bigint; total: bigint }
+export type Calculo = { importes: bigint[]; bruto: bigint; descuento: bigint; grupos: Grupo[]; base: bigint; cuotaIva: bigint; cuotaRecargo: bigint; cuotaRetencion: bigint; /** Pagado en nombre del cliente: fuera de la base (artículo 78.Tres.3.º de la Ley 37/1992). */ suplidos: bigint; total: bigint }
 
 /** Cantidad × precio, menos descuento de línea, redondeado. */
 export const importeLinea = (l: Pick<LineaCalculo, 'cantidad' | 'precio' | 'descuento'>) =>
   aCentimos(new D(l.cantidad).times(l.precio).times(new D(100).minus(l.descuento ?? 0)).div(100))
 
 /** Reglas del apartado 5.1 de la especificación. */
-export function calcular(lineas: LineaCalculo[], o: OpcionesCalculo = {}): Calculo {
+export function calcular(todas: LineaCalculo[], o: OpcionesCalculo = {}): Calculo {
+  const suplidos = sumar(todas.filter((l) => l.tipo === 'suplido').map(importeLinea)), lineas = todas.filter((l) => l.tipo !== 'suplido')
   const importes = lineas.map(importeLinea)
   // El recargo es solo de los productos (artículo 156 de la Ley 37/1992): sus líneas van en un grupo aparte
   const recargoDe = (l: LineaCalculo) => (o.recargo && l.tipo === 'producto' ? new D(l.recargoPct ?? 0).toString() : '0')
@@ -37,7 +38,7 @@ export function calcular(lineas: LineaCalculo[], o: OpcionesCalculo = {}): Calcu
   const cuotaIva = sumar(grupos.map((g) => g.cuota))
   const cuotaRecargo = sumar(grupos.map((g) => g.recargo))
   const cuotaRetencion = redondear(new D(base.toString()).times(o.retencionPct ?? 0).div(100))
-  return { importes, bruto, descuento, grupos, base, cuotaIva, cuotaRecargo, cuotaRetencion, total: base + cuotaIva + cuotaRecargo - cuotaRetencion }
+  return { importes: todas.map(importeLinea), bruto, descuento, grupos, base, cuotaIva, cuotaRecargo, cuotaRetencion, suplidos, total: base + cuotaIva + cuotaRecargo - cuotaRetencion + suplidos }
 }
 
 export type ResumenDescuentos = { /** Lo que valdría sin descuentos. */ suma: bigint; filas: { tipo: TipoDescuento | null; /** Solo en el de toda la factura. */ pct?: string; importe: bigint }[] }
@@ -87,4 +88,16 @@ export function situacion(d: { clase: ClaseFactura; estado: 'borrador' | 'emitid
   if (queda === 0n) return 'cobrada'
   if (d.vence && d.vence < hoy) return 'vencida'
   return d.cobrado > 0n ? 'parcial' : 'pendiente'
+}
+
+/**
+ * Los portes forman parte de lo que se cobra por la mercancía (artículo 78.Dos.1.º de la Ley 37/1992): llevan su mismo IVA.
+ * Con productos de varios tipos de IVA, se reparten según lo que vale cada uno.
+ */
+export function repartirPortes(total: Numero, lineas: { iva: string; tipo?: TipoLinea; importe: bigint }[]): { iva: string; tipo: TipoProducto; precio: string }[] {
+  const suyas = lineas.filter((l) => l.tipo === 'producto' && l.importe > 0n), ivas = [...new Set(suyas.map((l) => l.iva))]
+  if (!ivas.length) return [{ iva: lineas.findLast((l) => l.tipo !== 'suplido')?.iva ?? 'iva21', tipo: 'servicio', precio: new D(total).toString() }]
+  if (ivas.length === 1) return [{ iva: ivas[0]!, tipo: 'producto', precio: new D(total).toString() }]
+  const partes = repartir(aCentimos(new D(total)), ivas.map((iva) => sumar(suyas.filter((l) => l.iva === iva).map((l) => l.importe))))
+  return ivas.map((iva, i) => ({ iva, tipo: 'producto' as const, precio: new D(partes[i]!.toString()).div(100).toString() })).filter((x) => x.precio !== '0')
 }

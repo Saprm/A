@@ -82,6 +82,28 @@ Ejemplo: te piden 10 sillas. Hoy entregas 4 y la semana que viene 6. Son dos alb
 
 Para corregir uno, pulsa **Cambiar**. Si ya has hecho otro documento con él, cámbialo en ese otro. El albarán también se descarga sin precios.
 
+## Contratos y cuotas
+
+Para lo que cobras cada cierto tiempo: un mantenimiento, un alquiler, una cuota.
+
+1. En **Ventas**, abre **Contratos** y pulsa **Nuevo contrato**.
+2. Elige el cliente, la fecha de la primera factura y cada cuánto se repite. El final es opcional.
+3. Pulsa **Activar el contrato**.
+
+Cuando llega la fecha, la factura aparece preparada en borrador y **Inicio** te lo recuerda. El programa nunca la emite por ti: la revisas y pulsas **Emitir**.
+
+Desde el contrato puedes ponerlo en pausa, cambiarlo o renovarlo con una subida de precios. Antes de que acabe, Inicio te avisa.
+
+## Tarifas
+
+Para dar otros precios a algunos clientes. En **Productos**, abre **Tarifas** y crea una con su descuento. Si algún producto no sigue ese descuento, ponle su precio especial. Después elige la tarifa en la ficha del cliente.
+
+## Portes y suplidos
+
+**Añadir portes**, debajo de las líneas, pone los gastos de envío con el mismo IVA que los productos.
+
+Un **suplido** es algo que pagas en nombre de tu cliente, con el recibo a su nombre, como una tasa. En la línea, elige el tipo **Suplido**: se suma al total sin IVA. Guarda siempre el recibo.
+
 ## Contactos y productos
 
 - **Contactos:** tus clientes y proveedores. En la ficha de cada uno ves sus facturas y lo que te debe.

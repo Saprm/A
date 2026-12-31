@@ -5,12 +5,13 @@ import { t } from '@/textos'
 import { NUMERO_RECARGO, RAIZ, raizMotivo, subcuenta } from './calculo'
 import type { ApunteLista, AsientoLista } from './servicio'
 
-export type DocumentoPorque = { codigo: string; cliente: string; base: bigint; cuotaIva: bigint; cuotaRetencion: bigint; retencionPct: string; pendiente: bigint; descuento: bigint; cuotaRecargo: bigint; /** Solo si corrige otra factura. */ motivo: Motivo | null; original: string | null; desglose: GrupoIva[] }
+export type DocumentoPorque = { codigo: string; cliente: string; base: bigint; cuotaIva: bigint; cuotaRetencion: bigint; retencionPct: string; pendiente: bigint; descuento: bigint; cuotaRecargo: bigint; suplidos: bigint; /** Solo si corrige otra factura. */ motivo: Motivo | null; original: string | null; desglose: GrupoIva[] }
 export type Porque = { que: string; cuentas: (ApunteLista & { texto: string })[]; notas: string[]; despues: string }
 
 /** «¿Por qué?»: textos fijos con los datos reales, sin IA (apartado 7.4). */
 export function explicar(a: AsientoLista, d: DocumentoPorque): Porque {
-  const comun = { codigo: d.codigo, cliente: d.cliente, fecha: fecha(a.fecha), importe: euros(a.total), base: euros(d.base), iva: euros(d.cuotaIva + d.cuotaRecargo), original: d.original ?? '', motivo: d.motivo ? t(`motivos.${d.motivo}`).toLowerCase().replace('iva', 'IVA') : '', retencion: euros(d.cuotaRetencion), pendiente: euros(d.pendiente), pct: numero(d.retencionPct) }
+  const comun = { codigo: d.codigo, cliente: d.cliente, fecha: fecha(a.fecha), importe: euros(a.total), base: euros(d.base), iva: euros(d.cuotaIva + d.cuotaRecargo), original: d.original ?? '', motivo: d.motivo ? t(`motivos.${d.motivo}`).toLowerCase().replace('iva', 'IVA') : '', retencion: euros(d.cuotaRetencion), pendiente: euros(d.pendiente), pct: numero(d.retencionPct),
+    sumados: t(d.suplidos ? 'asientos.sumaSuplidos' : 'asientos.sumaNormal'), masSuplidos: d.suplidos ? ` + ${euros(d.suplidos)}` : '' }
   const es = (x: ApunteLista, raiz: string) => x.cuenta.startsWith(raiz)
   const esRecargo = (x: ApunteLista) => x.cuenta === subcuenta(RAIZ.iva, x.cuenta.length, NUMERO_RECARGO)
   const detalleIva = () => d.desglose.filter((g) => BigInt(g.cuota) !== 0n).map((g) => `${numero(new D(g.pct))} % de ${euros(BigInt(g.base))} = ${euros(BigInt(g.cuota))}`).join(' y ')
@@ -21,6 +22,7 @@ export function explicar(a: AsientoLista, d: DocumentoPorque): Porque {
       if (es(x, RAIZ.retenciones)) return t('asientos.factura_retencion', comun)
       if (es(x, RAIZ.ventas)) return t('asientos.factura_ventas')
       if (es(x, RAIZ.servicios)) return t('asientos.factura_servicios')
+      if (es(x, RAIZ.suplidos)) return t('asientos.factura_suplidos')
       if (esRecargo(x)) return t('asientos.factura_recargo', { detalle: d.desglose.filter((g) => g.recargo).map((g) => `${numero(g.recargoPct!)} % de ${euros(BigInt(g.base))} = ${euros(BigInt(g.recargo!))}`).join(' y ') })
       return t('asientos.factura_iva', { detalle: detalleIva() })
     }
@@ -28,6 +30,7 @@ export function explicar(a: AsientoLista, d: DocumentoPorque): Porque {
       if (es(x, RAIZ.clientes)) return t(x.haber ? 'asientos.rect_cliente_menos' : 'asientos.rect_cliente_mas', { ...comun, importe: euros(x.haber || x.debe) })
       if (es(x, RAIZ.retenciones)) return t('asientos.rect_retencion')
       if (es(x, RAIZ.iva)) return esRecargo(x) ? t('asientos.rect_recargo') : t('asientos.rect_iva', { detalle: detalleIva() })
+      if (es(x, RAIZ.suplidos)) return t('asientos.rect_suplidos')
       const raiz = raizMotivo(d.motivo!)
       return t(raiz === RAIZ.devoluciones ? 'asientos.rect_708' : raiz === RAIZ.prontoPago ? 'asientos.rect_706' : raiz === RAIZ.rappels ? 'asientos.rect_709' : 'asientos.rect_ingreso')
     }

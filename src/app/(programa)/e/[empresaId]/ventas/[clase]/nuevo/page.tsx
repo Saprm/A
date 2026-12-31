@@ -29,7 +29,7 @@ export default async function NuevoPrevio({ params, searchParams }: Props) {
   const contactoId = copia?.contactoId ?? (contacto ? exigirId(contacto) : null)
   const k = contactoId ? await obtenerContacto(contexto, contactoId) : null
   const cliente = k && !k.eliminadoEn ? k : null
-  const propio = { contactoId: cliente?.id ?? null, serieId: series.find((s) => s.id === copia?.serieId)?.id ?? series[0]!.id, fechaOperacion: null, fechaLimite: clase === 'presupuesto' ? sumarDias(hoy(), 30) : null }
+  const propio = { contactoId: cliente?.id ?? null, serieId: series.find((s) => s.id === copia?.serieId)?.id ?? series[0]!.id, fechaOperacion: null, fechaLimite: clase === 'presupuesto' ? sumarDias(hoy(), 30) : null, cadaMeses: copia?.cadaMeses ?? (clase === 'contrato' ? 1 : null), avisoDias: copia?.avisoDias ?? 30 }
   const inicial: EntradaEditor = copia
     ? { ...aEditar({ ...copia, fechaOperacion: null, lineas: copia.lineas.map((l) => ({ ...l, origenId: null })) }), ...propio }
     : { ...propio, fecha: hoy(), descuento: '', preciosConIva: false, retencion: cliente?.retencion ?? null, formaPago: cliente?.formaPago ?? 'transferencia', plazos: [{ dias: cliente?.diasVencimiento ?? 0, pct: '100' }], notas: '', lineas: [] }

@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import type { Contexto } from '@/db/conexion'
-import { contactos, tiposImpuesto } from '@/db/esquema'
+import { contactos, tarifas, tiposImpuesto } from '@/db/esquema'
 import { conPermiso } from '@/modulos/permisos/servicio'
 import type { DatosContacto } from './esquema'
 
@@ -25,9 +25,10 @@ export const papeleraContacto = (c: Contexto, id: string, dentro: boolean) => ed
 export const obtenerContacto = (c: Contexto, id: string) => conPermiso(c, 'ventas', 'ver', async (tx) => {
   const [r] = await tx.select().from(contactos).where(and(eq(contactos.empresaId, c.empresaId), eq(contactos.id, id)))
   if (!r) return null
+  const [tarifa] = r.tarifaId ? await tx.select({ nombre: tarifas.nombre }).from(tarifas).where(eq(tarifas.id, r.tarifaId)) : []
   const { rows: [s] } = await tx.execute<{ pendiente: string; facturado: string; n: number }>(sql`
     select coalesce(sum(pendiente), 0) as pendiente, coalesce(sum(base) filter (where estado = 'emitida'), 0) as facturado, count(*)::int as n from ventas_resumen where contacto_id = ${id}`)
-  return { ...r, pendiente: BigInt(s!.pendiente), facturado: BigInt(s!.facturado), documentos: s!.n }
+  return { ...r, tarifa: tarifa?.nombre ?? null, pendiente: BigInt(s!.pendiente), facturado: BigInt(s!.facturado), documentos: s!.n }
 })
 
 export type FiltroContactos = { q?: string; uso?: 'cliente' | 'proveedor'; orden?: 'nombre' | 'pendiente'; pagina?: number; papelera?: boolean }

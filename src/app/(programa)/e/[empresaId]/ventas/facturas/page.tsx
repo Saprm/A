@@ -7,6 +7,7 @@ import { Estado } from '@/componentes/situacion'
 import { cx, estiloBoton, Panel } from '@/componentes/ui'
 import { euros } from '@/modulos/dinero/calculo'
 import { esFecha, fecha, hoy } from '@/modulos/dinero/fechas'
+import { generarCuotas } from '@/modulos/previos/servicio'
 import { exigirArea } from '@/modulos/sesion/servicio'
 import { situacion } from '@/modulos/ventas/calculo'
 import { listarFacturas, listarPapelera, ORDENES, POR_PAGINA } from '@/modulos/ventas/servicio'
@@ -37,6 +38,7 @@ export default async function Facturas({ params, searchParams }: { params: Promi
     q: p.q, clase: CLASES_FACTURA.find((c) => c === p.clase), situacion: SITUACIONES.find((s) => s === p.situacion), desde: p.desde && esFecha(p.desde) ? p.desde : undefined, hasta: p.hasta && esFecha(p.hasta) ? p.hasta : undefined,
     orden: ORDENES.find((o) => o === p.orden), sentido: p.sentido === 'asc' ? 'asc' as const : 'desc' as const,
   }
+  if (cambia) await generarCuotas(contexto)
   const { filas, cuantos, total, pendiente } = await listarFacturas(contexto, { ...f, pagina: leerPagina(p) })
   const tique = cambia && <Link href={`${base}/nueva?tipo=tique`} className={estiloBoton()}><ReceiptText size={16} aria-hidden />{t('ventas.nuevoTique')}</Link>
   const nueva = cambia && <Link href={`${base}/nueva`} className={estiloBoton({ tono: 'principal' })}><Plus size={16} aria-hidden />{t('ventas.nueva')}</Link>

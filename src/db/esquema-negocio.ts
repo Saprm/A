@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 import {
   bigint, bigserial, boolean, check, date, foreignKey, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, unique, uuid,
 } from 'drizzle-orm/pg-core'
-import { CLASES_FACTURA, CLASES_SERIE, FORMAS_PAGO, MEDIOS_COBRO, MOTIVOS, TIPOS_CONTACTO, TIPOS_DESCUENTO, TIPOS_PRODUCTO } from '../modulos/ventas/tipos'
+import { CLASES_FACTURA, CLASES_SERIE, FORMAS_PAGO, MEDIOS_COBRO, MOTIVOS, TIPOS_CONTACTO, TIPOS_DESCUENTO, TIPOS_LINEA, TIPOS_PRODUCTO } from '../modulos/ventas/tipos'
 import type { Fiscal, GrupoIva } from '../modulos/ventas/tipos'
 import { AVANCES, CLASES_PREVIO, ESTADOS_PREVIO } from '../modulos/previos/tipos'
 import { empresas } from './esquema'
@@ -74,6 +74,7 @@ export const contactos = pgTable('contactos', {
   diasVencimiento: integer('dias_vencimiento').notNull().default(0),
   iban: text('iban'),
   retencion: text('retencion'),
+  tarifaId: uuid('tarifa_id'),
   etiquetas: text('etiquetas').array().notNull().default(sql`'{}'::text[]`),
   notas: text('notas'),
   /** Subcuenta propia (43000001). Se crea con su primera factura. */
@@ -84,6 +85,7 @@ export const contactos = pgTable('contactos', {
 }, (t) => [
   unique('contactos_de_empresa').on(t.empresaId, t.id),
   unique('contactos_cuenta_cliente').on(t.empresaId, t.cuentaCliente),
+  foreignKey({ name: 'contactos_tarifa', columns: [t.empresaId, t.tarifaId], foreignColumns: [tarifas.empresaId, tarifas.id] }),
   index('contactos_nif').on(t.empresaId, t.nif),
   index('contactos_nombre').on(t.empresaId, t.razonSocial),
   check('contactos_tipo', sql`${t.tipo} in (${lista(TIPOS_CONTACTO)})`),
@@ -108,6 +110,29 @@ export const productos = pgTable('productos', {
   unique('productos_de_empresa').on(t.empresaId, t.id),
   index('productos_nombre').on(t.empresaId, t.nombre),
   check('productos_tipo', sql`${t.tipo} in (${lista(TIPOS_PRODUCTO)})`),
+])
+
+/** Precios para algunos clientes: un descuento sobre el catálogo y, si hace falta, precios propios de ciertos productos. */
+export const tarifas = pgTable('tarifas', {
+  id: id(),
+  empresaId: empresaId(),
+  nombre: text('nombre').notNull(),
+  descuento: porcentaje('descuento').notNull().default('0'),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+  eliminadoEn: eliminadoEn(),
+}, (t) => [unique('tarifas_de_empresa').on(t.empresaId, t.id), check('tarifas_descuento', sql`${t.descuento} between 0 and 100`)])
+
+export const preciosTarifa = pgTable('precios_tarifa', {
+  id: id(),
+  empresaId: empresaId(),
+  tarifaId: uuid('tarifa_id').notNull(),
+  productoId: uuid('producto_id').notNull(),
+  precio: decimal('precio').notNull(),
+}, (t) => [
+  unique('precios_uno').on(t.empresaId, t.tarifaId, t.productoId),
+  foreignKey({ name: 'precios_de_tarifa', columns: [t.empresaId, t.tarifaId], foreignColumns: [tarifas.empresaId, tarifas.id] }),
+  foreignKey({ name: 'precios_de_producto', columns: [t.empresaId, t.productoId], foreignColumns: [productos.empresaId, productos.id] }),
 ])
 
 // ─── Contabilidad ───
@@ -223,8 +248,12 @@ export const documentosVenta = pgTable('documentos_venta', {
   /** El cliente está en recargo de equivalencia. */
   conRecargo: boolean('con_recargo').notNull().default(false),
   cuotaRecargo: centimos('cuota_recargo').notNull().default(sql`0`),
-  /** Lo que paga el cliente: base + IVA + recargo - retención. */
+  /** Pagado en nombre del cliente. Fuera de la base. */
+  suplidos: centimos('suplidos').notNull().default(sql`0`),
+  /** Lo que paga el cliente: base + IVA + recargo - retención + suplidos. */
   total: centimos('total').notNull().default(sql`0`),
+  /** Contrato del que es una cuota. */
+  contratoId: uuid('contrato_id'),
   /** Al emitir se guarda copia fija de todo lo que sale en la factura. */
   desglose: jsonb('desglose').$type<GrupoIva[]>(),
   emisor: jsonb('emisor').$type<Fiscal>(),
@@ -248,11 +277,13 @@ export const documentosVenta = pgTable('documentos_venta', {
     then num_nulls(${t.anio}, ${t.numero}, ${t.codigo}, ${t.desglose}, ${t.emisor}, ${t.emitidaEn}, ${t.asientoId}) = 0 and ${t.eliminadoEn} is null
       and (${t.clase} <> 'factura' or num_nulls(${t.contactoId}, ${t.cliente}) = 0) and (${t.total} > 0 or (${t.clase} = 'rectificativa' and ${t.total} <> 0))
     else num_nonnulls(${t.numero}, ${t.codigo}, ${t.emitidaEn}, ${t.asientoId}) = 0 end`),
-  check('documentos_total', sql`${t.total} = ${t.base} + ${t.cuotaIva} + ${t.cuotaRecargo} - ${t.cuotaRetencion}`),
+  check('documentos_total', sql`${t.total} = ${t.base} + ${t.cuotaIva} + ${t.cuotaRecargo} - ${t.cuotaRetencion} + ${t.suplidos}`),
   check('documentos_clase', sql`${t.clase} in (${lista(CLASES_FACTURA)})`),
   check('documentos_rectifica', sql`(${t.clase} = 'rectificativa') = (${t.rectificaId} is not null) and (${t.clase} = 'rectificativa') = (${t.motivo} is not null)`),
   foreignKey({ name: 'documentos_rectifica_fk', columns: [t.empresaId, t.rectificaId], foreignColumns: [t.empresaId, t.id] }),
   index('documentos_rectifica_id').on(t.rectificaId),
+  index('documentos_contrato').on(t.contratoId),
+  foreignKey({ name: 'documentos_contrato_fk', columns: [t.empresaId, t.contratoId], foreignColumns: [documentosPrevios.empresaId, documentosPrevios.id] }),
 ])
 
 export const lineasVenta = pgTable('lineas_venta', {
@@ -261,7 +292,7 @@ export const lineasVenta = pgTable('lineas_venta', {
   documentoId: uuid('documento_id').notNull(),
   orden: integer('orden').notNull(),
   productoId: uuid('producto_id'),
-  tipo: text('tipo', { enum: TIPOS_PRODUCTO }).notNull().default('servicio'),
+  tipo: text('tipo', { enum: TIPOS_LINEA }).notNull().default('servicio'),
   concepto: text('concepto').notNull(),
   cantidad: decimal('cantidad').notNull(),
   precio: decimal('precio').notNull(),
@@ -295,7 +326,7 @@ export const documentosPrevios = pgTable('documentos_previos', {
   /** Se asigna al terminar el borrador, y se conserva aunque se vuelva a abrir. */
   codigo: text('codigo'),
   fecha: date('fecha').notNull(),
-  /** Presupuesto y proforma: hasta cuándo valen. Pedido: entrega prevista. */
+  /** Presupuesto y proforma: hasta cuándo valen. Pedido: entrega prevista. Contrato: final. */
   fechaLimite: date('fecha_limite'),
   contactoId: uuid('contacto_id'),
   descuento: porcentaje('descuento').notNull().default('0'),
@@ -311,6 +342,7 @@ export const documentosPrevios = pgTable('documentos_previos', {
   cuotaRetencion: centimos('cuota_retencion').notNull().default(sql`0`),
   conRecargo: boolean('con_recargo').notNull().default(false),
   cuotaRecargo: centimos('cuota_recargo').notNull().default(sql`0`),
+  suplidos: centimos('suplidos').notNull().default(sql`0`),
   total: centimos('total').notNull().default(sql`0`),
   /** Copia de lo que se le dio al cliente. Vacía en borrador. */
   desglose: jsonb('desglose').$type<GrupoIva[]>(),
@@ -320,6 +352,12 @@ export const documentosPrevios = pgTable('documentos_previos', {
   tomado: avance('tomado'),
   servido: avance('servido'),
   facturado: avance('facturado'),
+  /** Solo en contratos: `fecha` es la de la primera factura y `fechaLimite`, la del final. */
+  cadaMeses: integer('cada_meses'),
+  avisoDias: integer('aviso_dias').notNull().default(30),
+  /** Fecha de la próxima factura. Vacía si no quedan más. */
+  proxima: date('proxima'),
+  ultimaCuota: date('ultima_cuota'),
   creadoEn: creadoEn(),
   actualizadoEn: actualizadoEn(),
   eliminadoEn: eliminadoEn(),
@@ -327,13 +365,14 @@ export const documentosPrevios = pgTable('documentos_previos', {
   unique('previos_de_empresa').on(t.empresaId, t.id),
   unique('previos_codigo').on(t.empresaId, t.codigo),
   index('previos_fecha').on(t.empresaId, t.clase, t.fecha),
+  index('previos_proxima').on(t.empresaId, t.proxima),
   index('previos_contacto').on(t.empresaId, t.contactoId),
   foreignKey({ name: 'previos_serie', columns: [t.empresaId, t.serieId], foreignColumns: [series.empresaId, series.id] }),
   foreignKey({ name: 'previos_contacto_fk', columns: [t.empresaId, t.contactoId], foreignColumns: [contactos.empresaId, contactos.id] }),
   check('previos_clase', sql`${t.clase} in (${lista(CLASES_PREVIO)})`),
   check('previos_estado', sql`${t.estado} = 'borrador' or (num_nulls(${t.codigo}, ${t.contactoId}, ${t.cliente}, ${t.emisor}, ${t.desglose}) = 0 and ${t.eliminadoEn} is null and case ${t.clase}
-    when 'presupuesto' then ${t.estado} in ('enviado', 'aceptado', 'rechazado') when 'proforma' then ${t.estado} = 'enviado' when 'pedido' then ${t.estado} in ('confirmado', 'cancelado') else ${t.estado} = 'entregado' end)`),
-  check('previos_total', sql`${t.total} = ${t.base} + ${t.cuotaIva} + ${t.cuotaRecargo} - ${t.cuotaRetencion}`),
+    when 'presupuesto' then ${t.estado} in ('enviado', 'aceptado', 'rechazado') when 'proforma' then ${t.estado} = 'enviado' when 'pedido' then ${t.estado} in ('confirmado', 'cancelado') when 'contrato' then ${t.estado} in ('activo', 'pausado') and ${t.cadaMeses} is not null else ${t.estado} = 'entregado' end)`),
+  check('previos_total', sql`${t.total} = ${t.base} + ${t.cuotaIva} + ${t.cuotaRecargo} - ${t.cuotaRetencion} + ${t.suplidos}`),
   check('previos_avance', sql`${t.tomado} in (${lista(AVANCES)}) and ${t.servido} in (${lista(AVANCES)}) and ${t.facturado} in (${lista(AVANCES)})`),
 ])
 
@@ -343,7 +382,7 @@ export const lineasPrevias = pgTable('lineas_previas', {
   documentoId: uuid('documento_id').notNull(),
   orden: integer('orden').notNull(),
   productoId: uuid('producto_id'),
-  tipo: text('tipo', { enum: TIPOS_PRODUCTO }).notNull().default('servicio'),
+  tipo: text('tipo', { enum: TIPOS_LINEA }).notNull().default('servicio'),
   concepto: text('concepto').notNull(),
   cantidad: decimal('cantidad').notNull(),
   precio: decimal('precio').notNull(),

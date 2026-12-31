@@ -7,10 +7,10 @@ import { t } from '@/textos'
 import { useTransition } from 'react'
 import { crear, editar, papelera } from './acciones'
 
-export function FormularioContacto({ empresaId, id, inicial, retenciones }: { empresaId: string; id?: string; inicial: Record<string, string>; retenciones: OpcionImpuesto[] }) {
+export function FormularioContacto({ empresaId, id, inicial, retenciones, tarifas }: { empresaId: string; id?: string; inicial: Record<string, string>; retenciones: OpcionImpuesto[]; tarifas: { id: string; nombre: string }[] }) {
   return (
     <Formulario accion={id ? editar.bind(null, empresaId, id) : crear.bind(null, empresaId)} boton={t(id ? 'comun.guardar' : 'contactos.crear')} enviando={id ? undefined : t('contactos.creando')} borrador={id ? undefined : `contacto-${empresaId}`}>
-      {(r) => <CamposContacto r={r} inicial={inicial} retenciones={retenciones} />}
+      {(r) => <CamposContacto r={r} inicial={inicial} retenciones={retenciones} tarifas={tarifas} />}
     </Formulario>
   )
 }

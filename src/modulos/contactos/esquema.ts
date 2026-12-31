@@ -23,7 +23,7 @@ export const esquemaContacto = z.object({
   formaPago: z.enum(FORMAS_PAGO).default('transferencia'),
   diasVencimiento: z.string().default('0').transform((v) => Number(v.trim() || 0)).refine((v) => Number.isInteger(v) && v >= 0 && v <= 365, t('errores.dias')),
   iban: z.string().default('').transform((v) => normalizarIban(v) || null).refine((v) => !v || ibanCorrecto(v), t('errores.iban')),
-  retencion: opcional(20),
+  retencion: opcional(20), tarifaId: z.string().default('').transform((v) => v || null).refine((v) => !v || z.uuid().safeParse(v).success),
   etiquetas: z.string().default('').transform((v) => [...new Set(v.split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 20)),
   notas: opcional(2000),
 }).transform((v) => ({ ...v, nif: v.nif && normalizarNifPais(v.nif, v.pais) })).superRefine((v, ctx) => {

@@ -49,10 +49,10 @@ export async function llevaRecargo(tx: Tx, c: Contexto, contactoId: string | nul
 export function valorar(d: Pick<DatosBorrador, 'lineas' | 'descuento' | 'tipoDescuento' | 'preciosConIva' | 'retencion'>, impuestos: Map<string, Impuesto>, conRecargo: boolean) {
   const retencion = d.retencion ? impuestos.get(d.retencion) : undefined
   const tipoDe = (x: Pick<DatosBorrador, 'descuento' | 'tipoDescuento'>) => (Number(x.descuento) ? x.tipoDescuento ?? 'comercial' : null)
-  const lineas = d.lineas.map((l) => ({ ...l, tipoDescuento: tipoDe(l), ivaPct: impuestos.get(l.iva)?.porcentaje ?? '0' }))
+  const lineas = d.lineas.map((l) => (l.tipo === 'suplido' ? { ...l, descuento: '0', tipoDescuento: null, ivaPct: '0' } : { ...l, tipoDescuento: tipoDe(l), ivaPct: impuestos.get(l.iva)?.porcentaje ?? '0' }))
   const retencionPct = retencion?.porcentaje ?? '0'
   const r = calcular(conTipos(lineas, impuestos), opciones({ descuento: d.descuento, preciosConIva: d.preciosConIva, retencionPct, conRecargo }))
-  return { lineas, importes: r.importes, tipoDescuento: tipoDe(d), retencion: retencion?.clave ?? null, retencionPct, base: r.base, cuotaIva: r.cuotaIva, cuotaRecargo: r.cuotaRecargo, cuotaRetencion: r.cuotaRetencion, total: r.total }
+  return { lineas, importes: r.importes, tipoDescuento: tipoDe(d), retencion: retencion?.clave ?? null, retencionPct, base: r.base, cuotaIva: r.cuotaIva, cuotaRecargo: r.cuotaRecargo, cuotaRetencion: r.cuotaRetencion, suplidos: r.suplidos, total: r.total }
 }
 
 /** Desde la pantalla solo se puede conservar un enlace que el documento ya tenía, nunca inventarlo. */

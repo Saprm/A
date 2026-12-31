@@ -8,6 +8,7 @@ import { fecha } from '@/modulos/dinero/fechas'
 import { ibanEnGrupos } from '@/modulos/iban'
 import { esUE, PAISES } from '@/modulos/paises'
 import { t } from '@/textos'
+import { textoLimite } from '@/modulos/previos/tipos'
 import type { Previo } from '@/modulos/previos/servicio'
 import type { Factura } from './servicio'
 import { descuentosDe } from './textos'
@@ -26,7 +27,7 @@ const SIN_DIBUJO = /[^\n\u0020-\u00ff\u0131\u0152\u0153\u2010-\u2026\u20ac\u2122
 const dibujable = (s: string) => s.replace(SIN_DIBUJO, (l) => ({ ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', '\t': ' ', '\r': '' })[l] ?? l.normalize('NFD').replace(/\p{M}/gu, '').replace(SIN_DIBUJO, '?'))
 const domicilio = (f: Fiscal) => [f.direccion, [f.codigoPostal, f.municipio].filter(Boolean).join(' '), f.provincia !== f.municipio ? f.provincia : null, f.pais && f.pais !== 'ES' ? PAISES[f.pais] : null].filter(Boolean) as string[]
 
-type Dibujable = Pick<Factura, 'codigo' | 'emisor' | 'cliente' | 'fecha' | 'lineas' | 'desglose' | 'preciosConIva' | 'cuotaRetencion' | 'retencionPct' | 'total' | 'notas' | 'formaPago' | 'descuento' | 'tipoDescuento' | 'base' | 'cuotaIva'>
+type Dibujable = Pick<Factura, 'codigo' | 'emisor' | 'cliente' | 'fecha' | 'lineas' | 'desglose' | 'preciosConIva' | 'cuotaRetencion' | 'retencionPct' | 'total' | 'notas' | 'formaPago' | 'descuento' | 'tipoDescuento' | 'base' | 'cuotaIva' | 'suplidos'>
   & { titulo: string; final: boolean; creado: Date | null; fechas: [string, string][]; rectifica?: { codigo: string; fecha: string; motivo: string }; vencimientos: { fecha: string; importe: bigint }[]; clienteOpcional?: boolean; legales?: string[]; sinPrecios?: boolean; firma?: boolean }
 
 /** Dibuja la factura solo con su copia fija: la misma factura da siempre el mismo documento. */
@@ -39,7 +40,7 @@ export const dibujarPdf = (f: Factura) => dibujar({
 /** Presupuestos, proformas, pedidos y albaranes. Un albarán puede ir sin precios. */
 export const dibujarPrevio = (d: Previo, sinPrecios = false) => dibujar({
   ...d, final: d.estado !== 'borrador', creado: d.actualizadoEn, titulo: `${t(`clases.${d.clase}`)} ${d.codigo ?? ''}`, vencimientos: [], sinPrecios: sinPrecios && d.clase === 'albaran', firma: d.clase === 'albaran',
-  fechas: d.fechaLimite ? [[t(d.clase === 'pedido' ? 'previos.entrega' : 'previos.valido'), d.fechaLimite]] : [], legales: d.clase === 'proforma' ? [t('pdf.noEsFactura')] : [],
+  fechas: d.fechaLimite ? [[t(textoLimite(d.clase)), d.fechaLimite]] : [], legales: d.clase === 'contrato' ? [t('pdf.cadaCuota', { cada: t(`periodos.m${d.cadaMeses as 1}`).toLowerCase() })] : d.clase === 'proforma' ? [t('pdf.noEsFactura')] : [],
 })
 
 async function dibujar(f: Dibujable): Promise<Buffer> {
@@ -112,7 +113,7 @@ async function dibujar(f: Dibujable): Promise<Buffer> {
   const nombreIva = (clave: string, pct: string) => { const g = f.desglose.find((x) => x.iva === clave); return g?.mencion ? sinIva(g) : `${numero(pct)} %` }
   for (const l of f.lineas) {
     letra(9.5)
-    const valores = f.sinPrecios ? [l.concepto, numero(l.cantidad)] : [l.concepto, numero(l.cantidad), numero(l.precio, 2), ...(conDescuento ? [Number(l.descuento) ? `${numero(l.descuento)} %` : ''] : []), nombreIva(l.iva, l.ivaPct), importe(l.importe)]
+    const valores = f.sinPrecios ? [l.concepto, numero(l.cantidad)] : [l.concepto, numero(l.cantidad), numero(l.precio, 2), ...(conDescuento ? [Number(l.descuento) ? `${numero(l.descuento)} %` : ''] : []), l.tipo === 'suplido' ? t('tiposLinea.suplido') : nombreIva(l.iva, l.ivaPct), importe(l.importe)]
     const alto = d.heightOfString(dibujable(l.concepto) || ' ', { width: cols[0]!.w, lineGap: 1.5 })
     // Un concepto larguísimo puede ocupar más de una página: entonces se deja que siga
     if (!cabe(alto + 8) && alto < A4.alto / 2) { nuevaPagina(); cabecera(); letra(9.5) }
@@ -132,6 +133,7 @@ async function dibujar(f: Dibujable): Promise<Buffer> {
         ...(g.recargo ? [[t('pdf.recargo', { pct: numero(g.recargoPct!) }), importe(BigInt(g.recargo))]] as [string, string][] : []),
       ]),
       ...(f.cuotaRetencion ? [[t('pdf.retencion', { pct: numero(f.retencionPct) }), importe(-f.cuotaRetencion)]] as [string, string][] : []),
+      ...(f.suplidos ? [[t('ventas.suplidos'), importe(f.suplidos)]] as [string, string][] : []),
     ]
     if (!cabe(filas.length * 16 + 60)) nuevaPagina()
     y += 6

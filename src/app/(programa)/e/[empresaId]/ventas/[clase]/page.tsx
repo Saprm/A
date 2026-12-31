@@ -8,8 +8,8 @@ import { EstadoDe } from '@/componentes/situacion'
 import { cx, estiloBoton, Panel } from '@/componentes/ui'
 import { euros } from '@/modulos/dinero/calculo'
 import { esFecha, fecha, hoy } from '@/modulos/dinero/fechas'
-import { listarPapeleraPrevios, listarPrevios, ORDENES_PREVIO, POR_PAGINA } from '@/modulos/previos/servicio'
-import { claseDeRuta, situacionPrevio, SITUACIONES_PREVIO, type SituacionPrevio } from '@/modulos/previos/tipos'
+import { generarCuotas, listarPapeleraPrevios, listarPrevios, ORDENES_PREVIO, POR_PAGINA } from '@/modulos/previos/servicio'
+import { claseDeRuta, situacionPrevio, SITUACIONES_PREVIO, textoLimite, type SituacionPrevio } from '@/modulos/previos/tipos'
 import { exigirArea } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
 import { Juntar, RecuperarPrevio } from './controles'
@@ -45,6 +45,7 @@ export default async function Previos({ params, searchParams }: Props) {
     clase, q: p.q, situacion: situaciones.find((s) => s === p.situacion), desde: p.desde && esFecha(p.desde) ? p.desde : undefined, hasta: p.hasta && esFecha(p.hasta) ? p.hasta : undefined,
     orden: ORDENES_PREVIO.find((o) => o === p.orden), sentido: p.sentido === 'asc' ? 'asc' as const : 'desc' as const,
   }
+  if (clase === 'contrato' && cambia) await generarCuotas(contexto)
   const { filas, cuantos, total } = await listarPrevios(contexto, { ...f, pagina: leerPagina(p) })
   const nuevo = cambia && <Link href={`${base}/nuevo`} className={estiloBoton({ tono: 'principal' })}><Plus size={16} aria-hidden />{t(`nuevoPrevio.${clase}`)}</Link>
   const filtrado = !!(f.q || f.situacion || f.desde || f.hasta), vacio = !cuantos && !filtrado
@@ -55,7 +56,7 @@ export default async function Previos({ params, searchParams }: Props) {
       <thead><tr>
         {elegir && <Th className="w-8"><span className="sr-only">{t('previos.elegir')}</span></Th>}
         <Th ordenar={orden('codigo', t('ventas.codigo'))}>{t('ventas.codigo')}</Th><Th className="hidden sm:table-cell" ordenar={orden('fecha', t('ventas.fecha'))}>{t('ventas.fecha')}</Th><Th className="hidden sm:table-cell" ordenar={orden('cliente', t('ventas.cliente'))}>{t('ventas.cliente')}</Th>
-        <Th className="hidden md:table-cell">{t('ventas.estado')}</Th>{conLimite && <Th className="hidden lg:table-cell">{t(clase === 'pedido' ? 'previos.entrega' : 'previos.valido')}</Th>}<Th derecha ordenar={orden('total', t('ventas.total'))}>{t('ventas.total')}</Th>
+        <Th className="hidden md:table-cell">{t('ventas.estado')}</Th>{conLimite && <Th className="hidden lg:table-cell">{t(clase === 'contrato' ? 'contratos.proxima' : textoLimite(clase))}</Th>}<Th derecha ordenar={orden('total', t('ventas.total'))}>{t('ventas.total')}</Th>
       </tr></thead>
       <tbody className="divide-y divide-linea">{filas.map((x) => {
         const estado = <EstadoDe s={situacionPrevio(x, dia)} />
@@ -65,7 +66,7 @@ export default async function Previos({ params, searchParams }: Props) {
             <td className={celda}><Link href={`${base}/${x.id}`} className="font-medium whitespace-nowrap after:absolute after:inset-0">{x.codigo ?? t('ventas.sinNumero')}</Link>
               <span className="block text-sm break-words text-suave sm:hidden">{x.cliente ?? t('ventas.sinCliente')}</span><span className="block text-sm text-suave sm:hidden">{fecha(x.fecha)}</span></td>
             <td className={cx(celda, 'hidden whitespace-nowrap sm:table-cell')}>{fecha(x.fecha)}</td><td className={cx(celda, 'hidden break-words sm:table-cell')}>{x.cliente ?? <span className="text-suave">{t('ventas.sinCliente')}</span>}</td>
-            <td className={cx(celda, 'hidden md:table-cell')}>{estado}</td>{conLimite && <td className={cx(celda, 'hidden whitespace-nowrap lg:table-cell')}>{x.fechaLimite && fecha(x.fechaLimite)}</td>}
+            <td className={cx(celda, 'hidden md:table-cell')}>{estado}</td>{conLimite && <td className={cx(celda, 'hidden whitespace-nowrap lg:table-cell')}>{clase === 'contrato' ? x.estado === 'activo' && x.proxima && fecha(x.proxima) : x.fechaLimite && fecha(x.fechaLimite)}</td>}
             <td className={cx(celda, 'text-right whitespace-nowrap')}>{euros(x.total)}<span className="mt-1 block md:hidden">{estado}</span></td>
           </tr>
         )

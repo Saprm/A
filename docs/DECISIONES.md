@@ -60,3 +60,13 @@
 | 31/12/2026 | El número se da al terminar el borrador y se conserva al volver a abrirlo | El cliente ya lo conoce | Sí |
 | 31/12/2026 | Un presupuesto nuevo vale 30 días, y se puede cambiar o quitar | Es lo habitual | Sí |
 | 31/12/2026 | No se juntan albaranes de meses distintos ni con condiciones distintas | Artículo 13 del RD 1619/2012, y una factura solo tiene un descuento general y una retención | Sí |
+| 31/12/2026 | Una tarifa es un descuento sobre el catálogo más precios propios de algunos productos. Se elige en la ficha del cliente | Cubre lo normal sin mantener una lista de precios entera por cliente | Sí |
+| 31/12/2026 | La tarifa solo propone el precio al elegir un producto: no cambia líneas ya puestas ni documentos hechos | Un precio no debe cambiar sin que la persona lo vea | Sí |
+| 31/12/2026 | Los portes son líneas con el IVA de los productos. Si hay varios tipos, se reparten según lo que vale cada uno, y van a la cuenta 700 | Artículo 78.Dos.1.º de la Ley 37/1992: forman parte de lo que se cobra por la mercancía | Sí |
+| 31/12/2026 | Un suplido es un tipo de línea: suma al total, pero queda fuera de la base, el IVA, la retención y los descuentos. Se apunta en la 440, Deudores. **Provisional: preguntado al usuario el 31/12/2026, sin respuesta todavía** | Artículo 78.Tres.3.º de la Ley 37/1992. La cuenta es fácil de cambiar mientras no haya datos reales | Sí |
+| 31/12/2026 | Un tique no admite suplidos, y una factura no puede llevar solo suplidos | El suplido exige que el recibo esté a nombre del cliente, y sin una venta propia no hay nada que facturar | Sí |
+| 31/12/2026 | Los contratos y las cuotas son lo mismo: un documento que hace una factura cada 1, 2, 3, 6 o 12 meses | Una sola cosa que aprender | Sí |
+| 31/12/2026 | Las facturas de un contrato se preparan en borrador al abrir Inicio, las facturas o los contratos. No las hace una tarea nocturna | El programa puede estar apagado, y así todo pasa por los permisos de una persona. Si se retrasa, se hacen todas las que falten con su fecha | Sí |
+| 31/12/2026 | Al dar de alta un contrato con fecha pasada, las cuotas anteriores no se facturan | Lo más probable es que ya se cobraran de otra manera | Sí |
+| 31/12/2026 | Un contrato de fin de mes cobra el último día en los meses cortos | Del 31 de enero pasa al 28 de febrero y vuelve al 31 de marzo | Sí |
+| 31/12/2026 | Renovar un contrato puede subir los precios en un porcentaje. Los suplidos no suben | Se cobran por lo que costaron | Sí |

@@ -21,6 +21,8 @@
 | Claves F1, F2, R1, R4 y R5, calificación de la operación y régimen | `modulos/facturacion` | Orden HAC/1177/2024, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2024-22138) | 31/12/2026 |
 | Cuentas 706, 708 y 709: qué se apunta en cada una (quinta parte) | `modulos/contabilidad` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 31/12/2026 |
 | Una factura puede reunir entregas del mismo mes natural (art. 13), y a empresas se factura antes del día 16 del mes siguiente (art. 11 y 13). Fecha de la operación si es distinta (art. 6.1.i) | `modulos/previos` | RD 1619/2012, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696) | 31/12/2026 |
+| Portes dentro de la base imponible (art. 78.Dos.1.º). Suplidos fuera de ella: con mandato expreso y a nombre del cliente, hay que justificar su importe y no se deduce su IVA (art. 78.Tres.3.º) | `modulos/ventas/calculo.ts` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 31/12/2026 |
+| Cuenta 440, Deudores, para los suplidos. El Plan no nombra los suplidos: es una propuesta del programa | `modulos/contabilidad` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 31/12/2026 |
 
 ## Sin fuente oficial
 
@@ -29,6 +31,8 @@
 - **Registros de anulación y de eventos de Verifactu.** Sin comprobar. El de eventos es un formato propio del programa.
 
 - **Tique con los datos del cliente en Verifactu.** El registro lo guarda como F2 con destinatario. Falta comprobar en las validaciones de la Agencia Tributaria si pide otra forma. No se envía nada hasta la fase 12.
+
+- **Suplidos en Verifactu.** Ahora quedan fuera del importe total del registro. Falta comprobarlo en la documentación de la Agencia Tributaria. No se envía nada hasta la fase 12.
 
 ## Erratas del BOE en el cuadro de cuentas
 

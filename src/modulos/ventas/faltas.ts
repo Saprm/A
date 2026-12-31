@@ -3,7 +3,7 @@ import { fecha } from '@/modulos/dinero/fechas'
 import { t } from '@/textos'
 
 export type Falta = 'cliente' | 'clienteDatos' | 'empresaDatos' | 'lineas' | 'conceptos' | 'total' | 'fechaFutura' | 'fechaAnterior' | 'impuesto' | 'fechaOperacion'
-  | 'nifIva' | 'fueraUe' | 'soloProductos' | 'soloServicios' | 'limiteTique' | 'ivaTique' | 'totalCero' | 'rectificaDemasiado' | 'rectificaFecha' | 'rectificaTarde'
+  | 'nifIva' | 'fueraUe' | 'soloProductos' | 'soloServicios' | 'limiteTique' | 'ivaTique' | 'totalCero' | 'rectificaDemasiado' | 'rectificaFecha' | 'rectificaTarde' | 'soloSuplidos' | 'suplidosTique'
 
 /** Límites de la factura simplificada, IVA incluido: artículo 4 del RD 1619/2012. */
 export const LIMITE_TIQUE = { normal: 40000n, amplio: 300000n } as const

@@ -8,6 +8,9 @@ export const MEDIOS_COBRO = ['banco', 'caja'] as const
 /** El primero es el que se propone. Dentro de la factura, todos se contabilizan igual: restan de la venta. */
 export const TIPOS_DESCUENTO = ['comercial', 'pronto_pago', 'rappel', 'promocion', 'otro'] as const
 export type TipoDescuento = (typeof TIPOS_DESCUENTO)[number]
+/** Un suplido es algo que se paga en nombre del cliente: suma al total, pero no es una venta ni lleva IVA. */
+export const TIPOS_LINEA = [...TIPOS_PRODUCTO, 'suplido'] as const
+export type TipoLinea = (typeof TIPOS_LINEA)[number]
 /** Facturas de verdad: con número, asiento y registro. Una vez emitidas no se tocan. */
 export const CLASES_FACTURA = ['factura', 'simplificada', 'rectificativa'] as const
 export type ClaseFactura = (typeof CLASES_FACTURA)[number]

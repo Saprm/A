@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import type { Tx } from '@/db/conexion'
-import type { Avance, ClasePrevio, Destino } from '@/modulos/previos/tipos'
+import type { Avance, ClasePrevio } from '@/modulos/previos/tipos'
 import { NoSePuede } from '@/modulos/permisos/calculo'
 import { t } from '@/textos'
 
@@ -10,7 +10,7 @@ const ids = (lista: string[]) => sql`any(${`{${lista.join(',')}}`}::uuid[])`
 const unicos = (lista: (string | null | undefined)[]) => [...new Set(lista.filter((x): x is string => !!x))]
 
 /** Líneas de las que salen las de un documento. */
-export async function origenesDe(tx: Tx, clase: Destino, id: string) {
+export async function origenesDe(tx: Tx, clase: ClasePrevio | 'factura', id: string) {
   const { rows } = await tx.execute<{ id: string }>(sql`select distinct origen_id as id from ${sql.raw(clase === 'factura' ? 'lineas_venta' : 'lineas_previas')} where documento_id = ${id} and origen_id is not null`)
   return rows.map((x) => x.id)
 }
@@ -50,7 +50,7 @@ export async function refrescar(tx: Tx, lineas: (string | null | undefined)[], s
   }
 }
 
-export type Enlace = { id: string; clase: ClasePrevio; codigo: string | null; fecha: string; servido: Avance }
+export type Enlace = { id: string; clase: ClasePrevio; codigo: string | null; fecha: string; servido?: Avance }
 
 /** Documentos de los que salen unas líneas. */
 export async function documentosOrigen(tx: Tx, lineas: (string | null)[]): Promise<Enlace[]> {
@@ -58,3 +58,5 @@ export async function documentosOrigen(tx: Tx, lineas: (string | null)[]): Promi
   if (!cuales.length) return []
   return (await tx.execute<Enlace>(sql`select id, clase, codigo, fecha, servido from documentos_previos where id in (select documento_id from lineas_previas where id = ${ids(cuales)}) order by fecha, codigo`)).rows
 }
+
+export const contratoDe = async (tx: Tx, id: string) => (await tx.execute<Enlace>(sql`select id, clase, codigo, fecha from documentos_previos where id = ${id}`)).rows

@@ -13,6 +13,7 @@ import { listarPrevios } from '@/modulos/previos/servicio'
 import { RUTA_PREVIO, situacionPrevio } from '@/modulos/previos/tipos'
 import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
 import { situacion } from '@/modulos/ventas/calculo'
+import { listarTarifas } from '@/modulos/tarifas/servicio'
 import { listarFacturas } from '@/modulos/ventas/servicio'
 import { t } from '@/textos'
 import { Eliminar, FormularioContacto, Recuperar } from '../controles'
@@ -24,7 +25,7 @@ export default async function Contacto({ params }: { params: Promise<{ empresaId
   const { contexto, cambia } = await exigirArea(empresaId, 'ventas')
   const k = await obtenerContacto(contexto, exigirId(contactoId))
   if (!k) notFound()
-  const [facturas, previos, impuestos] = await Promise.all([listarFacturas(contexto, { contactoId }, 10), listarPrevios(contexto, { contactoId }, 10), impuestosEn(contexto, hoy())])
+  const [facturas, previos, impuestos, tarifas] = await Promise.all([listarFacturas(contexto, { contactoId }, 10), listarPrevios(contexto, { contactoId }, 10), impuestosEn(contexto, hoy()), listarTarifas(contexto)])
   const s = (v: string | null) => v ?? ''
   return (
     <div className="entrada flex flex-col gap-5">
@@ -34,14 +35,14 @@ export default async function Contacto({ params }: { params: Promise<{ empresaId
       {k.eliminadoEn && <div className="flex flex-wrap items-center gap-3"><Aviso tono="aviso">{t('contactos.enPapelera')}</Aviso>{cambia && <Recuperar empresaId={empresaId} id={k.id} />}</div>}
       <div className="grid items-start gap-5 lg:grid-cols-3">
         <Panel className="lg:col-span-2">
-          {cambia ? <FormularioContacto empresaId={empresaId} id={k.id} retenciones={impuestos.filter((x) => x.clase === 'retencion')} inicial={{
+          {cambia ? <FormularioContacto empresaId={empresaId} id={k.id} tarifas={tarifas} retenciones={impuestos.filter((x) => x.clase === 'retencion')} inicial={{
             esCliente: k.esCliente ? 'on' : '', esProveedor: k.esProveedor ? 'on' : '', tipo: k.tipo, pais: k.pais, recargo: k.recargo ? 'on' : '', razonSocial: k.razonSocial, nombreComercial: s(k.nombreComercial), nif: s(k.nif), direccion: s(k.direccion), codigoPostal: s(k.codigoPostal),
-            municipio: s(k.municipio), provincia: s(k.provincia), email: s(k.email), telefono: s(k.telefono), formaPago: k.formaPago, diasVencimiento: String(k.diasVencimiento), iban: s(k.iban), retencion: s(k.retencion), etiquetas: k.etiquetas.join(', '), notas: s(k.notas),
+            municipio: s(k.municipio), provincia: s(k.provincia), email: s(k.email), telefono: s(k.telefono), formaPago: k.formaPago, diasVencimiento: String(k.diasVencimiento), iban: s(k.iban), retencion: s(k.retencion), tarifaId: s(k.tarifaId), etiquetas: k.etiquetas.join(', '), notas: s(k.notas),
           }} /> : (
             <dl className="grid gap-4 sm:grid-cols-2">
               <Dato nombre={t('contactos.nif')}>{k.nif}</Dato><Dato nombre={t('contactos.tipo')}>{t(`tiposContacto.${k.tipo}`)}</Dato>
               <Dato nombre={t('contactos.domicilio')}>{[k.direccion, k.codigoPostal, k.municipio, k.provincia, k.pais === 'ES' ? null : PAISES[k.pais]].filter(Boolean).join(', ')}</Dato><Dato nombre={t('empresa.email')}>{k.email}</Dato>
-              <Dato nombre={t('empresa.telefono')}>{k.telefono}</Dato><Dato nombre={t('contactos.formaPago')}>{t(`formasPago.${k.formaPago}`)}</Dato><Dato nombre={t('contactos.notas')}>{k.notas}</Dato>
+              <Dato nombre={t('empresa.telefono')}>{k.telefono}</Dato><Dato nombre={t('contactos.formaPago')}>{t(`formasPago.${k.formaPago}`)}</Dato>{k.tarifa && <Dato nombre={t('tarifas.una')}>{k.tarifa}</Dato>}<Dato nombre={t('contactos.notas')}>{k.notas}</Dato>
             </dl>
           )}
         </Panel>

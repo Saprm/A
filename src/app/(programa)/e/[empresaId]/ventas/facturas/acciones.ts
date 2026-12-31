@@ -98,9 +98,9 @@ export async function anular(empresaId: string, cobroId: string): Promise<Result
   return { ok: true }
 }
 
-export type ClienteElegido = { id: string; nombre: string; nif: string | null; formaPago: EntradaBorrador['formaPago']; dias: number; retencion: string | null; recargo: boolean; zona: ZonaCliente }
+export type ClienteElegido = { id: string; nombre: string; nif: string | null; formaPago: EntradaBorrador['formaPago']; dias: number; retencion: string | null; recargo: boolean; zona: ZonaCliente; tarifa: string | null }
 export async function datosCliente(empresaId: string, id: string): Promise<ClienteElegido | null> {
   const { contexto } = await seguir(empresaId)
   const k = await obtenerContacto(contexto, id)
-  return k && { id: k.id, nombre: k.razonSocial, nif: k.nif, formaPago: k.formaPago, dias: k.diasVencimiento, retencion: k.retencion, recargo: k.recargo, zona: zonaCliente(k.pais, k.codigoPostal) }
+  return k && { id: k.id, nombre: k.razonSocial, nif: k.nif, formaPago: k.formaPago, dias: k.diasVencimiento, retencion: k.retencion, recargo: k.recargo, zona: zonaCliente(k.pais, k.codigoPostal), tarifa: k.tarifa }
 }

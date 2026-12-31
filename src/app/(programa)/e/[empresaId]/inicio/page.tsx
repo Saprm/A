@@ -10,6 +10,7 @@ import { avisosCopias, listarCopias } from '@/modulos/copias/servicio'
 import { D, euros, numero } from '@/modulos/dinero/calculo'
 import { fecha } from '@/modulos/dinero/fechas'
 import { puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
+import { contratosPorRenovar, generarCuotas } from '@/modulos/previos/servicio'
 import { exigirEmpresa } from '@/modulos/sesion/servicio'
 import { listarMiembros } from '@/modulos/usuarios/servicio'
 import { resumenInicio } from '@/modulos/ventas/servicio'
@@ -25,15 +26,19 @@ export default async function Inicio({ params }: { params: Promise<{ empresaId: 
   const { empresa: e, rol, usuario, contexto } = await exigirEmpresa(empresaId)
   const administra = puedeTodo(rol, 'ajustes')
   const verCopias = !!usuario.esPropietario && !entorno.demostracion
-  const [personas, resumen, avisos, copias] = await Promise.all([
+  if (puedeTodo(rol, 'ventas')) await generarCuotas(contexto)
+  const [personas, resumen, avisos, copias, renovar] = await Promise.all([
     administra ? listarMiembros(contexto) : null,
     puedeVer(rol, 'ventas') ? resumenInicio(contexto) : null,
     verCopias ? avisosCopias() : [],
     verCopias ? listarCopias() : [],
+    puedeTodo(rol, 'ventas') ? contratosPorRenovar(contexto).then((x) => x.filas) : [],
   ])
   const facturas = `/e/${empresaId}/ventas/facturas`
   const ajustes = `/e/${empresaId}/ajustes/empresa`
   const pendientes = [
+    ...(resumen?.cuotas ? [[t(resumen.cuotas === 1 ? 'inicio.unaCuota' : 'inicio.cuotas', { n: resumen.cuotas }), `${facturas}?situacion=borrador`]] : []),
+    ...renovar.map((x) => [t('inicio.renovar', { codigo: x.codigo!, cliente: x.cliente ?? '', fecha: fecha(x.fechaLimite!) }), `/e/${empresaId}/ventas/contratos/${x.id}`]),
     ...(administra && !e.nif ? [[t('inicio.faltaNif'), ajustes]] : []),
     ...(administra && !(e.direccion && e.codigoPostal && e.municipio && e.provincia) ? [[t('inicio.faltaDomicilio'), ajustes]] : []),
     ...(administra && !e.iban ? [[t('inicio.faltaIban'), `/e/${empresaId}/ajustes/facturas`]] : []),

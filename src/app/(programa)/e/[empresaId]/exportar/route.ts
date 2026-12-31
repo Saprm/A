@@ -4,7 +4,7 @@ import { importe, numero } from '@/modulos/dinero/calculo'
 import { esFecha, fecha, hoy } from '@/modulos/dinero/fechas'
 import { SinPermiso } from '@/modulos/permisos/calculo'
 import { listarPrevios } from '@/modulos/previos/servicio'
-import { claseDeRuta, situacionPrevio, SITUACIONES_PREVIO } from '@/modulos/previos/tipos'
+import { claseDeRuta, situacionPrevio, SITUACIONES_PREVIO, textoLimite } from '@/modulos/previos/tipos'
 import { listarProductos } from '@/modulos/productos/servicio'
 import { exigirEmpresa } from '@/modulos/sesion/servicio'
 import { situacion } from '@/modulos/ventas/calculo'
@@ -31,7 +31,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ emp
       for (const x of r.filas) filas.push([x.codigo ?? '', t(`clases.${x.clase}`), fecha(x.fecha), x.cliente ?? '', cifra(x.base), cifra(x.total), cifra(x.pendiente), x.vence && x.pendiente > 0n ? fecha(x.vence) : '', t(`situaciones.${situacion(x, hoy())}`)])
     } else if (claseDeRuta(p.que ?? '')) {
       const clase = claseDeRuta(p.que!)!
-      filas.push([t('ventas.codigo'), t('ventas.fecha'), t('ventas.cliente'), t('ventas.base'), t('ventas.total'), t(clase === 'pedido' ? 'previos.entrega' : 'previos.valido'), t('ventas.estado')])
+      filas.push([t('ventas.codigo'), t('ventas.fecha'), t('ventas.cliente'), t('ventas.base'), t('ventas.total'), t(textoLimite(clase)), t('ventas.estado')])
       const r = await listarPrevios(c, { ...rango, clase, situacion: SITUACIONES_PREVIO[clase].find((s) => s === p.situacion) }, TOPE)
       for (const x of r.filas) filas.push([x.codigo ?? '', fecha(x.fecha), x.cliente ?? '', cifra(x.base), cifra(x.total), x.fechaLimite ? fecha(x.fechaLimite) : '', t(`situacionesPrevio.${situacionPrevio(x, hoy())}`)])
     } else if (p.que === 'contactos') {

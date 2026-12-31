@@ -2,12 +2,13 @@
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import { useState, useTransition, type ReactNode } from 'react'
-import type { Resultado } from '@/componentes/formulario'
+import { Dialogo } from '@/componentes/dialogo'
+import { Formulario, type Resultado } from '@/componentes/formulario'
 import { Girando } from '@/componentes/movimiento'
-import { Aviso, Boton, estiloBoton } from '@/componentes/ui'
+import { Aviso, Boton, Campo, estiloBoton } from '@/componentes/ui'
 import type { Destino, EstadoPrevio } from '@/modulos/previos/tipos'
 import { t } from '@/textos'
-import { mandarPapelera, pasarA, ponerEstado } from './acciones'
+import { mandarPapelera, pasarA, ponerEstado, renovar } from './acciones'
 
 /** Hace una cosa cada vez, y si no se puede, dice por qué. */
 function useAccion() {
@@ -57,5 +58,19 @@ export function Juntar({ empresaId, children }: { empresaId: string; children: R
         <span className="text-sm text-suave" role="status">{t(elegidos.length === 1 ? 'previos.unElegido' : 'previos.elegidos', { n: elegidos.length })}</span>
         <Boton type="submit" tono="principal" disabled={pendiente || !elegidos.length}>{pendiente && <Girando />}{t(elegidos.length > 1 ? 'previos.juntar' : 'pasarA.factura')}</Boton></div>}
     </form>
+  )
+}
+
+export function Renovar({ empresaId, id, fin }: { empresaId: string; id: string; fin: string }) {
+  const [abierto, setAbierto] = useState(false)
+  return (
+    <Dialogo titulo={t('contratos.renovarTitulo')} descripcion={t('contratos.renovarTexto')} abierto={abierto} alCambiar={setAbierto} disparador={<Boton>{t('contratos.renovar')}</Boton>}>
+      <Formulario accion={renovar.bind(null, empresaId, id)} boton={t('contratos.renovarBoton')} alTerminar={() => setAbierto(false)}>
+        {(r) => <div className="grid gap-4 sm:grid-cols-2">
+          <Campo nombre="fin" type="date" etiqueta={t('contratos.fin')} opcional defaultValue={r.valores?.fin ?? fin} error={r.errores?.fin} />
+          <Campo nombre="subida" inputMode="decimal" autoComplete="off" etiqueta={t('contratos.subida')} ayuda={t('contratos.subidaAyuda')} defaultValue={r.valores?.subida ?? '0'} error={r.errores?.subida} />
+        </div>}
+      </Formulario>
+    </Dialogo>
   )
 }

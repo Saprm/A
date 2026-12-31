@@ -12,7 +12,7 @@ import { conPermiso } from '@/modulos/permisos/servicio'
 import { t } from '@/textos'
 import { calcular, calcularVencimientos, pendientes } from './calculo'
 import { completo, conOrigen, conTipos, datosContacto, datosEmpresa, desglosar, exigirSerie, impuestosDe, llevaRecargo, numerar, opciones, valorar, type Impuesto } from './comun'
-import { documentosOrigen, origenesDe, refrescar } from './origenes'
+import { contratoDe, documentosOrigen, origenesDe, refrescar } from './origenes'
 import { limiteTique, textoFalta, type Falta } from './faltas'
 import type { DatosBorrador } from './esquema'
 import { MOTIVOS_DESCUENTO, CLASES_SERIE, type ClaseFactura, type ClaseSerie, type MedioCobro, type Motivo, type Situacion } from './tipos'
@@ -97,9 +97,10 @@ async function reunir(tx: Tx, c: Contexto, d: Documento) {
   const [serie] = await tx.select().from(series).where(eq(series.id, d.serieId))
   const [original] = d.rectificaId ? await tx.select().from(documentosVenta).where(eq(documentosVenta.id, d.rectificaId)) : []
   // Lo que queda facturado de cada IVA, contando las demás rectificativas ya emitidas
-  const otras = original ? await tx.select({ desglose: documentosVenta.desglose }).from(documentosVenta).where(and(eq(documentosVenta.rectificaId, original.id), eq(documentosVenta.estado, 'emitida'))) : []
+  const otras = original ? await tx.select({ desglose: documentosVenta.desglose, suplidos: documentosVenta.suplidos }).from(documentosVenta).where(and(eq(documentosVenta.rectificaId, original.id), eq(documentosVenta.estado, 'emitida'))) : []
   const quedan = original ? bases([original, ...otras].flatMap((x) => x.desglose!)) : null
-  return { lineas, empresa: empresa!, contacto: contacto ?? null, serie: serie!, original: original ?? null, quedan }
+  const quedanSuplidos = original ? sumar([original, ...otras].map((x) => x.suplidos)) : null
+  return { lineas, empresa: empresa!, contacto: contacto ?? null, serie: serie!, original: original ?? null, quedan, quedanSuplidos }
 }
 
 function queFalta(d: Documento, r: Awaited<ReturnType<typeof reunir>>, impuestos: Map<string, Impuesto>, dia = hoy()): Falta[] {
@@ -112,9 +113,11 @@ function queFalta(d: Documento, r: Awaited<ReturnType<typeof reunir>>, impuestos
   if (!completo(datosEmpresa(r.empresa))) f.push('empresaDatos')
   if (!r.lineas.length) f.push('lineas')
   else {
+    const propias = r.lineas.filter((l) => l.tipo !== 'suplido')
+    if (!propias.length && !rectifica) f.push('soloSuplidos')
     if (r.lineas.some((l) => !l.concepto)) f.push('conceptos')
     if (rectifica ? d.total === 0n : d.total <= 0n) f.push(rectifica ? 'totalCero' : 'total')
-    const usados = r.lineas.flatMap((l) => { const x = impuestos.get(l.iva); return x ? [{ l, x }] : [] })
+    const usados = propias.flatMap((l) => { const x = impuestos.get(l.iva); return x ? [{ l, x }] : [] })
     if (d.clase === 'factura' && k) {
       if (usados.some(({ x }) => x.exige === 'nif_iva') && !(k.pais !== 'ES' && esUE(k.pais) && k.nif && k.tipo !== 'particular')) f.push('nifIva')
       if (usados.some(({ x }) => x.exige === 'fuera_ue') && !fueraDeLaUE(k.pais, k.codigoPostal)) f.push('fueraUe')
@@ -123,11 +126,13 @@ function queFalta(d: Documento, r: Awaited<ReturnType<typeof reunir>>, impuestos
     }
     if (d.clase === 'simplificada') {
       if (usados.some(({ x }) => x.exige || x.solo)) f.push('ivaTique')
+      if (d.suplidos) f.push('suplidosTique')
       if (d.total > limiteTique(r.empresa.tiqueAmplio)) f.push('limiteTique')
     }
     // No se puede devolver más de lo que se facturó con cada IVA
-    if (r.quedan) for (const [iva, base] of bases(calcular(conTipos(r.lineas, impuestos), opciones(d)).grupos)) if (base < 0n && (r.quedan.get(iva) ?? 0n) + base < 0n) { f.push('rectificaDemasiado'); break }
-    if (r.lineas.some((l) => !impuestos.has(l.iva)) || (d.retencion && !impuestos.has(d.retencion))) f.push('impuesto')
+    if (r.quedanSuplidos !== null && d.suplidos < 0n && r.quedanSuplidos + d.suplidos < 0n) f.push('rectificaDemasiado')
+    else if (r.quedan) for (const [iva, base] of bases(calcular(conTipos(r.lineas, impuestos), opciones(d)).grupos)) if (base < 0n && (r.quedan.get(iva) ?? 0n) + base < 0n) { f.push('rectificaDemasiado'); break }
+    if (propias.some((l) => !impuestos.has(l.iva)) || (d.retencion && !impuestos.has(d.retencion))) f.push('impuesto')
   }
   if (d.fecha > dia) f.push('fechaFutura')
   if (r.original && d.fecha < r.original.fecha) f.push('rectificaFecha')
@@ -175,7 +180,7 @@ export const emitirFactura = (c: Contexto, id: string) => conPermiso(c, 'ventas'
   const raiz = d.motivo && raizMotivo(d.motivo)
   const apuntes = asientoFactura(calculo, {
     cliente: await cuentaDeVenta(tx, r.empresa, r.contacto), retenciones: await general(RAIZ.retenciones), ventas: await general(raiz ?? RAIZ.ventas), servicios: await general(raiz ?? RAIZ.servicios), iva: await general(RAIZ.iva),
-    ...(calculo.cuotaRecargo ? { recargo: await cuentaRecargo(tx, r.empresa) } : {}),
+    ...(calculo.cuotaRecargo ? { recargo: await cuentaRecargo(tx, r.empresa) } : {}), ...(calculo.suplidos ? { suplidos: await general(RAIZ.suplidos) } : {}),
   })
   const quien = cliente?.razonSocial ?? t('ventas.sinIdentificar')
   const asientoId = await crearAsiento(tx, c.empresaId, { fecha: d.fecha, tipo: r.original ? 'rectificativa' : 'factura_emitida', concepto: r.original ? t('asientos.conceptoRectificativa', { codigo, original: r.original.codigo!, cliente: quien }) : `${codigo} · ${quien}`, documentoId: id, apuntes })
@@ -217,7 +222,7 @@ export const crearRectificativa = (c: Contexto, id: string, d: { motivo: Motivo;
   const dia = hoy()
   const [doc] = await tx.insert(documentosVenta).values({
     empresaId: c.empresaId, clase: 'rectificativa', rectificaId: id, motivo: d.motivo, serieId: serie!.id, fecha: dia < o.fecha ? o.fecha : dia, contactoId: o.contactoId, formaPago: o.formaPago, ...cabecera,
-    base: r.base, cuotaIva: r.cuotaIva, cuotaRecargo: r.cuotaRecargo, cuotaRetencion: r.cuotaRetencion, total: r.total,
+    base: r.base, cuotaIva: r.cuotaIva, cuotaRecargo: r.cuotaRecargo, cuotaRetencion: r.cuotaRetencion, suplidos: r.suplidos, total: r.total,
   }).returning({ id: documentosVenta.id })
   if (lineas.length) await tx.insert(lineasVenta).values(lineas.map((l, orden) => ({ ...l, orden, importe: r.importes[orden]!, empresaId: c.empresaId, documentoId: doc!.id })))
   return doc!.id
@@ -246,7 +251,7 @@ export const obtenerFactura = (c: Contexto, id: string) => conPermiso(c, 'ventas
     ...d, desglose, lineas: r.lineas as Linea[], serie: r.serie, contacto: r.contacto, emisor: d.emisor ?? datosEmpresa(r.empresa), empresa: { tiqueAmplio: r.empresa.tiqueAmplio },
     cliente: d.estado === 'emitida' ? d.cliente : r.original ? r.original.cliente : r.contacto && datosContacto(r.contacto), original, rectificativas, rectificado,
     cobros: listaCobros, cobrado, pendiente: d.estado === 'emitida' && !original ? d.total + rectificado - cobrado : 0n, vencimientos: plazos, vence: original ? null : plazos.find((v) => v.pendiente > 0n)?.fecha ?? null,
-    faltas: d.estado === 'borrador' ? queFalta(d, r, impuestos) : [], origenes: await documentosOrigen(tx, r.lineas.map((l) => l.origenId)),
+    faltas: d.estado === 'borrador' ? queFalta(d, r, impuestos) : [], origenes: d.contratoId ? await contratoDe(tx, d.contratoId) : await documentosOrigen(tx, r.lineas.map((l) => l.origenId)),
   }
 })
 
@@ -352,13 +357,14 @@ export const listarFacturas = (c: Contexto, f: FiltroFacturas, porPagina = POR_P
 /** Cifras de Inicio. El mes anterior se compara hasta el mismo día, para no enfrentar 3 días con 31. */
 export const resumenInicio = (c: Contexto, dia = hoy()) => conPermiso(c, 'ventas', 'ver', async (tx) => {
   const mes = inicioMes(dia), anterior = mesAnterior(dia)
-  const { rows: [r] } = await tx.execute<Record<'facturado' | 'facturadoAntes' | 'cobrado' | 'cobradoAntes' | 'pendiente' | 'vencido', string> & { vencidas: number; emitidas: number; borradores: number }>(sql`
+  const { rows: [r] } = await tx.execute<Record<'facturado' | 'facturadoAntes' | 'cobrado' | 'cobradoAntes' | 'pendiente' | 'vencido', string> & { vencidas: number; emitidas: number; borradores: number; cuotas: number }>(sql`
     with corte as (select least((${mes}::date - 1), (${anterior}::date + (${dia}::date - ${mes}::date))) as fin)
     select
       (select coalesce(sum(base), 0) from documentos_venta where estado = 'emitida' and empresa_id = ${c.empresaId} and fecha between ${mes} and ${dia}) as facturado,
       (select coalesce(sum(base), 0) from documentos_venta, corte where estado = 'emitida' and empresa_id = ${c.empresaId} and fecha between ${anterior} and corte.fin) as "facturadoAntes",
       (select coalesce(sum(importe), 0) from cobros where anulado_en is null and empresa_id = ${c.empresaId} and fecha between ${mes} and ${dia}) as cobrado,
       (select coalesce(sum(importe), 0) from cobros, corte where anulado_en is null and empresa_id = ${c.empresaId} and fecha between ${anterior} and corte.fin) as "cobradoAntes",
+      (select count(*)::int from documentos_venta where empresa_id = ${c.empresaId} and contrato_id is not null and estado = 'borrador' and eliminado_en is null) as cuotas,
       v.* from (select coalesce(sum(pendiente), 0) as pendiente, coalesce(sum(pendiente) filter (where vence < ${dia}), 0) as vencido, (count(*) filter (where pendiente > 0 and vence < ${dia}))::int as vencidas,
         (count(*) filter (where estado = 'emitida'))::int as emitidas, (count(*) filter (where estado = 'borrador'))::int as borradores from ventas_resumen where empresa_id = ${c.empresaId}) v`)
   const lista = async (cuales: ReturnType<typeof sql>) => (await tx.execute<{ id: string; codigo: string; cliente: string; vence: string; pendiente: string }>(sql`
@@ -366,7 +372,7 @@ export const resumenInicio = (c: Contexto, dia = hoy()) => conPermiso(c, 'ventas
   const b = (k: 'facturado' | 'facturadoAntes' | 'cobrado' | 'cobradoAntes' | 'pendiente' | 'vencido') => BigInt(r![k])
   return {
     facturado: b('facturado'), facturadoAntes: b('facturadoAntes'), cobrado: b('cobrado'), cobradoAntes: b('cobradoAntes'), pendiente: b('pendiente'), vencido: b('vencido'),
-    vencidas: r!.vencidas, emitidas: r!.emitidas, borradores: r!.borradores, listaVencidas: await lista(sql`vence < ${dia}`), proximos: await lista(sql`vence >= ${dia}`),
+    vencidas: r!.vencidas, emitidas: r!.emitidas, borradores: r!.borradores, cuotas: r!.cuotas, listaVencidas: await lista(sql`vence < ${dia}`), proximos: await lista(sql`vence >= ${dia}`),
   }
 })
 
