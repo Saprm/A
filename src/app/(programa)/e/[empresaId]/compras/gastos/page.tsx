@@ -1,4 +1,4 @@
-import { Download, Plus, Receipt, ReceiptText } from 'lucide-react'
+import { Download, Plus, Receipt, ReceiptText, ScanLine } from 'lucide-react'
 import Link from '@/componentes/enlace'
 import { Fechas, Filtros, Selector } from '@/componentes/filtros'
 import { celda, conFiltros, leerPagina, Paginas, Th, Vacio, type Parametros } from '@/componentes/listado'
@@ -40,12 +40,13 @@ export default async function Gastos({ params, searchParams }: { params: Promise
   const { filas, cuantos, total, pendiente } = await listarGastos(contexto, { ...f, pagina: leerPagina(p) })
   const tique = cambia && <Link href={`${base}/nuevo?tipo=tique`} className={estiloBoton()}><ReceiptText size={16} aria-hidden />{t('compras.nuevoTique')}</Link>
   const nuevo = cambia && <Link href={`${base}/nuevo`} className={estiloBoton({ tono: 'principal' })}><Plus size={16} aria-hidden />{t('compras.nuevo')}</Link>
+  const escanear = cambia && <Link href={`/e/${empresaId}/compras/escaner`} className={estiloBoton()}><ScanLine size={16} aria-hidden />{t('menu.escanear')}</Link>
   const filtrado = !!(f.q || f.situacion || f.clase || f.desde || f.hasta), vacio = !cuantos && !filtrado
   const orden = (campo: string, nombre: string) => ({ p, campo, nombre })
   return (
     <div className="entrada flex flex-col gap-5">
       <Titulo titulo={t('compras.gastos')} texto={t('compras.texto')} ayuda={t('compras.ayuda')}>{!vacio && <>{tique}{nuevo}</>}</Titulo>
-      {vacio ? <Vacio Icono={Receipt} titulo={t('compras.vacio')} texto={t('compras.vacioTexto')}>{nuevo}{tique}</Vacio> : (
+      {vacio ? <Vacio Icono={Receipt} titulo={t('compras.vacio')} texto={t('compras.vacioTexto')}>{nuevo}{tique}{escanear}</Vacio> : (
         <Panel>
           <Filtros q={p.q} buscar={t('comun.buscar')} conservar={{ orden: p.orden, sentido: p.sentido }}>
             <Selector nombre="clase" etiqueta={t('ventas.clase')} valor={f.clase} opciones={[['', t('comun.todos')], ...CLASES_COMPRA.map((c): [string, string] => [c, t(`clasesCompra.${c}`)])]} />

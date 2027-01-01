@@ -31,6 +31,7 @@
 | Un tique solo sirve para deducir si lleva el NIF y el domicilio de quien compra y la cuota separada (art. 7.2) | aviso del tique | RD 1619/2012, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696) | 01/01/2027 |
 | Compras a la Unión Europea (arts. 13 y 71) e inversión del sujeto pasivo (art. 84.Uno.2.º): el IVA lo declara quien compra | `modulos/compras`, `modulos/contabilidad` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 01/01/2027 |
 | Cuentas 400, 410, 472, 477, 4751, 523 y 173: qué se apunta en cada una (quinta parte) | `modulos/contabilidad/calculo.ts` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 01/01/2027 |
+| Lectura de Facturae 3.2, 3.2.1 y 3.2.2: nombres de los campos y su orden | `modulos/escaner/xml.ts` | [Estructura del formato, facturae.gob.es](https://www.facturae.gob.es/content/dam/facturae/formato/versiones/Esquema_castellano_v3_2_x_06_06_2017_unificado.pdf); versiones publicadas en [BOE-A-2014-3330](https://www.boe.es/buscar/doc.php?id=BOE-A-2014-3330) y [BOE-A-2017-9982](https://www.boe.es/buscar/doc.php?id=BOE-A-2017-9982) | 01/01/2027 |
 
 ## Sin fuente oficial
 
@@ -43,6 +44,8 @@
 - **Tique con los datos del cliente en Verifactu.** El registro lo guarda como F2 con destinatario. Falta comprobar en las validaciones de la Agencia Tributaria si pide otra forma. No se envía nada hasta la fase 12.
 
 - **Suplidos en Verifactu.** Ahora quedan fuera del importe total del registro. Falta comprobarlo en la documentación de la Agencia Tributaria. No se envía nada hasta la fase 12.
+
+- **Códigos de impuesto de Facturae.** No se ha podido abrir la tabla oficial que dice qué es cada código. El lector no depende de ella: mira el porcentaje, la base y la cuota, y comprueba que suman el total. Lo que no reconoce lo marca.
 
 ## Erratas del BOE en el cuadro de cuentas
 

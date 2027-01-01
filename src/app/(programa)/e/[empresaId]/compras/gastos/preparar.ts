@@ -17,5 +17,5 @@ export const aEditar = (g: Gasto): EstadoEditor => ({
 
 export const aGuardado = (g: Gasto): GastoGuardado => ({
   id: g.id, errores: {}, faltas: g.faltas.map((cual) => ({ cual, texto: textoFaltaGasto(cual, g) })),
-  duplicados: g.duplicados.map((x) => ({ id: x.id, motivo: x.motivo, texto: t('compras.duplicadoDetalle', { cual: x.codigo ?? t('compras.porConfirmar'), numero: x.numero ? ` ${x.numero}` : '', fecha: fecha(x.fecha), total: euros(x.total) }) })),
+  duplicados: g.duplicados.map((x) => ({ id: x.id, motivo: x.motivo, ajeno: x.ajeno, texto: t('compras.duplicadoDetalle', { cual: x.codigo ?? t('compras.porConfirmar'), numero: x.numero ? ` ${x.numero}` : '', fecha: fecha(x.fecha), total: euros(x.total) }) })),
 })

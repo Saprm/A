@@ -7,7 +7,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "predev": "tsx scripts/lector.ts",
     "dev": "next dev -H 127.0.0.1",
+    "prebuild": "tsx scripts/lector.ts",
     "build": "next build",
     "start": "tsx scripts/arrancar.ts",
     "bd:preparar": "tsx scripts/preparar.ts",
@@ -27,6 +29,7 @@
     "@better-auth/drizzle-adapter": "1.7.32",
     "@fontsource-variable/inter": "6.0.1",
     "@fontsource/inter": "5.2.8",
+    "@tesseract.js-data/spa": "1.0.0",
     "beleglint": "0.8.2",
     "better-auth": "1.7.32",
     "class-variance-authority": "0.7.1",
@@ -34,9 +37,11 @@
     "decimal.js": "10.6.0",
     "dotenv": "18.0.10",
     "drizzle-orm": "0.45.4",
+    "libxml2-wasm": "0.7.2",
     "lucide-react": "1.96.0",
     "next": "16.5.3",
     "nodemailer": "11.4.1",
+    "pdfjs-dist": "6.5.438",
     "pdfkit": "0.21.0",
     "pg": "8.23.1",
     "pg-boss": "12.43.0",
@@ -45,6 +50,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "3.7.3",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0",
     "tsx": "4.23.16",
     "zod": "4.6.7"
   },

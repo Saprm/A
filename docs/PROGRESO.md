@@ -44,9 +44,10 @@ Queda para después: asientos a mano, modo simplificado y bloqueo de meses (fase
 ## Fase 3. Gastos y escáner 🔄
 
 - ✅ Parte 1: gastos y tiques a mano, comprobación del total, duplicados, IVA no deducible, retención, compras a otros países, bienes de varios años, abonos, reparto entre cuentas, asiento con «¿Por qué?», pagos, corregir y papelera. Probada en Linux, también el paso desde la fase 2 con datos
-- ⬜ Parte 2: escáner de fotos y PDF, y facturas electrónicas recibidas
+- ✅ Parte 2: escáner de fotos y PDF, y facturas electrónicas recibidas. Probada en Linux con 10 documentos inventados (2 PDF, 1 PDF escaneado, 5 fotos torcidas y con sombra, 1 UBL y 1 Facturae), uno repetido y uno ilegible
+- 🔄 Sin probar de verdad: fotos hechas con un iPhone y facturas reales de proveedores
 - ⬜ Parte 3: gastos recurrentes, kilometraje, dietas, pagados por un empleado y reparto por porcentajes
-- ⬜ Diez documentos de prueba, copia restaurada y manual
+- ⬜ Copia restaurada y manual
 - ⬜ Aprobación del usuario
 
 ## Fases siguientes ⬜

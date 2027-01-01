@@ -113,6 +113,20 @@
       "when": 1798842617741,
       "tag": "0015_compras_seguridad",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798843971933,
+      "tag": "0016_lecturas",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798843972724,
+      "tag": "0017_lecturas_seguridad",
+      "breakpoints": true
     }
   ]
 }

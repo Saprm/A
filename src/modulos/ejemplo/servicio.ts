@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm'
 import type { Contexto, ContextoUsuario } from '@/db/conexion'
 import { esquemaGasto, type EntradaGasto } from '@/modulos/compras/esquema'
 import { confirmarGasto, guardarGasto } from '@/modulos/compras/servicio'
+import { borrarDocumentos } from '@/modulos/escaner/servicio'
 import { crearContacto } from '@/modulos/contactos/servicio'
 import type { DatosContacto } from '@/modulos/contactos/esquema'
 import { hoy, sumarDias } from '@/modulos/dinero/fechas'
@@ -177,4 +178,5 @@ export async function borrarEjemplo(c: Contexto) {
   })
   await borrarPdfs(c.empresaId)
   await borrarArchivos(c.empresaId)
+  await borrarDocumentos(c.empresaId)
 }

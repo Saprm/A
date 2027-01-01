@@ -14,7 +14,11 @@ const config: NextConfig = {
   // Volver a una pantalla recién vista es inmediato. Cualquier cambio guardado vacía esta memoria
   // Un archivo adjunto llega a 8 MB
   experimental: { staleTimes: { dynamic: 30 }, serverActions: { bodySizeLimit: '9mb' } },
-  serverExternalPackages: ['pg', 'pg-boss', 'pdfkit', 'beleglint', 'nodemailer'],
-  headers: async () => [{ source: '/:ruta*', headers: cabeceras }],
+  serverExternalPackages: ['pg', 'pg-boss', 'pdfkit', 'beleglint', 'nodemailer', 'libxml2-wasm'],
+  headers: async () => [
+    { source: '/:ruta*', headers: cabeceras },
+    // Las piezas del lector llevan su versión en la dirección: se descargan una sola vez
+    { source: '/lector/:ruta*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+  ],
 }
 export default config

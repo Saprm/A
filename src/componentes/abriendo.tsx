@@ -7,7 +7,7 @@ import { alSalir } from './salida'
 /** Si algo fallara y la pantalla no llegase, se vuelve a ver la que había. */
 const PACIENCIA = 15_000
 /** Parte de la dirección que comparte pestañas, que se quedan a la vista. */
-const seccion = (ruta: string) => ruta.match(/^\/e\/[^/]+\/(?:ventas|productos|contabilidad|ajustes)(?=\/|$)/)?.[0]
+const seccion = (ruta: string) => ruta.match(/^\/e\/[^/]+\/(?:ventas|compras|productos|contabilidad|ajustes)(?=\/|$)/)?.[0]
 
 /** Cambia el contenido por su silueta en cuanto se pulsa un enlace, sin esperar al servidor. Lo de antes sigue ahí, oculto, por si aún está guardando. */
 export function Abriendo({ dentro = false, children }: { /** Debajo de las pestañas de una sección. */ dentro?: boolean; children: ReactNode }) {

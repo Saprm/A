@@ -46,7 +46,7 @@
     "nuevoProducto": "Producto o servicio", "principal": "Menú principal", "inicio": "Inicio", "ajustes": "Ajustes", "plegar": "Plegar el menú", "desplegar": "Desplegar el menú",
     "empresa": "Cambiar de empresa", "misEmpresas": "Ver todas las empresas", "nuevaEmpresa": "Crear una empresa", "cuenta": "Mi cuenta", "salir": "Cerrar sesión", "temaClaro": "Usar el tema claro",
     "temaOscuro": "Usar el tema oscuro", "usuario": "Menú de {nombre}", "nuevoTique": "Tique", "nuevoPresupuesto": "Presupuesto", "nuevoPedido": "Pedido", "nuevoAlbaran": "Albarán",
-    "nuevoContrato": "Contrato", "compras": "Compras", "nuevoGasto": "Gasto"
+    "nuevoContrato": "Contrato", "compras": "Compras", "nuevoGasto": "Gasto", "escanear": "Escanear gastos"
   },
   "buscador": {
     "abrir": "Buscar", "titulo": "Buscar en todo el programa", "campo": "Documento, contacto, NIF, producto, cuenta o pantalla", "facturas": "Factura", "contactos": "Contacto", "productos": "Producto",
@@ -137,7 +137,7 @@
     "adjuntos_cambiar": "ha movido a la papelera o recuperado el archivo", "correo_empresa_crear": "ha configurado el correo", "correo_empresa_cambiar": "ha cambiado el correo",
     "correo_empresa_borrar": "ha quitado el correo", "documentos_compra_crear": "ha creado el gasto", "documentos_compra_cambiar": "ha cambiado el gasto",
     "lineas_compra_crear": "ha añadido a un gasto", "lineas_compra_cambiar": "ha cambiado en un gasto", "lineas_compra_borrar": "ha quitado de un gasto", "pagos_crear": "ha registrado un pago del",
-    "pagos_cambiar": "ha anulado el pago del"
+    "pagos_cambiar": "ha anulado el pago del", "lecturas_ocr_crear": "ha subido el documento", "lecturas_ocr_cambiar": "ha leído el documento"
   },
   "origenes": { "web": "Web", "movil": "Móvil", "tarea": "Tarea automática", "ia": "IA", "mcp": "MCP", "sistema": "Programa" },
   "campos": {
@@ -160,7 +160,8 @@
     "vies_en": "Fecha de la comprobación", "direccion_id": "Dirección de entrega", "entrega": "Se entrega en", "vence": "Fecha límite de pago", "regimen": "Cómo va el IVA",
     "con_datos": "Lleva los datos de la empresa", "pagado_medio": "Cómo se pagó", "pagado_fecha": "Cuándo se pagó", "no_duplicado": "Comprobado que no está repetido",
     "no_deducible": "IVA que no se descuenta", "cuenta": "Cuenta", "cuota": "IVA en euros", "deducible_pct": "IVA que se descuenta (%)", "confirmado_en": "Confirmado", "creado_por": "Apuntado por",
-    "proveedor": "Datos del proveedor", "cuenta_proveedor": "Cuenta contable como proveedor", "cuenta_inmovilizado": "Cuenta como proveedor de inmovilizado"
+    "proveedor": "Datos del proveedor", "cuenta_proveedor": "Cuenta contable como proveedor", "cuenta_inmovilizado": "Cuenta como proveedor de inmovilizado", "modo": "Cómo se ha leído",
+    "dudas": "Datos por comprobar", "leido_en": "Leído"
   },
   "copias": {
     "texto": "Cada copia guarda todas las empresas en un archivo cifrado. Se hace una al día, en cuanto el ordenador está encendido.", "hacer": "Hacer una copia ahora",
@@ -678,5 +679,28 @@
     "nota_inversion": "Hay inversión del sujeto pasivo: el proveedor no te cobra IVA y lo declaras tú, apuntándolo a la vez como pagado y como cobrado.",
     "nota_pago": "Pagar no es un gasto nuevo. El gasto ya se apuntó al confirmar la factura.", "conceptoAnulacion": "Para corregir {codigo} · {proveedor}",
     "conceptoPago": "Pago de {codigo} · {proveedor}", "conceptoDevolucion": "Dinero devuelto de {codigo} · {proveedor}", "conceptoAnulacionPago": "Anulación del pago de {codigo} · {proveedor}"
+  },
+  "escaner": {
+    "titulo": "Escáner", "texto": "Sube fotos o archivos y el programa rellena los gastos. Tú los revisas y los confirmas.",
+    "ayuda": "Sube varias facturas o tiques a la vez. El programa lee cada uno y prepara el gasto: proveedor, número, fecha, importes e IVA. Ejemplo: haces una foto al tique de la gasolina y solo tienes que comprobarlo y pulsar «Confirmar». Lo que no ve claro lo marca en amarillo. La lectura se hace en tu propio dispositivo y nada llega a la contabilidad sin que lo confirmes.",
+    "soltar": "Suelta aquí tus facturas y tiques", "soltarTexto": "PDF, fotos o facturas electrónicas. Hasta 30 a la vez, de 8 MB cada uno.", "foto": "Hacer una foto", "elegir": "Elegir archivos",
+    "elegirFotos": "Elegir fotos o archivos", "leyendo": "Leyendo", "enCurso": "Leyendo tus documentos", "subiendo": "Subiendo…", "esperando": "En espera", "leyendoPct": "Leyendo, {pct} %",
+    "cerrar": "Puedes seguir usando el programa mientras tanto, pero no cierres esta ventana hasta que termine.", "quitar": "Quitar {nombre} de la lista", "reintentar": "Volver a intentar",
+    "porRevisar": "Por revisar", "nadaPorRevisar": "Nada por revisar", "nadaPorRevisarTexto": "Lo que subas aparecerá aquí hasta que lo confirmes.", "revisar": "Revisar",
+    "dudas": "{n} datos por comprobar", "unaDuda": "1 dato por comprobar", "sinDudas": "Todo leído", "repetido": "Ya lo subiste", "sinLeer": "Sin leer", "noLeido": "Rellénalo a mano",
+    "descartar": "Descartar", "descartarDe": "Descartar {nombre}", "descartarTitulo": "¿Descartar este documento?", "descartarTexto": "Su gasto irá a la papelera de Gastos y podrás recuperarlo.",
+    "siguiente": "Revisar el siguiente ({n})", "terminado": "No queda nada por revisar.", "documento": "Documento", "abrir": "Descargar el original", "visto": "Documento original",
+    "paginaDe": "Página {n} de {de}", "ampliar": "Ampliar", "reducir": "Reducir", "noEsta": "No se puede enseñar el documento. Los datos del gasto siguen aquí.",
+    "noEstaPrueba": "En la web de prueba los documentos se borran con cada actualización. Los datos del gasto siguen aquí.",
+    "electronica": "Es una factura electrónica: los datos vienen del propio archivo, sin escanear.",
+    "compruebaTodo": "He rellenado lo que pone el documento. Comprueba sobre todo lo marcado en amarillo.",
+    "compruebaBien": "He rellenado lo que pone el documento. Échale un vistazo antes de confirmar.", "noHePodido": "No he podido leer este documento. Mira la imagen y escribe los datos.",
+    "leyendoEste": "Leyendo el documento…", "aMano": "Prefiero rellenarlo a mano", "comprueba": "Compruébalo", "proveedorNuevo": "En el documento pone {nombre}, que no está en tus contactos.",
+    "crearlo": "Crear el proveedor", "otraEmpresa": "No he visto el NIF de tu empresa en esta factura. Comprueba que está a tu nombre: si no, no podrás descontar su IVA.",
+    "vacio": "Ese archivo está vacío.", "grande": "Ese archivo pasa de 8 MB.", "tipoMal": "Solo se admiten PDF, fotos y facturas electrónicas en XML.",
+    "noEsFactura": "Ese archivo no es una factura electrónica Facturae ni UBL.", "variasFacturas": "Ese archivo trae {n} facturas juntas. Pide al proveedor un archivo por factura.",
+    "otraMoneda": "Esa factura no está en euros. Apúntala a mano con su importe en euros.", "muchos": "Solo se pueden subir 30 a la vez. He cogido los 30 primeros.",
+    "fallo": "No se ha podido subir. Comprueba la conexión y vuelve a intentarlo.", "fotoMal": "Este dispositivo no puede abrir esa foto. Hazla en formato JPG o súbela en PDF.",
+    "sueltos": "Hay {n} sin leer de otra vez.", "leerAhora": "Leerlos ahora", "compruebaImportes": "Comprueba la base y el IVA.", "verDocumento": "Ver el documento"
   }
 }

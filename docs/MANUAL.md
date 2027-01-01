@@ -153,6 +153,23 @@ La próxima vez que elijas a ese proveedor, el tipo de gasto y la retención sal
 - **Te devuelven dinero.** Apunta el abono del proveedor con el total en negativo. Ejemplo: -121,00.
 - **Compras a otro país.** En **Cómo va el IVA** elige la Unión Europea o la inversión del sujeto pasivo. Pagas el total sin IVA, y el programa lo apunta en los dos lados. El IVA de una importación, que pagas en la aduana, todavía no tiene su sitio: apunta la factura como **Sin IVA** y pregunta a tu asesor.
 
+## Escanear facturas y tiques
+
+1. Entra en **Compras** y pulsa **Escáner**, o pulsa **Nuevo** y **Escanear gastos**.
+2. En el ordenador, arrastra los archivos a la pantalla. En el móvil, pulsa **Hacer una foto** o **Elegir fotos o archivos**. Valen PDF, fotos y facturas electrónicas, hasta 30 a la vez.
+3. El programa los lee uno a uno. Puedes seguir usándolo mientras tanto, sin cerrar la ventana.
+4. En **Por revisar**, abre cada uno. Verás el documento a un lado y los datos al otro. Lo que el programa no ha visto claro sale en amarillo.
+5. Si el proveedor no está en tus contactos, pulsa **Crear el proveedor**: sus datos ya vienen puestos.
+6. Pulsa **Confirmar**, y después **Revisar el siguiente**.
+
+Nada llega a la contabilidad hasta que lo confirmas.
+
+Para que una foto se lea bien: papel estirado, buena luz y el tique entero dentro de la foto.
+
+- **Ya lo subiste.** Has subido el mismo archivo dos veces. Tíralo con la papelera de su fila, o ábrelo y marca que no está repetido.
+- **Rellénalo a mano.** No se ha podido leer. Ábrelo y escribe los datos mirando la imagen.
+- **El documento no se ve.** En la web de prueba los archivos se borran con cada actualización. Los datos del gasto se conservan.
+
 ## Pagar un gasto
 
 Abre el gasto y pulsa **Registrar un pago**. Si pagas solo una parte, escribe esa parte. Inicio enseña los próximos pagos y marca en rojo los vencidos.

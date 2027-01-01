@@ -22,7 +22,7 @@ const decir = (e: unknown): string => {
   throw e
 }
 
-export type GastoGuardado = { id: string | null; errores: Record<string, string>; mensaje?: string; faltas: { cual: FaltaGasto; texto: string }[]; duplicados: { id: string; motivo: MotivoDuplicado; texto: string }[] }
+export type GastoGuardado = { id: string | null; errores: Record<string, string>; mensaje?: string; faltas: { cual: FaltaGasto; texto: string }[]; duplicados: { id: string; motivo: MotivoDuplicado; texto: string; /** De otra persona: no puede abrirlo. */ ajeno: boolean }[] }
 
 /** Guarda mientras se escribe. No avisa a las demás pantallas: el editor lo hace al salir. */
 export async function guardar(empresaId: string, id: string | null, datos: EntradaGasto): Promise<GastoGuardado> {

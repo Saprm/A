@@ -101,3 +101,12 @@
 | 01/01/2027 | La cuenta habitual de un proveedor es la de su último gasto confirmado | Basta con corregirla una vez para que la aprenda | Sí |
 | 01/01/2027 | Con el total y el tipo de IVA, el programa saca la base y la retención | Es lo que menos hay que escribir. En cuanto se cambia una cifra a mano, manda la escrita | Sí |
 | 01/01/2027 | Un empleado o un comercial apunta, confirma y corrige sus gastos y no ve los de otros. Pagar y anular pagos es del administrador y del contable | Apartado 10 de la especificación | Sí |
+| 01/01/2027 | Los documentos se leen dentro del navegador, con Tesseract y pdf.js, y las piezas las sirve el propio programa | Gratis, sin enviar nada a otra empresa, y el servidor gratuito no tiene memoria para hacerlo. La primera vez se descargan unos 7 MB | Sí |
+| 01/01/2027 | El escáner entiende las facturas con reglas fijas, sin IA: prueba qué bases, cuotas y retención suman un total que aparece en el papel | Así unas cifras comprueban a otras. La IA se decide en la fase 10 | Sí |
+| 01/01/2027 | Cada archivo subido abre un borrador de gasto. Nunca se confirma solo ni se da de alta solo al proveedor: se ofrece crearlo con sus datos ya puestos | Apartado 6.6: nada se contabiliza sin confirmar | Sí |
+| 01/01/2027 | El tipo de gasto se copia del último gasto de ese proveedor. Si es nuevo, se adivina por palabras del documento y queda marcado para comprobar | Apartado 6.6 | Sí |
+| 01/01/2027 | Un archivo repetido se reconoce por su contenido, aunque cambie de nombre. Se guarda igualmente, marcado, y no deja confirmarlo sin decir que no está repetido | A veces se sube dos veces a propósito, por ejemplo tras enviar el primero a la papelera | Sí |
+| 01/01/2027 | El PDF se dibuja en la pantalla, no se abre. Si se pide el archivo, se descarga | Un archivo ajeno puede traer trampas | Sí |
+| 01/01/2027 | Un NIF mal leído en una foto solo se corrige si el resultado cumple su dígito de control, y queda marcado | Confundir un 8 con una B es lo más normal en un tique | Sí |
+| 01/01/2027 | Las facturas electrónicas en XML se leen enteras en el servidor. Se rechazan las que traen varias facturas, otra moneda o instrucciones incrustadas | Apartado 8.2. Son los casos que no se pueden apuntar como un solo gasto en euros | Sí |
+| 01/01/2027 | Un empleado que sube un documento que ya subió otra persona recibe el aviso, pero no puede abrir el gasto ajeno | Apartado 10 | Sí |

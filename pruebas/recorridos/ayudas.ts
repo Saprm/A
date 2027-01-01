@@ -2,7 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 export async function accesible(p: Page) {
-  await expect(p.locator('.esqueleto')).toHaveCount(0)
+  await expect(p.locator('.esqueleto, .latido')).toHaveCount(0)
   await expect(p).toHaveTitle(/./)
   await p.waitForTimeout(50)
   await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))))

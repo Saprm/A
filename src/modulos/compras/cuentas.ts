@@ -32,3 +32,15 @@ export function buscarCuentas(todas: OpcionCuenta[], q: string, tope = 8): Opcio
   }
   return todas.map((x) => ({ x, n: vale(x) })).filter(({ n }) => n > 0).sort((a, b) => b.n - a.n || b.x.usos - a.x.usos || a.x.codigo.localeCompare(b.x.codigo)).slice(0, tope).map(({ x }) => x)
 }
+
+/** Palabras que aparecen en el propio documento y dicen de qué es. Menos que las de buscar: «teléfono» o «web» están en cualquier membrete. */
+const PISTAS: [string, RegExp][] = [
+  ['621', /alquiler|arrendamiento|renting/g], ['628', /kwh|electricidad|energia electrica|gasoleo|gasolina|gasoil|diesel|sin plomo|carburante|estacion de servicio|suministro de agua|gas natural|fibra optica|linea movil/g],
+  ['625', /poliza|prima de seguro|aseguradora/g], ['623', /asesoria|gestoria|honorarios|notaria|abogad|procurador|consultoria/g], ['624', /mensajeria|paqueteria|transportes|portes/g], ['622', /reparacion|taller|mano de obra|recambio|mantenimiento/g],
+  ['627', /publicidad|campana publicitaria|folletos|carteles/g], ['629', /restaurante|cafeteria|menu del dia|comensales|hotel|habitacion|parking|aparcamiento|peaje|autopista|papeleria|toner|taxi|billete/g],
+]
+/** La cuenta que más se parece a lo que dice el documento. Es solo una propuesta: queda marcada para que la persona la mire. */
+export function adivinarCuenta(texto: string) {
+  const x = sinTildes(texto)
+  return PISTAS.map(([cuenta, r]) => ({ cuenta, n: new Set(x.match(r)).size })).filter(({ n }) => n).sort((a, b) => b.n - a.n)[0]?.cuenta ?? null
+}

@@ -16,6 +16,8 @@ import type { EntradaGasto } from '@/modulos/compras/esquema'
 import { CLASES_COMPRA, DEDUCIBLES, REGIMENES, type Regimen } from '@/modulos/compras/tipos'
 import { aCentimos, aEuros, euros, leerNumero, numero, paraEditar } from '@/modulos/dinero/calculo'
 import { sumarDias } from '@/modulos/dinero/fechas'
+import type { Duda, ProveedorLeido } from '@/modulos/escaner/tipos'
+import { esNifPersona } from '@/modulos/nif/calculo'
 import { MEDIOS_COBRO } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
 import { confirmar, guardar, nuevoProveedor, papelera, proveedor, type GastoGuardado } from './acciones'
@@ -27,7 +29,7 @@ type Linea = LineaGuardada & { k: number; /** Escrita a mano: ya no se recalcula
 type Estado = Omit<EstadoEditor, 'lineas'> & { lineas: Linea[]; venceSolo: boolean; retencionPropia: boolean; dias: number }
 type Props = {
   empresaId: string; id: string | null; inicial: EstadoEditor; primera: GastoGuardado; nombreProveedor: string; impuestos: Impuesto[]; alCrear?: (direccion: string) => void
-  /** Foto o PDF del gasto, que se ve al lado. */ documento?: ReactNode
+  /** Foto o PDF del gasto, que se ve al lado. */ documento?: ReactNode; /** Lo que no se ha visto claro al leerlo. */ lectura?: { leida: boolean; dudas: Duda[]; proveedor: ProveedorLeido | null }
 }
 
 let clave = 0
@@ -52,7 +54,7 @@ function recalcular(d: Estado, pct: (clave: string | null) => string): Estado {
   return { ...d, lineas, cuotaRetencion, vence: d.clase === 'tique' ? null : d.venceSolo ? sumarDias(d.fecha, d.dias) : d.vence }
 }
 
-export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProveedor, impuestos, alCrear, documento }: Props) {
+export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProveedor, impuestos, alCrear, documento, lectura }: Props) {
   const ruta = `/e/${empresaId}/compras/gastos`
   const [inicio] = useState<Estado>(() => ({
     ...inicial, dias: 0, venceSolo: !idInicial, retencionPropia: !!idInicial && !!inicial.retencion,
@@ -77,6 +79,12 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
     return recalcular(nuevo, (c) => suyos.find((y) => y.clave === c)?.porcentaje ?? '0')
   }), [aplicar, tipos])
   const linea = (k: number, x: Partial<Linea>) => cambiar((a) => ({ lineas: a.lineas.map((l) => (l.k === k ? { ...l, ...x } : l)) }))
+
+  // ─── Lo dudoso de la lectura: deja de estar marcado al cambiarlo o al pasar por él ───
+  const [dudas, setDudas] = useState<ReadonlySet<Duda>>(() => new Set(lectura?.dudas))
+  const visto = (k: Duda) => setDudas((a) => (a.has(k) ? new Set([...a].filter((x) => x !== k)) : a))
+  const dudar = (k: Duda) => ({ hay: dudas.has(k), alVer: () => visto(k) })
+  const leido = !d.contactoId && lectura?.proveedor || null, nombreLeido = leido && (leido.nombre || leido.nif || '')
 
   // ─── Proveedor ───
   const [texto, setTexto] = useState(nombreProveedor), [creando, setCreando] = useState<string | null>(null), eleccion = useRef(0)
@@ -151,9 +159,12 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
 
       {!comprobando && r.duplicados.length > 0 && <div role="alert" className="animate-aparecer rounded-xl bg-aviso-fondo p-4">
         <p className="flex items-start gap-2 font-semibold text-aviso"><TriangleAlert size={17} className="mt-0.5 shrink-0" aria-hidden />{t(`compras.duplicado_${r.duplicados[0]!.motivo}`)}</p>
-        <ul className="mt-1.5 flex flex-col gap-1 pl-6">{r.duplicados.map((x) => <li key={x.id}><Link href={`${ruta}/${x.id}`} className="font-medium text-principal underline">{x.texto}</Link></li>)}</ul>
+        <ul className="mt-1.5 flex flex-col gap-1 pl-6">{r.duplicados.map((x) => <li key={x.id}>{x.ajeno ? x.texto : <Link href={`${ruta}/${x.id}`} className="font-medium text-principal underline">{x.texto}</Link>}</li>)}</ul>
         <label className="mt-2 flex min-h-10 items-center gap-2.5 pl-6"><input type="checkbox" checked={d.noDuplicado} onChange={(e) => cambiar({ noDuplicado: e.target.checked })} className="size-5 accent-principal" />{t('compras.noDuplicado')}</label>
       </div>}
+
+      {lectura && <div role="note" className={cx('rounded-xl px-4 py-3 font-medium', !lectura.leida || lectura.dudas.length ? 'bg-aviso-fondo text-aviso' : 'bg-correcto-fondo text-correcto')}>{t(!lectura.leida ? 'escaner.noHePodido' : lectura.dudas.length ? 'escaner.compruebaTodo' : 'escaner.compruebaBien')}
+        {lectura.dudas.includes('empresa') && <p className="mt-1.5">{t('escaner.otraEmpresa')}</p>}</div>}
 
       <div className={cx('grid items-start gap-5', documento ? 'lg:grid-cols-2' : 'lg:grid-cols-5')}>
         {documento && <div className="min-w-0 lg:sticky lg:top-5">{documento}</div>}
@@ -166,41 +177,43 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
                   <input type="radio" name="clase" value={x} checked={d.clase === x} className="sr-only" onChange={() => cambiar(x === 'tique' ? { clase: x, conDatos: false, ...(id ? {} : { pagadoMedio: 'banco' }) } : { clase: x, conDatos: true, ...(id ? {} : { pagadoMedio: null, pagadoFecha: null }) })} />{t(`clasesCompra.${x}`)}
                 </label>
               ))}</div></fieldset>
-            <div className="sm:col-span-6"><label htmlFor="proveedor" className={etiqueta}>{t(tique ? 'compras.proveedorTique' : 'compras.proveedor')}</label>
+ <Duda_ {...dudar('proveedor')} className="sm:col-span-6"><label htmlFor="proveedor" className={etiqueta}>{t(tique ? 'compras.proveedorTique' : 'compras.proveedor')}</label>
               <div className="flex gap-2">
                 <Autocompletar<{ id: string; nombre: string; nif: string | null }> id="proveedor" className="min-w-0 flex-1" etiqueta={t('compras.proveedor')} placeholder={t('compras.buscarProveedor')} valor={texto}
                   url={(q) => `/e/${empresaId}/buscar?que=proveedores&q=${encodeURIComponent(q)}`} pintar={(x) => ({ titulo: x.nombre, detalle: x.nif ?? undefined })}
                   alEscribir={(v) => { eleccion.current++; setTexto(v); if (d.contactoId) cambiar({ contactoId: null }) }} alElegir={(x) => { setTexto(x.nombre); ponerProveedor(x.id) }}
                   crear={{ texto: t('compras.crearProveedor'), hacer: () => setCreando(d.contactoId ? '' : texto) }} />
                 <Boton aria-label={t('compras.crearProveedor')} title={t('compras.crearProveedor')} className="px-3" onClick={() => setCreando(d.contactoId ? '' : texto)}><UserRoundPlus size={17} aria-hidden /></Boton>
-              </div></div>
-            <Entrada id="numero" className="sm:col-span-3" etiqueta={t(tique ? 'compras.numeroTique' : 'compras.numero')} opcional={tique} value={d.numero} error={err('numero')} autoComplete="off" alCambiar={(numero) => cambiar({ numero })} />
-            <Entrada id="total" className="sm:col-span-3" etiqueta={t('compras.total')} ayuda={t('compras.totalAyuda')} value={d.total} error={err('total')} inputMode="decimal" autoComplete="off" alCambiar={(x) => cambiar({ total: x })} />
-            <Entrada id="fecha" className="sm:col-span-3" etiqueta={t('compras.fecha')} type="date" value={d.fecha} error={err('fecha')} alCambiar={(fecha) => { if (fecha) cambiar((a) => ({ fecha, pagadoFecha: a.pagadoFecha === a.fecha ? fecha : a.pagadoFecha })) }} />
-            {!tique && <Entrada id="vence" className="sm:col-span-3" etiqueta={t('compras.vence')} opcional type="date" value={d.vence ?? ''} error={err('vence')} alCambiar={(x) => cambiar({ vence: x || null, venceSolo: false })} />}
+              </div>
+              {leido && !texto.trim() && <div className="mt-2 flex animate-aparecer flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-tinte p-3 text-sm"><p className="min-w-0 flex-1 basis-48">{t('escaner.proveedorNuevo', { nombre: nombreLeido! })}</p><Boton className="min-h-9 px-4 py-1" onClick={() => setCreando(nombreLeido)}><UserRoundPlus size={16} aria-hidden />{t('escaner.crearlo')}</Boton></div>}</Duda_>
+            <Entrada id="numero" duda={dudar('numero')} className="sm:col-span-3" etiqueta={t(tique ? 'compras.numeroTique' : 'compras.numero')} opcional={tique} value={d.numero} error={err('numero')} autoComplete="off" alCambiar={(numero) => cambiar({ numero })} />
+            <Entrada id="total" duda={dudar('total')} className="sm:col-span-3" etiqueta={t('compras.total')} ayuda={t('compras.totalAyuda')} value={d.total} error={err('total')} inputMode="decimal" autoComplete="off" alCambiar={(x) => cambiar({ total: x })} />
+            <Entrada id="fecha" duda={dudar('fecha')} className="sm:col-span-3" etiqueta={t('compras.fecha')} type="date" value={d.fecha} error={err('fecha')} alCambiar={(fecha) => { if (fecha) cambiar((a) => ({ fecha, pagadoFecha: a.pagadoFecha === a.fecha ? fecha : a.pagadoFecha })) }} />
+            {!tique && <Entrada id="vence" duda={dudar('vence')} className="sm:col-span-3" etiqueta={t('compras.vence')} opcional type="date" value={d.vence ?? ''} error={err('vence')} alCambiar={(x) => cambiar({ vence: x || null, venceSolo: false })} />}
             {tique && <label className="flex min-h-10 animate-aparecer items-center gap-2.5 self-end sm:col-span-3"><input type="checkbox" checked={d.conDatos} onChange={(e) => cambiar({ conDatos: e.target.checked })} className="size-5 shrink-0 accent-principal" />{t('compras.conDatos')}</label>}
             {dudoso && <div role="note" className="animate-aparecer rounded-xl bg-aviso-fondo p-3.5 text-sm sm:col-span-6"><p className="font-medium text-aviso">{t('compras.avisoTique')}</p><Boton className="mt-2 min-h-9 px-3 py-1" onClick={() => cambiar((a) => ({ lineas: a.lineas.map((l) => ({ ...l, deduciblePct: '0' })) }))}>{t('compras.noDeducir')}</Boton></div>}
           </Panel>
 
           <Panel>
             <h2 className="mb-3 text-lg font-semibold">{t('compras.enQue')}</h2>
-            <div className="flex flex-col gap-4">{d.lineas.map((l, i) => {
+            <div className="flex flex-col gap-4" onChange={(e) => { if (/^(base|iva|cuota)-/.test((e.target as HTMLElement).id)) visto('lineas') }}>{d.lineas.map((l, i) => {
               const fallos = ['concepto', 'base', 'cuota', 'deduciblePct', 'etiquetas'].map((k) => err(`lineas.${i}.${k}`)).filter(Boolean), otra = !(DEDUCIBLES as readonly string[]).includes(l.deduciblePct)
               return (
                 <div key={l.k} role="group" aria-label={t('compras.linea', { n: i + 1 })} className="animate-aparecer border-b border-linea pb-4 last:border-0 last:pb-0">
                   <div className="grid grid-cols-12 items-end gap-2">
-                    <div className="col-span-12 sm:col-span-6"><span className={pequena} aria-hidden>{t('compras.cuenta')}</span>
+                    <Duda_ {...dudar('cuenta')} className="col-span-12 self-start sm:col-span-6"><span className={pequena} aria-hidden>{t('compras.cuenta')}</span>
                       <Autocompletar<{ id: string; codigo: string; nombre: string }> etiqueta={t('compras.cuenta')} placeholder={t('compras.cuentaAyuda')} valor={l.nombreCuenta} url={(q) => `/e/${empresaId}/buscar?que=cuentas-gasto&q=${encodeURIComponent(l.cuenta ? '' : q)}`}
-                        pintar={(x) => ({ titulo: x.nombre, detalle: x.codigo })} alEscribir={(v) => linea(l.k, { nombreCuenta: v, cuenta: '' })} alElegir={(x) => linea(l.k, { cuenta: x.codigo, nombreCuenta: x.nombre })} /></div>
-                    <div className="col-span-12 sm:col-span-6"><label htmlFor={`concepto-${l.k}`} className={pequena}>{t('compras.concepto')}</label><input id={`concepto-${l.k}`} value={l.concepto} autoComplete="off" onChange={(e) => linea(l.k, { concepto: e.target.value })} className={estiloEntrada} /></div>
-                    <div className="col-span-6 sm:col-span-3"><label htmlFor={`base-${l.k}`} className={pequena}>{t('compras.base')}</label><input id={`base-${l.k}`} inputMode="decimal" autoComplete="off" value={l.base} aria-invalid={err(`lineas.${i}.base`) ? true : undefined} onChange={(e) => linea(l.k, { base: e.target.value, baseSola: !e.target.value.trim() })} className={cx(estiloEntrada, 'text-right tabular-nums')} /></div>
-                    <div className="col-span-6 sm:col-span-3"><label htmlFor={`iva-${l.k}`} className={pequena}>{t('ventas.iva')}</label><select id={`iva-${l.k}`} value={l.iva} onChange={(e) => linea(l.k, { iva: e.target.value, cuotaPropia: false })} className={cx(estiloEntrada, 'px-2')}>{ivas.map((x) => <option key={x.clave} value={x.clave}>{x.nombre}</option>)}</select></div>
-                    <div className="col-span-5 sm:col-span-2"><label htmlFor={`cuota-${l.k}`} className={pequena}>{t('compras.cuota')}</label><input id={`cuota-${l.k}`} inputMode="decimal" autoComplete="off" value={l.cuota} disabled={d.regimen !== 'nacional' || !Number(pct(l.iva))} aria-invalid={err(`lineas.${i}.cuota`) ? true : undefined} onChange={(e) => linea(l.k, { cuota: e.target.value, cuotaPropia: !!e.target.value.trim(), baseSola: false })} className={cx(estiloEntrada, 'px-2 text-right tabular-nums disabled:opacity-60')} /></div>
+                        pintar={(x) => ({ titulo: x.nombre, detalle: x.codigo })} alEscribir={(v) => linea(l.k, { nombreCuenta: v, cuenta: '' })} alElegir={(x) => { visto('cuenta'); linea(l.k, { cuenta: x.codigo, nombreCuenta: x.nombre }) }} /></Duda_>
+                    <div className="col-span-12 self-start sm:col-span-6"><label htmlFor={`concepto-${l.k}`} className={pequena}>{t('compras.concepto')}</label><input id={`concepto-${l.k}`} value={l.concepto} autoComplete="off" onChange={(e) => linea(l.k, { concepto: e.target.value })} className={estiloEntrada} /></div>
+                    <div className="col-span-6 sm:col-span-3"><label htmlFor={`base-${l.k}`} className={pequena}>{t('compras.base')}</label><input id={`base-${l.k}`} inputMode="decimal" autoComplete="off" value={l.base} aria-invalid={err(`lineas.${i}.base`) ? true : undefined} onChange={(e) => linea(l.k, { base: e.target.value, baseSola: !e.target.value.trim() })} className={cx(estiloEntrada, dudas.has('lineas') && marcado, 'text-right tabular-nums')} /></div>
+                    <div className="col-span-6 sm:col-span-3"><label htmlFor={`iva-${l.k}`} className={pequena}>{t('ventas.iva')}</label><select id={`iva-${l.k}`} value={l.iva} onChange={(e) => linea(l.k, { iva: e.target.value, cuotaPropia: false })} className={cx(estiloEntrada, 'px-2', dudas.has('lineas') && marcado)}>{ivas.map((x) => <option key={x.clave} value={x.clave}>{x.nombre}</option>)}</select></div>
+                    <div className="col-span-5 sm:col-span-2"><label htmlFor={`cuota-${l.k}`} className={pequena}>{t('compras.cuota')}</label><input id={`cuota-${l.k}`} inputMode="decimal" autoComplete="off" value={l.cuota} disabled={d.regimen !== 'nacional' || !Number(pct(l.iva))} aria-invalid={err(`lineas.${i}.cuota`) ? true : undefined} onChange={(e) => linea(l.k, { cuota: e.target.value, cuotaPropia: !!e.target.value.trim(), baseSola: false })} className={cx(estiloEntrada, dudas.has('lineas') && marcado, 'px-2 text-right tabular-nums disabled:opacity-60')} /></div>
                     <div className="col-span-5 sm:col-span-3"><label htmlFor={`deducible-${l.k}`} className={pequena}>{t('compras.deducible')}</label><select id={`deducible-${l.k}`} value={otra ? 'otro' : l.deduciblePct} disabled={!Number(pct(l.iva))} onChange={(e) => linea(l.k, { deduciblePct: e.target.value === 'otro' ? '' : e.target.value })} className={cx(estiloEntrada, 'px-2 disabled:opacity-60')}>{DEDUCIBLES.map((x) => <option key={x} value={x}>{t(`deducibles.d${x}`)}</option>)}<option value="otro">{t('deducibles.otro')}</option></select></div>
                     <button type="button" aria-label={t('ventas.quitarLinea', { n: i + 1 })} onClick={() => cambiar((a) => ({ lineas: a.lineas.length > 1 ? a.lineas.filter((x) => x.k !== l.k) : [vacia()] }))} className="col-span-2 grid min-h-10 place-items-center rounded-full text-suave pulsable hover:bg-tinte hover:text-error sm:col-span-1"><Trash2 size={16} aria-hidden /></button>
                     {otra && <div className="col-span-12 flex animate-aparecer items-center gap-2 text-sm"><label htmlFor={`parte-${l.k}`}>{t('compras.deducibleParte')}</label><input id={`parte-${l.k}`} inputMode="decimal" autoComplete="off" value={l.deduciblePct} onChange={(e) => linea(l.k, { deduciblePct: e.target.value })} className={cx(estiloEntrada, 'w-20 text-right')} />%</div>}
                     {(d.lineas.length > 1 || l.etiquetas) && <div className="col-span-12"><label htmlFor={`etiquetas-${l.k}`} className={pequena}>{t('compras.etiquetas')}</label><input id={`etiquetas-${l.k}`} value={l.etiquetas} autoComplete="off" placeholder={t('compras.etiquetasEjemplo')} onChange={(e) => linea(l.k, { etiquetas: e.target.value })} className={estiloEntrada} /></div>}
                   </div>
+                  {dudas.has('lineas') && <p className="mt-1.5 text-sm font-medium text-aviso">{t('escaner.compruebaImportes')}</p>}
                   {l.deduciblePct === '50' && <p className="mt-1.5 animate-aparecer text-sm text-suave">{t('compras.mitadAyuda')}</p>}
                   {d.regimen === 'nacional' && l.base.trim() && cuotaRara(importes[i]!) && <p className="mt-1.5 animate-aparecer text-sm font-medium text-aviso">{t('compras.cuotaRara', { esperada: euros(cuotaDe(importes[i]!.base, importes[i]!.ivaPct)) })}</p>}
                   {fallos.map((f) => <Error_ key={f}>{f}</Error_>)}
@@ -218,11 +231,11 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
           <Panel>
             <h2 className="mb-3 text-lg font-semibold">{t('ventas.opciones')}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div><label htmlFor="pagado" className={etiqueta}>{t('compras.pagado')}</label><select id="pagado" value={d.pagadoMedio ?? ''} onChange={(e) => cambiar((a) => ({ pagadoMedio: (e.target.value || null) as Estado['pagadoMedio'], pagadoFecha: e.target.value ? a.pagadoFecha ?? a.fecha : null }))} className={estiloEntrada}><option value="">{t('compras.sinPagar')}</option>{MEDIOS_COBRO.map((x) => <option key={x} value={x}>{t(`compras.pagado_${x}`)}</option>)}</select></div>
+              <Duda_ {...dudar('pagado')}><label htmlFor="pagado" className={etiqueta}>{t('compras.pagado')}</label><select id="pagado" value={d.pagadoMedio ?? ''} onChange={(e) => cambiar((a) => ({ pagadoMedio: (e.target.value || null) as Estado['pagadoMedio'], pagadoFecha: e.target.value ? a.pagadoFecha ?? a.fecha : null }))} className={estiloEntrada}><option value="">{t('compras.sinPagar')}</option>{MEDIOS_COBRO.map((x) => <option key={x} value={x}>{t(`compras.pagado_${x}`)}</option>)}</select></Duda_>
               {d.pagadoMedio && <Entrada id="pagadoFecha" className="animate-aparecer" etiqueta={t('compras.pagadoFecha')} type="date" value={d.pagadoFecha ?? d.fecha} error={err('pagadoFecha')} alCambiar={(x) => { if (x) cambiar({ pagadoFecha: x }) }} />}
-              <div className="sm:col-start-1"><label htmlFor="retencion" className={etiqueta}>{t('compras.retencion')}</label><select id="retencion" value={d.retencion ?? ''} onChange={(e) => cambiar({ retencion: e.target.value || null, retencionPropia: false })} className={estiloEntrada}><option value="">{t('ventas.sinRetencion')}</option>{retenciones.map((x) => <option key={x.clave} value={x.clave}>{x.nombre}</option>)}</select></div>
+              <Duda_ {...dudar('retencion')} className="sm:col-start-1"><label htmlFor="retencion" className={etiqueta}>{t('compras.retencion')}</label><select id="retencion" value={d.retencion ?? ''} onChange={(e) => cambiar({ retencion: e.target.value || null, retencionPropia: false })} className={estiloEntrada}><option value="">{t('ventas.sinRetencion')}</option>{retenciones.map((x) => <option key={x.clave} value={x.clave}>{x.nombre}</option>)}</select></Duda_>
               {d.retencion && <Entrada id="cuotaRetencion" className="animate-aparecer" etiqueta={t('compras.cuotaRetencion')} value={d.cuotaRetencion} error={err('cuotaRetencion')} inputMode="decimal" autoComplete="off" alCambiar={(x) => cambiar({ cuotaRetencion: x, retencionPropia: !!x.trim() })} />}
-              <div className="sm:col-span-2"><label htmlFor="regimen" className={etiqueta}>{t('compras.regimen')}</label><select id="regimen" value={d.regimen} aria-describedby="regimen-ayuda" onChange={(e) => cambiar({ regimen: e.target.value as Regimen })} className={estiloEntrada}>{REGIMENES.map((x) => <option key={x} value={x}>{t(`regimenes.${x}`)}</option>)}</select>{d.regimen !== 'nacional' && <p id="regimen-ayuda" className="mt-1.5 animate-aparecer text-sm text-suave">{t(`regimenesAyuda.${d.regimen}`)}</p>}</div>
+              <Duda_ {...dudar('regimen')} className="sm:col-span-2"><label htmlFor="regimen" className={etiqueta}>{t('compras.regimen')}</label><select id="regimen" value={d.regimen} aria-describedby="regimen-ayuda" onChange={(e) => cambiar({ regimen: e.target.value as Regimen })} className={estiloEntrada}>{REGIMENES.map((x) => <option key={x} value={x}>{t(`regimenes.${x}`)}</option>)}</select>{d.regimen !== 'nacional' && <p id="regimen-ayuda" className="mt-1.5 animate-aparecer text-sm text-suave">{t(`regimenesAyuda.${d.regimen}`)}</p>}</Duda_>
               <div className="sm:col-span-2"><label htmlFor="notas-gasto" className={etiqueta}>{t('compras.notas')}</label><textarea id="notas-gasto" rows={2} value={d.notas} onChange={(e) => cambiar({ notas: e.target.value })} className={estiloEntrada} /><Error_>{err('notas')}</Error_></div>
             </div>
           </Panel>
@@ -240,7 +253,9 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
       </Dialogo>
       <Dialogo titulo={t('compras.nuevoProveedor')} abierto={creando !== null} alCambiar={(a) => { if (!a) setCreando(null) }}>
         <Formulario accion={nuevoProveedor.bind(null, empresaId)} boton={t('compras.crearProveedorBoton')} enviando={t('contactos.creando')} alTerminar={(x) => { setCreando(null); ponerProveedor(x.creado!.id) }}>
-          {(x) => <CamposContacto r={x} breve inicial={{ razonSocial: creando ?? '', tipo: 'empresa' }} />}
+          {(x) => <CamposContacto r={x} breve inicial={leido && creando === nombreLeido
+            ? { razonSocial: leido.nombre, nif: leido.nif ?? '', pais: leido.pais, direccion: leido.direccion ?? '', codigoPostal: leido.codigoPostal ?? '', municipio: leido.municipio ?? '', provincia: leido.provincia ?? '', tipo: leido.nif && esNifPersona(leido.nif) ? 'autonomo' : 'empresa' }
+            : { razonSocial: creando ?? '', tipo: 'empresa' }} />}
         </Formulario>
       </Dialogo>
     </>
@@ -249,12 +264,18 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
 
 const Suma = ({ k, v, fuerte }: { k: string; v: bigint; fuerte?: boolean }) => <div className={cx('flex justify-between gap-4', fuerte && 'mt-1 border-t border-linea pt-2 font-semibold')}><dt className={fuerte ? undefined : 'text-suave'}>{k}</dt><dd>{euros(v)}</dd></div>
 
-function Entrada({ id, etiqueta: nombre, ayuda, opcional, error, className, alCambiar, ...p }: { id: string; etiqueta: string; ayuda?: string; opcional?: boolean; error?: string; alCambiar: (v: string) => void } & Omit<ComponentProps<'input'>, 'onChange'>) {
+const marcado = 'border-aviso bg-aviso-fondo'
+/** Un dato que el lector no ha visto claro. */
+function Duda_({ hay, alVer, className, children }: { hay: boolean; alVer: () => void; className?: string; children: ReactNode }) {
+  return <div className={cx(className, hay && '[&_input]:border-aviso [&_input]:bg-aviso-fondo [&_select]:border-aviso [&_select]:bg-aviso-fondo')} onChange={alVer} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) alVer() }}>{children}{hay && <p className="mt-1 text-sm font-medium text-aviso">{t('escaner.comprueba')}</p>}</div>
+}
+
+function Entrada({ id, etiqueta: nombre, ayuda, opcional, error, className, alCambiar, duda = { hay: false, alVer: () => {} }, ...p }: { id: string; etiqueta: string; ayuda?: string; opcional?: boolean; error?: string; alCambiar: (v: string) => void; duda?: { hay: boolean; alVer: () => void } } & Omit<ComponentProps<'input'>, 'onChange'>) {
   const describe = [ayuda && `${id}-ayuda`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
   return (
-    <div className={className}><label htmlFor={id} className={etiqueta}>{nombre}{opcional && <span className="font-normal text-suave"> ({t('comun.opcional')})</span>}</label>
+    <Duda_ {...duda} className={className}><label htmlFor={id} className={etiqueta}>{nombre}{opcional && <span className="font-normal text-suave"> ({t('comun.opcional')})</span>}</label>
       <input id={id} {...p} aria-invalid={error ? true : undefined} aria-describedby={describe} onChange={(e) => alCambiar(e.target.value)} className={estiloEntrada} />
-      {ayuda && <p id={`${id}-ayuda`} className="mt-1 text-sm text-suave">{ayuda}</p>}{error && <p id={`${id}-error`} className="mt-1 text-sm font-medium text-error">{error}</p>}</div>
+      {ayuda && <p id={`${id}-ayuda`} className="mt-1 text-sm text-suave">{ayuda}</p>}{error && <p id={`${id}-error`} className="mt-1 text-sm font-medium text-error">{error}</p>}</Duda_>
   )
 }
 

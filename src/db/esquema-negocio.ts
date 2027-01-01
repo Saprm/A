@@ -7,6 +7,7 @@ import type { Fiscal, GrupoIva } from '../modulos/ventas/tipos'
 import { TIPOS_CAMPO, type Entrega } from '../modulos/contactos/tipos'
 import { CANALES, CLASES_ENVIO } from '../modulos/envios/tipos'
 import { AVANCES, CLASES_PREVIO, ESTADOS_PREVIO } from '../modulos/previos/tipos'
+import { MODOS_LECTURA, TIPOS_ARCHIVO, type Duda, type ProveedorLeido } from '../modulos/escaner/tipos'
 import { CLASES_COMPRA, REGIMENES } from '../modulos/compras/tipos'
 import { empresas, usuarios } from './esquema'
 
@@ -584,6 +585,31 @@ export const documentosCompra = pgTable('documentos_compra', {
     then num_nulls(${t.codigo}, ${t.cuentaProveedor}, ${t.asientoId}, ${t.confirmadoEn}) = 0 and ${t.eliminadoEn} is null and ${t.total} <> 0
       and ${t.total} = ${t.base} + case when ${t.regimen} = 'nacional' then ${t.cuotaIva} else 0 end - ${t.cuotaRetencion}
     when 'borrador' then num_nonnulls(${t.cuentaProveedor}, ${t.asientoId}, ${t.confirmadoEn}) = 0 else false end`),
+])
+
+/** El archivo del que sale un gasto y lo que se ha leído en él. El contenido está en la carpeta de archivos. */
+export const lecturasOcr = pgTable('lecturas_ocr', {
+  id: id(),
+  empresaId: empresaId(),
+  documentoId: uuid('documento_id').notNull(),
+  nombre: text('nombre').notNull(),
+  tipo: text('tipo', { enum: TIPOS_ARCHIVO }).notNull(),
+  bytes: integer('bytes').notNull(),
+  /** SHA-256 del contenido: sirve para reconocer el mismo archivo si se vuelve a subir. */
+  huella: text('huella').notNull(),
+  estado: text('estado', { enum: ['pendiente', 'leida', 'fallida'] }).notNull().default('pendiente'),
+  modo: text('modo', { enum: MODOS_LECTURA }),
+  /** Quien firma la factura, si no estaba en los contactos. */
+  proveedor: jsonb('proveedor').$type<ProveedorLeido>(),
+  /** Lo que conviene que mire la persona. */
+  dudas: text('dudas').array().notNull().default(sql`'{}'`).$type<Duda[]>(),
+  creadoEn: creadoEn(),
+  leidoEn: momento('leido_en'),
+}, (t) => [
+  unique('lecturas_documento').on(t.documentoId),
+  index('lecturas_huella').on(t.empresaId, t.huella),
+  foreignKey({ name: 'lecturas_documento_fk', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosCompra.empresaId, documentosCompra.id] }),
+  check('lecturas_tipo', sql`${t.tipo} in (${lista(TIPOS_ARCHIVO)}) and ${t.estado} in ('pendiente', 'leida', 'fallida') and ${t.modo} in (${lista(MODOS_LECTURA)})`),
 ])
 
 export const lineasCompra = pgTable('lineas_compra', {
