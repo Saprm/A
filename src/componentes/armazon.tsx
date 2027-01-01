@@ -1,5 +1,5 @@
 'use client'
-import { BookOpen, Building2, CalendarSync, Check, ChevronsUpDown, ClipboardList, FileText, House, LogOut, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Receipt, ReceiptText, ScanLine, Search, Settings, ShoppingCart, Sun, Truck, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, CalendarSync, Car, Check, ChevronsUpDown, ClipboardList, FileText, House, LogOut, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Receipt, ReceiptText, ScanLine, Search, Settings, ShoppingCart, Sun, Truck, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
 import Link from './enlace'
 import { useRouter } from 'next/navigation'
 import { DropdownMenu } from 'radix-ui'
@@ -127,7 +127,7 @@ function MenuNuevo({ empresa }: { empresa: NonNullable<Props['empresa']> }) {
 
 const accionesNuevo = (e: NonNullable<Props['empresa']>) => [
   ...(e.crea.ventas ? [{ href: `/e/${e.id}/ventas/facturas/nueva`, nombre: t('menu.nuevaFactura'), Icono: FileText }, { href: `/e/${e.id}/ventas/facturas/nueva?tipo=tique`, nombre: t('menu.nuevoTique'), Icono: ReceiptText }, { href: `/e/${e.id}/ventas/presupuestos/nuevo`, nombre: t('menu.nuevoPresupuesto'), Icono: ClipboardList }, { href: `/e/${e.id}/ventas/pedidos/nuevo`, nombre: t('menu.nuevoPedido'), Icono: ShoppingCart }, { href: `/e/${e.id}/ventas/albaranes/nuevo`, nombre: t('menu.nuevoAlbaran'), Icono: Truck }, { href: `/e/${e.id}/ventas/contratos/nuevo`, nombre: t('menu.nuevoContrato'), Icono: CalendarSync }, { href: `/e/${e.id}/contactos/nuevo`, nombre: t('menu.nuevoContacto'), Icono: UserRoundPlus }] : []),
-  ...(e.crea.gastos ? [{ href: `/e/${e.id}/compras/gastos/nuevo`, nombre: t('menu.nuevoGasto'), Icono: Receipt }, { href: `/e/${e.id}/compras/escaner`, nombre: t('menu.escanear'), Icono: ScanLine }] : []),
+  ...(e.crea.gastos ? [{ href: `/e/${e.id}/compras/gastos/nuevo`, nombre: t('menu.nuevoGasto'), Icono: Receipt }, { href: `/e/${e.id}/compras/escaner`, nombre: t('menu.escanear'), Icono: ScanLine }, { href: `/e/${e.id}/compras/gastos/nuevo?tipo=desplazamiento`, nombre: t('menu.nuevoDesplazamiento'), Icono: Car }] : []),
   ...(e.crea.productos ? [{ href: `/e/${e.id}/productos/nuevo`, nombre: t('menu.nuevoProducto'), Icono: Package }] : []),
 ]
 
@@ -209,7 +209,7 @@ function Buscador({ empresas, empresa, copias }: { empresas: EmpresaMenu[]; empr
     const pantallas = [
       ...(base ? [[t('menu.inicio'), `${base}/inicio`]] : []),
       ...(base && empresa.ve.ventas ? [[t('ventas.titulo'), `${base}/ventas/facturas`], ...CLASES_PREVIO.map((x) => [t(`clasesSerie.${x}`), `${base}/ventas/${RUTA_PREVIO[x]}`]), [t('contactos.titulo'), `${base}/contactos`]] : []),
-      ...(base && empresa.ve.gastos ? [[t('compras.gastos'), `${base}/compras/gastos`], [t('escaner.titulo'), `${base}/compras/escaner`]] : []),
+      ...(base && empresa.ve.gastos ? [[t('compras.gastos'), `${base}/compras/gastos`], [t('escaner.titulo'), `${base}/compras/escaner`], [t('devolver.titulo'), `${base}/compras/devolver`], ...(empresa.crea.ventas ? [[t('recurrentes.titulo'), `${base}/compras/recurrentes`]] : [])] : []),
       ...(base && empresa.ve.productos ? [[t('productos.titulo'), `${base}/productos`]] : []),
       ...(base && empresa.ve.contabilidad ? [[t('contabilidad.diario'), `${base}/contabilidad/asientos`], [t('contabilidad.mayor'), `${base}/contabilidad/mayor`], [t('contabilidad.plan'), `${base}/contabilidad/plan`]] : []),
       ...(base && empresa.administra ? [

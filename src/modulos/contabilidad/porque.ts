@@ -1,6 +1,6 @@
 import { D, euros, numero, sumar } from '@/modulos/dinero/calculo'
 import { fecha } from '@/modulos/dinero/fechas'
-import type { Regimen } from '@/modulos/compras/tipos'
+import type { ClaseCompra, Regimen } from '@/modulos/compras/tipos'
 import type { GrupoIva, Motivo } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
 import { NUMERO_RECARGO, RAIZ, raizMotivo, subcuenta } from './calculo'
@@ -51,15 +51,18 @@ export function explicar(a: AsientoLista, d: DocumentoPorque): Porque {
   }
 }
 
-export type GastoPorque = { codigo: string; numero: string | null; proveedor: string; regimen: Regimen; base: bigint; cuotaIva: bigint; noDeducible: bigint; cuotaRetencion: bigint; retencionPct: string; pendiente: bigint }
+export type GastoPorque = { codigo: string; numero: string | null; proveedor: string; regimen: Regimen; base: bigint; cuotaIva: bigint; noDeducible: bigint; cuotaRetencion: bigint; retencionPct: string; pendiente: bigint; clase: ClaseCompra; /** Quien lo ha pagado de su bolsillo o ha viajado. */ persona: string }
 
 export function explicarGasto(a: AsientoLista, d: GastoPorque): Porque {
   const ajeno = d.regimen !== 'nacional', abono = d.base < 0n, positivo = (x: bigint) => euros(x < 0n ? -x : x)
-  const comun = { codigo: d.codigo, proveedor: d.proveedor, fecha: fecha(a.fecha), importe: euros(a.total), base: positivo(d.base), iva: positivo(d.cuotaIva), deducible: positivo(d.cuotaIva - d.noDeducible), noDeducible: positivo(d.noDeducible), retencion: positivo(d.cuotaRetencion), pct: numero(d.retencionPct), pendiente: positivo(d.pendiente) }
+  const comun = { codigo: d.codigo, proveedor: d.proveedor, persona: d.persona, fecha: fecha(a.fecha), importe: euros(a.total), base: positivo(d.base), iva: positivo(d.cuotaIva), deducible: positivo(d.cuotaIva - d.noDeducible), noDeducible: positivo(d.noDeducible), retencion: positivo(d.cuotaRetencion), pct: numero(d.retencionPct), pendiente: positivo(d.pendiente) }
   const es = (x: ApunteLista, raiz: string) => x.cuenta.startsWith(raiz)
   const proveedor = (x: ApunteLista) => [RAIZ.proveedores, RAIZ.acreedores, RAIZ.inmovilizado, RAIZ.inmovilizadoLargo].some((r) => es(x, r))
+  const persona = (x: ApunteLista) => dePersona(x.cuenta), suyo = a.apuntes.some(persona)
   const texto = (x: ApunteLista): string => {
     const v = { ...comun, importe: euros(x.debe || x.haber) }
+    if (persona(x)) return t(a.tipo === 'gasto' ? 'porqueGasto.desplazamiento_persona' : a.tipo === 'pago' ? 'porqueGasto.pago_persona' : a.tipo === 'devolucion_gasto' ? 'porqueGasto.reembolso_persona' : 'porqueGasto.anulacion_cuenta', v)
+    if (d.clase === 'desplazamiento' && a.tipo === 'gasto') return t('porqueGasto.desplazamiento_gasto', v)
     if (a.tipo === 'pago' || a.tipo === 'devolucion_gasto' || a.tipo === 'anulacion_pago') {
       if (a.tipo === 'anulacion_pago') return t(proveedor(x) ? 'porqueGasto.anulacionPago_proveedor' : 'porqueGasto.anulacionPago_tesoreria', v)
       if (proveedor(x)) return t(a.tipo === 'pago' ? 'porqueGasto.pago_proveedor' : 'porqueGasto.devolucion_proveedor', v)
@@ -72,13 +75,26 @@ export function explicarGasto(a: AsientoLista, d: GastoPorque): Porque {
     if (es(x, RAIZ.practicadas)) return t('porqueGasto.retencion', v)
     return t(abono ? 'porqueGasto.abono_gasto' : es(x, '2') ? 'porqueGasto.activo' : 'porqueGasto.gasto', v)
   }
-  const [que, despues] = a.tipo === 'gasto' ? [t(abono ? 'porqueGasto.abono_que' : d.cuotaRetencion ? 'porqueGasto.que_ret' : d.cuotaIva ? 'porqueGasto.que' : 'porqueGasto.que_sin_iva', comun), t(abono ? 'porqueGasto.abono_despues' : 'porqueGasto.despues', comun)]
+  const [que, despues] = suyo && a.tipo === 'gasto' ? [t('porqueGasto.desplazamiento_que', comun), t('porqueGasto.persona_despues', comun)]
+    : suyo && a.tipo === 'pago' ? [t('porqueGasto.pago_persona_que', comun), t('porqueGasto.persona_despues', comun)]
+    : a.tipo === 'gasto' ? [t(abono ? 'porqueGasto.abono_que' : d.cuotaRetencion ? 'porqueGasto.que_ret' : d.cuotaIva ? 'porqueGasto.que' : 'porqueGasto.que_sin_iva', comun), t(abono ? 'porqueGasto.abono_despues' : 'porqueGasto.despues', comun)]
     : a.tipo === 'pago' ? [t('porqueGasto.pago_que', comun), t(d.pendiente ? 'porqueGasto.pago_queda' : 'porqueGasto.pago_cero', comun)]
     : a.tipo === 'devolucion_gasto' ? [t('porqueGasto.devolucion_que', comun), t('porqueGasto.pago_cero', comun)]
     : a.tipo === 'anulacion_pago' ? [t('porqueGasto.anulacionPago_que', comun), t('porqueGasto.anulacion_despues')]
     : [t('porqueGasto.anulacion_que', comun), t('porqueGasto.anulacion_despues')]
   return { que, despues, cuentas: a.apuntes.map((x) => ({ ...x, texto: texto(x) })), notas: [
     t('asientos.cuadra', { total: euros(a.total) }),
-    ...(a.tipo === 'gasto' && d.noDeducible ? [t('porqueGasto.nota_no_deducible', comun)] : []), ...(a.tipo === 'gasto' && ajeno ? [t(d.regimen === 'intracomunitaria' ? 'porqueGasto.nota_ue' : 'porqueGasto.nota_inversion')] : []), ...(a.tipo === 'pago' ? [t('porqueGasto.nota_pago')] : []),
+    ...(a.tipo === 'gasto' && d.noDeducible ? [t('porqueGasto.nota_no_deducible', comun)] : []), ...(a.tipo === 'gasto' && ajeno ? [t(d.regimen === 'intracomunitaria' ? 'porqueGasto.nota_ue' : 'porqueGasto.nota_inversion')] : []), ...(a.tipo === 'pago' ? [t(suyo ? 'porqueGasto.nota_pago_persona' : 'porqueGasto.nota_pago')] : []),
   ] }
+}
+
+const dePersona = (cuenta: string) => [RAIZ.empleado, RAIZ.socio, RAIZ.titular].some((r) => cuenta.startsWith(r))
+/** La empresa devuelve a una persona lo que había adelantado. */
+export function explicarReembolso(a: AsientoLista): Porque {
+  const v = { persona: a.codigo, importe: euros(a.total), fecha: fecha(a.fecha) }, anulado = a.tipo === 'anulacion_reembolso'
+  return {
+    que: t(anulado ? 'porqueGasto.reembolso_anulado' : 'porqueGasto.reembolso_que', v), despues: t(anulado ? 'porqueGasto.anulacion_despues' : 'porqueGasto.reembolso_despues', v),
+    cuentas: a.apuntes.map((x) => ({ ...x, texto: t(anulado ? 'porqueGasto.anulacion_cuenta' : dePersona(x.cuenta) ? 'porqueGasto.reembolso_persona' : x.cuenta.startsWith(RAIZ.caja) ? 'porqueGasto.pago_caja' : 'porqueGasto.pago_banco', { ...v, importe: euros(x.debe || x.haber) }) })),
+    notas: [t('asientos.cuadra', { total: euros(a.total) })],
+  }
 }

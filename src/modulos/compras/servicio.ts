@@ -1,11 +1,12 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or, sql, type SQL } from 'drizzle-orm'
 import type { Contexto, Tx } from '@/db/conexion'
-import { contactos, cuentas, documentosCompra, empresas, lecturasOcr, lineasCompra, pagos, planCuentas, tiposImpuesto, type TipoAsiento } from '@/db/esquema'
-import { asientoGasto, asientoPago, RAIZ, raizMedio, raizProveedor, subcuenta, type ApunteNuevo } from '@/modulos/contabilidad/calculo'
-import { asegurarCuentas, crearAsiento, cuentaDeProveedor, cuentaGeneral, nombresDeCuentas, siguiente } from '@/modulos/contabilidad/servicio'
+import { contactos, cuentas, documentosCompra, empleados, empresas, gastosRecurrentes, lecturasOcr, lineasCompra, pagos, planCuentas, tiposImpuesto, tramos, type TipoAsiento } from '@/db/esquema'
+import { asientoGasto, asientoPago, RAIZ, raizMedio, raizProveedor, subcuenta } from '@/modulos/contabilidad/calculo'
+import { alReves, asegurarCuentas, crearAsiento, cuentaDeEmpleado, cuentaDeProveedor, cuentaGeneral, nombresDeCuentas, siguiente } from '@/modulos/contabilidad/servicio'
 import type { DatosContacto } from '@/modulos/contactos/esquema'
 import { D, euros, sumar } from '@/modulos/dinero/calculo'
 import { hoy, sumarMeses } from '@/modulos/dinero/fechas'
+import { empleadoDe, miEmpleado, saldoDe } from '@/modulos/empleados/servicio'
 import { esUE, zonaCliente } from '@/modulos/paises'
 import { NoSePuede } from '@/modulos/permisos/calculo'
 import { conGastos, conPermiso } from '@/modulos/permisos/servicio'
@@ -16,12 +17,13 @@ import { cuotaDe, principal, resumir } from './calculo'
 import { ADMITIDA, buscarCuentas, type OpcionCuenta } from './cuentas'
 import type { DatosGasto } from './esquema'
 import { textoFaltaGasto, type FaltaGasto } from './faltas'
-import { IVAS_COMPRA, type ClaseCompra, type MotivoDuplicado, type Regimen, type SituacionCompra } from './tipos'
+import { IVAS_COMPRA, type ClaseCompra, type MedioPago, type MotivoDuplicado, type Regimen, type SituacionCompra } from './tipos'
 
 export const POR_PAGINA = 25
 
 type Documento = typeof documentosCompra.$inferSelect
 type Linea = typeof lineasCompra.$inferSelect
+type Tramo = typeof tramos.$inferSelect
 type Contacto = typeof contactos.$inferSelect
 
 export const empresaDe = async (tx: Tx, c: Contexto) => (await tx.select().from(empresas).where(eq(empresas.id, c.empresaId)))[0]!
@@ -41,11 +43,14 @@ export async function bloquear(tx: Tx, c: Contexto, id: string, soloMios: boolea
 export const guardarGasto = (c: Contexto, id: string | null, d: DatosGasto) => conGastos(c, 'cambiar', async (tx, soloMios) => {
   const antes = id ? await bloquear(tx, c, id, soloMios) : null
   if (antes && antes.estado !== 'borrador') throw new NoSePuede(t('compras.yaConfirmado'))
-  return escribirGasto(tx, c, id, d)
+  if (antes?.clase === 'desplazamiento') throw new NoSePuede(t('compras.noExiste'))
+  return escribirGasto(tx, c, id, d, soloMios)
 })
 
-export async function escribirGasto(tx: Tx, c: Contexto, id: string | null, d: DatosGasto) {
+export async function escribirGasto(tx: Tx, c: Contexto, id: string | null, d: DatosGasto, soloMios = false) {
   if (d.contactoId && !await contactoDe(tx, c, d.contactoId)) throw new NoSePuede(t('compras.sinContacto'))
+  // Quien solo accede a los suyos no elige persona: es él
+  const empleadoId = d.pagadoMedio !== 'empleado' ? null : soloMios ? (await miEmpleado(tx, c)).id : d.empleadoId && (await empleadoDe(tx, c, d.empleadoId)).id
   const impuestos = await impuestosDe(tx, d.fecha), retencionPct = (d.retencion && impuestos.get(d.retencion)?.porcentaje) || '0'
   const lineas = d.lineas.map((l) => {
     const ivaPct = impuestos.get(l.iva)?.porcentaje ?? '0'
@@ -55,7 +60,7 @@ export async function escribirGasto(tx: Tx, c: Contexto, id: string | null, d: D
   const cuotaRetencion = d.retencion ? d.cuotaRetencion : 0n, r = resumir(lineas, { regimen: d.regimen, cuotaRetencion })
   const { lineas: _, pagadoMedio, pagadoFecha, ...campos } = d
   void _
-  const valores = { ...campos, conDatos: d.clase === 'factura' || d.conDatos, retencionPct, cuotaRetencion, base: r.base, cuotaIva: r.cuotaIva, noDeducible: r.noDeducible, pagadoMedio, pagadoFecha: pagadoMedio && (pagadoFecha ?? d.fecha), actualizadoEn: new Date() }
+  const valores = { ...campos, empleadoId, conDatos: d.clase === 'factura' || d.conDatos, retencionPct, cuotaRetencion, base: r.base, cuotaIva: r.cuotaIva, noDeducible: r.noDeducible, pagadoMedio, pagadoFecha: pagadoMedio && (pagadoFecha ?? d.fecha), actualizadoEn: new Date() }
   const [doc] = id
     ? await tx.update(documentosCompra).set(valores).where(eq(documentosCompra.id, id)).returning({ id: documentosCompra.id })
     : await tx.insert(documentosCompra).values({ empresaId: c.empresaId, creadoPor: c.usuarioId, ...valores }).returning({ id: documentosCompra.id })
@@ -86,16 +91,28 @@ const limpio = (x: SQL | typeof documentosCompra.numero) => sql`regexp_replace(u
 
 /** Otros gastos que parecen el mismo: mismo archivo, mismo proveedor y número, o mismo proveedor, fecha e importe. */
 async function duplicadosDe(tx: Tx, c: Contexto, d: Documento, soloMios: boolean): Promise<Duplicado[]> {
-  const mismo = d.contactoId ? eq(documentosCompra.contactoId, d.contactoId) : isNull(documentosCompra.contactoId)
+  const viaje = d.clase === 'desplazamiento', dias = sql`abs(${documentosCompra.fecha} - ${d.fecha}::date) <= 15`
+  const mismo = viaje ? and(eq(documentosCompra.clase, d.clase), d.empleadoId ? eq(documentosCompra.empleadoId, d.empleadoId) : sql`false`)! : d.contactoId ? eq(documentosCompra.contactoId, d.contactoId) : and(isNull(documentosCompra.contactoId), ne(documentosCompra.clase, 'desplazamiento'))!
   const numero = d.numero && d.contactoId ? sql`${limpio(documentosCompra.numero)} = ${limpio(sql`${d.numero}::text`)} and ${limpio(sql`${d.numero}::text`)} <> ''` : sql`false`
   const archivo = sql`${documentosCompra.id} in (select otra.documento_id from lecturas_ocr suya join lecturas_ocr otra on otra.empresa_id = suya.empresa_id and otra.huella = suya.huella where suya.documento_id = ${d.id})`
   const importe = d.total ? and(eq(documentosCompra.fecha, d.fecha), eq(documentosCompra.total, d.total))! : sql`false`
-  return (await tx.select({ id: documentosCompra.id, codigo: documentosCompra.codigo, numero: documentosCompra.numero, fecha: documentosCompra.fecha, total: documentosCompra.total, motivo: sql<MotivoDuplicado>`case when ${archivo} then 'archivo' when ${numero} then 'numero' else 'importe' end`, ajeno: soloMios ? sql<boolean>`${documentosCompra.creadoPor} <> ${c.usuarioId}` : sql<boolean>`false` }).from(documentosCompra)
-    .where(and(eq(documentosCompra.empresaId, c.empresaId), ne(documentosCompra.id, d.id), isNull(documentosCompra.eliminadoEn), or(archivo, and(mismo, or(numero, importe))))).orderBy(sql`case when ${archivo} then 0 when ${numero} then 1 else 2 end`, asc(documentosCompra.creadoEn)).limit(3))
+  // El programa prepara el gasto que se repite y, además, llega la factura: los dos son el mismo
+  const repetido = !d.contactoId ? sql`false` : d.recurrenteId ? and(isNull(documentosCompra.recurrenteId), dias)! : and(isNotNull(documentosCompra.recurrenteId), eq(documentosCompra.estado, 'borrador'), dias)!
+  return (await tx.select({ id: documentosCompra.id, codigo: documentosCompra.codigo, numero: documentosCompra.numero, fecha: documentosCompra.fecha, total: documentosCompra.total, motivo: sql<MotivoDuplicado>`case when ${archivo} then 'archivo' when ${numero} then 'numero' when ${importe} then 'importe' else 'repetido' end`, ajeno: soloMios ? sql<boolean>`${documentosCompra.creadoPor} <> ${c.usuarioId}` : sql<boolean>`false` }).from(documentosCompra)
+    .where(and(eq(documentosCompra.empresaId, c.empresaId), ne(documentosCompra.id, d.id), isNull(documentosCompra.eliminadoEn), or(archivo, and(mismo, or(numero, importe, repetido))))).orderBy(sql`case when ${archivo} then 0 when ${numero} then 1 when ${importe} then 2 else 3 end`, asc(documentosCompra.creadoEn)).limit(3))
 }
 
-function queFalta(d: Documento, lineas: Linea[], k: Contacto | null, nombres: Map<string, string>, impuestos: Map<string, Impuesto>, duplicados: Duplicado[], dia = hoy()) {
+function queFalta(d: Documento, lineas: Linea[], k: Contacto | null, nombres: Map<string, string>, impuestos: Map<string, Impuesto>, duplicados: Duplicado[], viaje: Tramo[], dia = hoy()) {
   const f: FaltaGasto[] = [], r = resumir(lineas, d), diferencia = d.total - r.total
+  if (d.clase === 'desplazamiento') {
+    if (!d.empleadoId) f.push('empleado')
+    // Día, lugar y motivo: sin ellos, lo pagado tributa entero (artículo 9 del Reglamento del IRPF)
+    if (!viaje.length) f.push('tramos')
+    else if (viaje.some((x) => !x.importe || !x.lugar || !x.motivo)) f.push('tramoDatos')
+    if (d.fecha > dia) f.push('fechaFutura')
+    if (duplicados.length && !d.noDuplicado) f.push('duplicado')
+    return { faltas: f, diferencia }
+  }
   // Para deducir el IVA o declarar una retención hace falta saber de quién es la factura (artículo 97 de la Ley 37/1992)
   if (!k ? d.clase === 'factura' || r.deducible !== 0n || d.cuotaRetencion !== 0n : false) f.push('proveedor')
   if (k && !k.nif && (r.deducible !== 0n || d.cuotaRetencion !== 0n)) f.push('proveedorNif')
@@ -108,6 +125,7 @@ function queFalta(d: Documento, lineas: Linea[], k: Contacto | null, nombres: Ma
   if (k && d.regimen === 'intracomunitaria' && !(k.pais !== 'ES' && esUE(k.pais))) f.push('regimenUe')
   if (k && d.regimen === 'nacional' && r.cuotaIva && k.pais !== 'ES' && !k.nif?.startsWith('N')) f.push('regimenEspana')
   if (d.fecha > dia) f.push('fechaFutura')
+  if (d.pagadoMedio === 'empleado' && !d.empleadoId) f.push('empleado')
   if (d.pagadoFecha && d.pagadoFecha > dia) f.push('pagoFuturo')
   if (duplicados.length && !d.noDuplicado) f.push('duplicado')
   return { faltas: f, diferencia }
@@ -115,7 +133,7 @@ function queFalta(d: Documento, lineas: Linea[], k: Contacto | null, nombres: Ma
 
 async function reunir(tx: Tx, c: Contexto, d: Documento, soloMios: boolean) {
   const empresa = await empresaDe(tx, c), lineas = await lineasDe(tx, d.id), contacto = await contactoDe(tx, c, d.contactoId)
-  return { empresa, lineas, contacto, nombres: await nombresDeCuentas(tx, empresa, lineas.map((l) => l.cuenta)), impuestos: await impuestosDe(tx, d.fecha), duplicados: d.estado === 'borrador' ? await duplicadosDe(tx, c, d, soloMios) : [] }
+  return { empresa, lineas, contacto, viaje: d.clase === 'desplazamiento' ? await tx.select().from(tramos).where(eq(tramos.documentoId, d.id)).orderBy(asc(tramos.orden)) : [], empleado: d.empleadoId ? await empleadoDe(tx, c, d.empleadoId) : null, nombres: await nombresDeCuentas(tx, empresa, lineas.map((l) => l.cuenta)), impuestos: await impuestosDe(tx, d.fecha), duplicados: d.estado === 'borrador' ? await duplicadosDe(tx, c, d, soloMios) : [] }
 }
 
 export type Gasto = NonNullable<Awaited<ReturnType<typeof obtenerGasto>>>
@@ -125,12 +143,13 @@ export const obtenerGasto = (c: Contexto, id: string) => conGastos(c, 'ver', asy
   const r = await reunir(tx, c, d, soloMios)
   const [lectura] = await tx.select({ nombre: lecturasOcr.nombre, tipo: lecturasOcr.tipo, estado: lecturasOcr.estado, modo: lecturasOcr.modo, proveedor: lecturasOcr.proveedor, dudas: lecturasOcr.dudas }).from(lecturasOcr).where(eq(lecturasOcr.documentoId, id))
   const lista = await tx.select().from(pagos).where(eq(pagos.documentoId, id)).orderBy(asc(pagos.fecha), asc(pagos.creadoEn))
-  const pagado = sumar(lista.filter((x) => !x.anuladoEn).map((x) => x.importe))
+  const [repite] = await tx.select({ id: gastosRecurrentes.id }).from(gastosRecurrentes).where(and(eq(gastosRecurrentes.empresaId, c.empresaId), isNull(gastosRecurrentes.eliminadoEn), or(eq(gastosRecurrentes.modeloId, id), d.recurrenteId ? eq(gastosRecurrentes.id, d.recurrenteId) : undefined))).limit(1)
+  const pagado = d.clase === 'desplazamiento' && d.estado === 'confirmado' ? d.total : sumar(lista.filter((x) => !x.anuladoEn).map((x) => x.importe))
   const { rows: [quien] } = await tx.execute<{ nombre: string | null }>(sql`select nombre from usuarios where id = ${d.creadoPor}`)
   return {
-    ...d, lectura: lectura ?? null, lineas: r.lineas.map((l) => ({ ...l, nombreCuenta: r.nombres.get(l.cuenta) ?? '', ivaNombre: r.impuestos.get(l.iva)?.nombre ?? '' })), contacto: r.contacto, autor: quien?.nombre ?? '',
+    ...d, lectura: lectura ?? null, lineas: r.lineas.map((l) => ({ ...l, nombreCuenta: r.nombres.get(l.cuenta) ?? '', ivaNombre: r.impuestos.get(l.iva)?.nombre ?? '' })), contacto: r.contacto, tramos: r.viaje, seRepite: !!repite, empleado: r.empleado && { id: r.empleado.id, nombre: r.empleado.nombre }, autor: quien?.nombre ?? '',
     proveedor: d.proveedor ?? (r.contacto && datosContacto(r.contacto)), pagos: lista, pagado, pendiente: d.estado === 'confirmado' ? d.total - pagado : 0n,
-    duplicados: r.duplicados, ...(d.estado === 'borrador' ? queFalta(d, r.lineas, r.contacto, r.nombres, r.impuestos, r.duplicados) : { faltas: [] as FaltaGasto[], diferencia: 0n }),
+    duplicados: r.duplicados, ...(d.estado === 'borrador' ? queFalta(d, r.lineas, r.contacto, r.nombres, r.impuestos, r.duplicados, r.viaje) : { faltas: [] as FaltaGasto[], diferencia: 0n }),
   }
 })
 
@@ -142,26 +161,24 @@ export const confirmarGasto = (c: Contexto, id: string) => conGastos(c, 'cambiar
   if (d.estado !== 'borrador') throw new NoSePuede(t('compras.yaConfirmado'))
   // Dos gastos del mismo proveedor a la vez: el segundo espera, y así ve al primero como duplicado
   if (d.contactoId) await tx.select({ id: contactos.id }).from(contactos).where(eq(contactos.id, d.contactoId)).for('update')
-  const r = await reunir(tx, c, d, soloMios), { faltas: [falta], diferencia } = queFalta(d, r.lineas, r.contacto, r.nombres, r.impuestos, r.duplicados)
+  const r = await reunir(tx, c, d, soloMios), { faltas: [falta], diferencia } = queFalta(d, r.lineas, r.contacto, r.nombres, r.impuestos, r.duplicados, r.viaje)
   if (falta) throw new NoSePuede(textoFaltaGasto(falta, { diferencia }))
   await asegurarCuentas(tx, r.empresa, r.nombres)
   const anio = Number(d.fecha.slice(0, 4))
   const codigo = d.codigo ?? `G${String(anio).slice(2)}-${String(await siguiente(tx, c.empresaId, 'gasto', anio)).padStart(4, '0')}`
   const raiz = raizProveedor(principal(r.lineas)!.cuenta, !!d.vence && d.vence > sumarMeses(d.fecha, 12))
-  const proveedor = await cuentaDeProveedor(tx, r.empresa, r.contacto, raiz), general = (x: string) => cuentaGeneral(tx, r.empresa, x)
+  const viaje = d.clase === 'desplazamiento'
+  const proveedor = viaje ? await cuentaDeEmpleado(tx, r.empresa, r.empleado!) : await cuentaDeProveedor(tx, r.empresa, r.contacto, raiz), general = (x: string) => cuentaGeneral(tx, r.empresa, x)
   const apuntes = asientoGasto({ ...d, lineas: r.lineas }, {
     proveedor, soportado: await general(RAIZ.soportado), repercutido: d.regimen === 'nacional' ? '' : await general(RAIZ.iva), retenciones: d.cuotaRetencion ? await general(RAIZ.practicadas) : '',
   })
-  const quien = r.contacto?.razonSocial ?? t('compras.sinProveedor')
+  const quien = viaje ? r.empleado!.nombre : r.contacto?.razonSocial ?? t('compras.sinProveedor')
   const asientoId = await crearAsiento(tx, c.empresaId, { fecha: d.fecha, tipo: 'gasto', concepto: `${codigo} · ${quien}${d.numero ? ` · ${d.numero}` : ''}`, compraId: id, apuntes })
   if (r.contacto && !r.contacto.esProveedor) await tx.update(contactos).set({ esProveedor: true }).where(eq(contactos.id, r.contacto.id))
   await tx.update(documentosCompra).set({ estado: 'confirmado', codigo, proveedor: r.contacto && datosContacto(r.contacto), cuentaProveedor: proveedor, asientoId, confirmadoEn: new Date(), actualizadoEn: new Date() }).where(eq(documentosCompra.id, id))
-  if (d.pagadoMedio) await moverDinero(tx, c, r.empresa, { ...d, codigo, cuentaProveedor: proveedor }, quien, { fecha: d.pagadoFecha!, importe: d.total, medio: d.pagadoMedio })
+  if (d.pagadoMedio) await moverDinero(tx, c, r.empresa, { ...d, codigo, cuentaProveedor: proveedor }, quien, { fecha: d.pagadoFecha!, importe: d.total, medio: d.pagadoMedio }, r.empleado)
   return { codigo }
 })
-
-const alReves = async (tx: Tx, asientoId: string): Promise<ApunteNuevo[]> =>
-  (await tx.execute<{ cuenta: string; debe: string; haber: string }>(sql`select cuenta, debe, haber from apuntes where asiento_id = ${asientoId} order by orden desc`)).rows.map((a) => ({ cuenta: a.cuenta, debe: BigInt(a.haber), haber: BigInt(a.debe) }))
 
 /** Vuelve a borrador para corregirlo. El asiento no se borra: se compensa con el contrario, en su misma fecha, y al confirmar se hace otro. */
 export const reabrirGasto = (c: Contexto, id: string) => conGastos(c, 'cambiar', async (tx, soloMios) => {
@@ -172,8 +189,10 @@ export const reabrirGasto = (c: Contexto, id: string) => conGastos(c, 'cambiar',
   const suyo = d.pagadoMedio && vivos.length === 1 && vivos[0]!.importe === d.total && vivos[0]!.medio === d.pagadoMedio && vivos[0]!.fecha === d.pagadoFecha
   if (vivos.length && !suyo) throw new NoSePuede(t('compras.antesPagos'))
   for (const p of vivos) await deshacerPago(tx, c, d, p, p.fecha)
-  await crearAsiento(tx, c.empresaId, { fecha: d.fecha, tipo: 'anulacion_gasto', concepto: t('porqueGasto.conceptoAnulacion', { codigo: d.codigo!, proveedor: nombreDe(d) }), compraId: id, apuntes: await alReves(tx, d.asientoId!) })
+  await crearAsiento(tx, c.empresaId, { fecha: d.fecha, tipo: 'anulacion_gasto', concepto: t('porqueGasto.conceptoAnulacion', { codigo: d.codigo!, proveedor: d.clase === 'desplazamiento' ? (await empleadoDe(tx, c, d.empleadoId!)).nombre : nombreDe(d) }), compraId: id, apuntes: await alReves(tx, d.asientoId!) })
   await tx.update(documentosCompra).set({ estado: 'borrador', asientoId: null, confirmadoEn: null, cuentaProveedor: null, proveedor: null, actualizadoEn: new Date() }).where(eq(documentosCompra.id, id))
+  // Lo que ya se le ha devuelto no puede volver a tocarlo por su cuenta
+  if (soloMios && d.empleadoId && await saldoDe(tx, d.empleadoId) < 0n) throw new NoSePuede(t('compras.yaDevuelto'))
 })
 
 // ─── Pagos ───
@@ -182,10 +201,11 @@ const nombreDe = (d: Pick<Documento, 'proveedor'>) => d.proveedor?.razonSocial ?
 type Movimiento = { fecha: string; importe: bigint; medio: MedioCobro }
 
 /** Guarda un pago, o el dinero que devuelve el proveedor si el importe es negativo, con su asiento. */
-async function moverDinero(tx: Tx, c: Contexto, empresa: typeof empresas.$inferSelect, d: Pick<Documento, 'id' | 'codigo' | 'cuentaProveedor'>, quien: string, x: Movimiento) {
+async function moverDinero(tx: Tx, c: Contexto, empresa: typeof empresas.$inferSelect, d: Pick<Documento, 'id' | 'codigo' | 'cuentaProveedor'>, quien: string, x: Omit<Movimiento, 'medio'> & { medio: MedioPago }, empleado: typeof empleados.$inferSelect | null = null) {
+  const sale = x.medio === 'empleado' ? await cuentaDeEmpleado(tx, empresa, empleado!) : await cuentaGeneral(tx, empresa, raizMedio(x.medio))
   const asientoId = await crearAsiento(tx, c.empresaId, {
     fecha: x.fecha, tipo: (x.importe < 0n ? 'devolucion_gasto' : 'pago') satisfies TipoAsiento, concepto: t(x.importe < 0n ? 'porqueGasto.conceptoDevolucion' : 'porqueGasto.conceptoPago', { codigo: d.codigo!, proveedor: quien }), compraId: d.id,
-    apuntes: asientoPago(x.importe, { tesoreria: await cuentaGeneral(tx, empresa, raizMedio(x.medio)), proveedor: d.cuentaProveedor! }),
+    apuntes: asientoPago(x.importe, { tesoreria: sale, proveedor: d.cuentaProveedor! }),
   })
   await tx.insert(pagos).values({ empresaId: c.empresaId, documentoId: d.id, ...x, asientoId })
 }
@@ -281,7 +301,7 @@ type Cifras = 'base' | 'total' | 'pagado' | 'pendiente'
 export type FilaGasto = { id: string; clase: ClaseCompra; estado: 'borrador' | 'confirmado'; codigo: string | null; numero: string | null; fecha: string; vence: string | null; proveedor: string | null; contactoId: string | null } & Record<Cifras, bigint>
 
 const SITUACION = (s: SituacionCompra, dia: string) => ({
-  borrador: sql`estado = 'borrador'`, pagada: sql`estado = 'confirmado' and pendiente = 0`, vencida: sql`pendiente > 0 and vence < ${dia}`, a_favor: sql`pendiente < 0`,
+  borrador: sql`estado = 'borrador'`, pagada: sql`estado = 'confirmado' and pendiente = 0 and clase <> 'desplazamiento'`, en_cuenta: sql`estado = 'confirmado' and clase = 'desplazamiento'`, vencida: sql`pendiente > 0 and vence < ${dia}`, a_favor: sql`pendiente < 0`,
   parcial: sql`pendiente > 0 and pagado > 0 and (vence is null or vence >= ${dia})`, pendiente: sql`pendiente > 0 and pagado = 0 and (vence is null or vence >= ${dia})`,
 })[s]
 

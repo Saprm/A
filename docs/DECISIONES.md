@@ -110,3 +110,16 @@
 | 01/01/2027 | Un NIF mal leído en una foto solo se corrige si el resultado cumple su dígito de control, y queda marcado | Confundir un 8 con una B es lo más normal en un tique | Sí |
 | 01/01/2027 | Las facturas electrónicas en XML se leen enteras en el servidor. Se rechazan las que traen varias facturas, otra moneda o instrucciones incrustadas | Apartado 8.2. Son los casos que no se pueden apuntar como un solo gasto en euros | Sí |
 | 01/01/2027 | Un empleado que sube un documento que ya subió otra persona recibe el aviso, pero no puede abrir el gasto ajeno | Apartado 10 | Sí |
+| 02/01/2027 | Lo que paga un empleado de su bolsillo se le debe en la cuenta 465, con una subcuenta para cada persona | Lo eligió el usuario el 01/01/2027, antes que la 410 | Sí |
+| 02/01/2027 | Lo que adelanta un socio o administrador va a la 551, y lo que adelanta un autónomo en su propio negocio, a la 550 | Definiciones del Plan General de Contabilidad: el titular y los socios no son personal | Sí |
+| 02/01/2027 | Al confirmar un gasto pagado por una persona se hacen dos asientos: el del gasto, con su proveedor, y el pago, contra la cuenta de la persona | El proveedor queda a cero y la deuda pasa a quien ha puesto el dinero | Sí |
+| 02/01/2027 | El kilometraje y las dietas son un gasto sin proveedor ni IVA, en la cuenta 629, y no salen como pendientes de pago: se ven en «Por devolver» | La 629 incluye los gastos de viaje del personal. Se deben a una persona, no a un proveedor | Sí |
+| 02/01/2027 | El programa propone el límite que no tributa y avisa de lo que pasa de ahí, pero deja pagarlo | Pagar más es legal. El exceso tiene que ir en la nómina, y eso lo hace la gestoría hasta la fase 13 | Sí |
+| 02/01/2027 | No se confirma un desplazamiento sin día, lugar y motivo | Artículo 9 del Reglamento del IRPF: es la empresa quien tiene que demostrarlo | Sí |
+| 02/01/2027 | El hotel, los peajes y el aparcamiento se apuntan aparte, con su tique, como pagados por la persona | Hace falta su justificante, y pueden llevar IVA | Sí |
+| 02/01/2027 | La devolución de dinero es de la persona, no de cada gasto: se devuelve todo o una parte de lo que se le debe | Es lo que se hace: una transferencia por varios tiques | Sí |
+| 02/01/2027 | Un empleado solo puede apuntar a su nombre, ve lo que se le debe y no puede apuntar que se le ha devuelto. Si ya se le ha devuelto, tampoco puede reabrir el gasto | Apartado 10 de la especificación | Sí |
+| 02/01/2027 | Un gasto que se repite se prepara en borrador al entrar en el programa, con el importe del último confirmado y sin número | Apartado 6.6: nada se contabiliza sin confirmar. Si sube la cuota, basta con corregirla una vez | Sí |
+| 02/01/2027 | Al reanudar un gasto en pausa no se preparan los que tocaban durante la pausa | Se pausó porque no llegaban | Sí |
+| 02/01/2027 | Si llega la factura de un gasto que el programa ya había preparado, con 15 días de margen, avisa de que puede estar repetido | Es fácil escanearla sin acordarse del borrador | Sí |
+| 02/01/2027 | Repartir por porcentaje parte la base y el IVA, y el céntimo que sobre va a la parte mayor | Así el total no cambia | Sí |

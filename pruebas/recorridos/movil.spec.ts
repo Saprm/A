@@ -75,7 +75,7 @@ test('en el móvil basta un toque, aunque el servidor tarde', async ({ page: p }
   expect(await lugarDe()).toBe(lugar)
   await confirmar.tap()
   await expect(p.getByRole('button', { name: 'Confirmando…' })).toBeVisible({ timeout: 500 })
-  await expect(p.getByText(/^Gasto G.* confirmado/)).toBeVisible({ timeout: 20_000 })
+  await expect(p.locator('main').getByText(/^Gasto G.* confirmado/)).toBeVisible({ timeout: 20_000 })
   await expect(p.getByRole('link', { name: '62800000' })).toBeVisible()
   await p.getByRole('button', { name: 'Nuevo', exact: true }).tap()
   await abrir(p.getByRole('menuitem', { name: 'Gasto', exact: true }), /gastos\/nuevo$/, 'Nuevo gasto')

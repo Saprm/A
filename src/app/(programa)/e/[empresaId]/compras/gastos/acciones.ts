@@ -6,6 +6,11 @@ import { esquemaGasto, type EntradaGasto } from '@/modulos/compras/esquema'
 import type { FaltaGasto } from '@/modulos/compras/faltas'
 import { anularPago, confirmarGasto, crearProveedor, datosProveedor, guardarGasto, obtenerGasto, papeleraGasto, reabrirGasto, registrarPago, type ProveedorElegido } from '@/modulos/compras/servicio'
 import type { MotivoDuplicado } from '@/modulos/compras/tipos'
+import { esquemaDesplazamiento, type EntradaDesplazamiento } from '@/modulos/desplazamientos/esquema'
+import { guardarDesplazamiento } from '@/modulos/desplazamientos/servicio'
+import { fecha } from '@/modulos/dinero/fechas'
+import { esquemaRecurrente } from '@/modulos/recurrentes/esquema'
+import { generarRecurrentes, repetirGasto } from '@/modulos/recurrentes/servicio'
 import { esquemaContacto } from '@/modulos/contactos/esquema'
 import { euros } from '@/modulos/dinero/calculo'
 import { revisarNifContacto } from '@/modulos/nif/calculo'
@@ -23,6 +28,29 @@ const decir = (e: unknown): string => {
 }
 
 export type GastoGuardado = { id: string | null; errores: Record<string, string>; mensaje?: string; faltas: { cual: FaltaGasto; texto: string }[]; duplicados: { id: string; motivo: MotivoDuplicado; texto: string; /** De otra persona: no puede abrirlo. */ ajeno: boolean }[] }
+
+/** Kilómetros y dietas. Se guarda igual que un gasto. */
+export async function guardarViaje(empresaId: string, id: string | null, datos: EntradaDesplazamiento): Promise<GastoGuardado> {
+  const c = await seguir(empresaId), vacio: GastoGuardado = { id, faltas: [], duplicados: [], errores: {} }
+  const v = esquemaDesplazamiento.safeParse(datos)
+  if (!v.success) return { ...vacio, errores: Object.fromEntries(v.error.issues.map((i) => [i.path.join('.'), i.message])) }
+  try {
+    return aGuardado((await obtenerGasto(c, await guardarDesplazamiento(c, id && exigirId(id), v.data)))!)
+  } catch (e) {
+    return { ...vacio, mensaje: decir(e) }
+  }
+}
+
+export async function repetir(empresaId: string, id: string, ...[, datos]: Parameters<Accion>): ReturnType<Accion> {
+  const { contexto } = await exigirArea(empresaId, 'gastos', 'cambiar')
+  const r = await procesar(esquemaRecurrente, datos, async (v) => {
+    await repetirGasto(contexto, exigirId(id), v)
+    await generarRecurrentes(contexto)
+    return { ok: true, mensaje: t('recurrentes.hecho', { fecha: fecha(v.proxima) }) }
+  })
+  if (r.ok) revalidatePath('/', 'layout')
+  return r
+}
 
 /** Guarda mientras se escribe. No avisa a las demás pantallas: el editor lo hace al salir. */
 export async function guardar(empresaId: string, id: string | null, datos: EntradaGasto): Promise<GastoGuardado> {

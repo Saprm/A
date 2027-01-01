@@ -13,8 +13,8 @@ import { fechaHora, t, type ClaveTexto } from '@/textos'
 export const metadata = { title: t('ajustes.historial') }
 
 /** Identificadores internos: están guardados, pero a la persona no le dicen nada. */
-const OCULTOS = ['id', 'empresa_id', 'usuario_id', 'contacto_id', 'serie_id', 'documento_id', 'producto_id', 'asiento_id', 'asiento_anulacion_id', 'compra_id', 'creado_por']
-const IMPORTES = ['base', 'cuota_iva', 'cuota_retencion', 'total', 'importe', 'no_deducible', 'cuota']
+const OCULTOS = ['id', 'empresa_id', 'usuario_id', 'contacto_id', 'serie_id', 'documento_id', 'producto_id', 'asiento_id', 'asiento_anulacion_id', 'compra_id', 'creado_por', 'empleado_id', 'recurrente_id', 'modelo_id', 'reembolso_id']
+const IMPORTES = ['base', 'cuota_iva', 'cuota_retencion', 'total', 'importe', 'no_deducible', 'cuota', 'exceso']
 
 function valor(campo: string, v: unknown) {
   if (v === null || v === undefined || v === '') return <em className="text-suave">{t('historial.vacioValor')}</em>

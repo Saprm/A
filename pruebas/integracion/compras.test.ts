@@ -11,6 +11,8 @@ import { anularPago, buscarCuentasGasto, buscarProveedores, confirmarGasto, crea
 import { asientosDeDocumento, explicaciones, mayor } from '@/modulos/contabilidad/servicio'
 import { hoy, sumarDias } from '@/modulos/dinero/fechas'
 import { borrarEjemplo, crearEjemplo } from '@/modulos/ejemplo/servicio'
+import { listarEmpleados } from '@/modulos/empleados/servicio'
+import { generarRecurrentes, listarRecurrentes } from '@/modulos/recurrentes/servicio'
 import { crearEmpresa } from '@/modulos/empresas/servicio'
 import { SinPermiso } from '@/modulos/permisos/calculo'
 import { anadirMiembro, crearPropietario } from '@/modulos/usuarios/servicio'
@@ -24,7 +26,7 @@ type L = EntradaGasto['lineas'][number]
 const linea = (mas: Partial<L> = {}): L => ({ concepto: 'Cosa', cuenta: '62900000', base: '100', iva: 'iva21', cuota: '21', deduciblePct: '100', etiquetas: '', ...mas })
 let eva: string, c: Contexto, casero: string, n = 0
 const borrador = (mas: Partial<EntradaGasto> = {}, ctx = c) => guardarGasto(ctx, null, esquemaGasto.parse({
-  clase: 'factura', contactoId: casero, numero: `N-${++n}`, fecha: HOY, vence: HOY, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: '', total: '121', pagadoMedio: null, pagadoFecha: null, noDuplicado: true, notas: '', lineas: [linea()], ...mas,
+  clase: 'factura', contactoId: casero, numero: `N-${++n}`, fecha: HOY, vence: HOY, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: '', total: '121', pagadoMedio: null, empleadoId: null, pagadoFecha: null, noDuplicado: true, notas: '', lineas: [linea()], ...mas,
 } satisfies EntradaGasto))
 const confirmado = async (mas: Partial<EntradaGasto> = {}) => { const id = await borrador(mas); await confirmarGasto(c, id); return id }
 const apuntes = async (id: string) => (await asientosDeDocumento(c, id)).map((a) => [a.tipo, ...a.apuntes.map((x) => `${x.cuenta} ${x.debe ? 'D' : 'H'} ${x.debe || x.haber}`)])
@@ -123,7 +125,7 @@ describe('lo que no deja confirmar', () => {
     expect((await obtenerGasto(c, importe))!.duplicados.map((x) => x.motivo)).toEqual(['importe'])
     await expect(confirmarGasto(c, importe)).rejects.toThrow('repetido')
     await papeleraGasto(c, igual, true)
-    await guardarGasto(c, importe, esquemaGasto.parse({ clase: 'factura', contactoId: k, numero: 'OTRA', fecha: AYER, vence: null, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: '', total: '121', pagadoMedio: null, pagadoFecha: null, noDuplicado: true, notas: '', lineas: [linea()] }))
+    await guardarGasto(c, importe, esquemaGasto.parse({ clase: 'factura', contactoId: k, numero: 'OTRA', fecha: AYER, vence: null, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: '', total: '121', pagadoMedio: null, empleadoId: null, pagadoFecha: null, noDuplicado: true, notas: '', lineas: [linea()] }))
     expect((await confirmarGasto(c, importe)).codigo).toMatch(/^G/)
   })
 
@@ -228,11 +230,18 @@ describe('permisos, listado y separación', () => {
     expect((await listarGastos(m, { q: 'grande', orden: 'proveedor' })).cuantos).toBe(20000)
     await resumenGastos(m)
     expect(performance.now() - antes).toBeLessThan(1000)
+    // Abrir uno busca entre todos si está repetido
+    const id = await borrador({ contactoId: k, numero: '1-9.999', noDuplicado: false }, m), luego = performance.now()
+    expect((await obtenerGasto(m, id))!.duplicados[0]).toMatchObject({ numero: '19999', motivo: 'numero' })
+    await listarEmpleados(m)
+    await generarRecurrentes(m)
+    await listarRecurrentes(m)
+    expect(performance.now() - luego).toBeLessThan(1000)
   })
 
   it('la empresa de ejemplo trae gastos cuadrados y se borra entera', async () => {
     const empresaId = await crearEjemplo({ usuarioId: eva, origen: 'web' }), m: Contexto = { ...c, empresaId }
-    expect(await resumenGastos(m)).toMatchObject({ hay: 9, porConfirmar: 1 })
+    expect(await resumenGastos(m)).toMatchObject({ hay: 11, porConfirmar: 1 })
     await borrarEjemplo(m)
     expect(await bd().select().from(contactos).where(eq(contactos.empresaId, empresaId))).toEqual([])
   })

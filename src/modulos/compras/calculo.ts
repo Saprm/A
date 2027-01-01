@@ -1,6 +1,6 @@
 import { aCentimos, aEuros, D, redondear, sumar, type Numero } from '@/modulos/dinero/calculo'
 import { hoy } from '@/modulos/dinero/fechas'
-import type { Regimen, SituacionCompra } from './tipos'
+import type { ClaseCompra, Regimen, SituacionCompra } from './tipos'
 
 export type LineaImporte = { base: bigint; cuota: bigint; deduciblePct: Numero }
 export type ResumenCompra = { base: bigint; cuotaIva: bigint; /** IVA que no se recupera: aumenta el gasto. */ noDeducible: bigint; deducible: bigint; /** Lo que debería poner la factura. */ total: bigint }
@@ -29,8 +29,10 @@ export const principal = <L extends { base: bigint }>(lineas: L[]): L | undefine
 /** Un IVA que no sale de multiplicar la base por su porcentaje, con margen para los redondeos del proveedor. */
 export const cuotaRara = (l: { base: bigint; cuota: bigint; ivaPct: Numero }) => abs(l.cuota - cuotaDe(l.base, l.ivaPct)) > 5n
 
-export function situacionCompra(d: { estado: 'borrador' | 'confirmado'; total: bigint; pagado: bigint; vence: string | null }, dia = hoy()): SituacionCompra {
+/** Un desplazamiento no se debe a un proveedor: queda en la cuenta de su persona. */
+export function situacionCompra(d: { clase: ClaseCompra;  estado: 'borrador' | 'confirmado'; total: bigint; pagado: bigint; vence: string | null }, dia = hoy()): SituacionCompra {
   if (d.estado === 'borrador') return 'borrador'
+  if (d.clase === 'desplazamiento') return 'en_cuenta'
   const queda = d.total - d.pagado
   if (queda === 0n) return 'pagada'
   if (queda < 0n) return 'a_favor'

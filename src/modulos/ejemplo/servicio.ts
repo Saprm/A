@@ -2,6 +2,11 @@ import { sql } from 'drizzle-orm'
 import type { Contexto, ContextoUsuario } from '@/db/conexion'
 import { esquemaGasto, type EntradaGasto } from '@/modulos/compras/esquema'
 import { confirmarGasto, guardarGasto } from '@/modulos/compras/servicio'
+import { esquemaDesplazamiento } from '@/modulos/desplazamientos/esquema'
+import { guardarDesplazamiento } from '@/modulos/desplazamientos/servicio'
+import { guardarEmpleado } from '@/modulos/empleados/servicio'
+import { cuotaDesde } from '@/modulos/previos/tipos'
+import { repetirGasto } from '@/modulos/recurrentes/servicio'
 import { borrarDocumentos } from '@/modulos/escaner/servicio'
 import { crearContacto } from '@/modulos/contactos/servicio'
 import type { DatosContacto } from '@/modulos/contactos/esquema'
@@ -64,7 +69,7 @@ const PROVEEDORES = [
 ] as const
 
 /** Importes en euros, como se escriben. `hace` y `vence`, en días. */
-type GastoEjemplo = { hace: number; proveedor: number | null; numero?: string; cuenta: string; base: string; iva: string; cuota: string; total: string; vence?: number; retencion?: string; deducible?: string; concepto?: string; pagado?: 'banco' | 'caja'; mas?: Partial<Pick<EntradaGasto, 'clase' | 'conDatos' | 'regimen'>>; borrador?: boolean }
+type GastoEjemplo = { hace: number; proveedor: number | null; numero?: string; cuenta: string; base: string; iva: string; cuota: string; total: string; vence?: number; retencion?: string; deducible?: string; concepto?: string; pagado?: 'banco' | 'caja' | 'empleado'; repite?: boolean; mas?: Partial<Pick<EntradaGasto, 'clase' | 'conDatos' | 'regimen'>>; borrador?: boolean }
 const alquiler = (hace: number, n: number, pagado?: 'banco'): GastoEjemplo => ({ hace, proveedor: 0, numero: `AL-${n}`, cuenta: '62100000', concepto: 'Alquiler de la tienda', base: '800', iva: 'iva21', cuota: '168', retencion: '152', total: '816', pagado })
 const GASTOS: GastoEjemplo[] = [
   alquiler(62, 1, 'banco'), alquiler(32, 2, 'banco'),
@@ -73,7 +78,8 @@ const GASTOS: GastoEjemplo[] = [
   { hace: 20, proveedor: 3, numero: '514', cuenta: '62200000', concepto: 'Revisión de la furgoneta', base: '180', iva: 'iva21', cuota: '37,80', total: '217,80', deducible: '50', pagado: 'banco' },
   { hace: 12, proveedor: 4, numero: 'R-2210', cuenta: '21300000', concepto: 'Tostadora', base: '2400', iva: 'iva21', cuota: '', total: '2400', vence: 30, mas: { regimen: 'intracomunitaria' } },
   { hace: 6, proveedor: null, cuenta: '62900000', concepto: 'Papelería', base: '18,40', iva: 'exenta20', cuota: '', total: '18,40', pagado: 'caja', mas: { clase: 'tique', conDatos: false } },
-  alquiler(2, 3),
+  { hace: 4, proveedor: null, cuenta: '62900000', concepto: 'Bolsas de papel', base: '24,60', iva: 'exenta20', cuota: '', total: '24,60', pagado: 'empleado', mas: { clase: 'tique', conDatos: false } },
+  { ...alquiler(2, 3), repite: true },
   { hace: 1, proveedor: 2, numero: 'E-90417', cuenta: '62800000', concepto: 'Luz de la tienda', base: '138,75', iva: 'iva21', cuota: '29,14', total: '167,89', vence: 15, borrador: true },
 ]
 
@@ -158,14 +164,22 @@ export async function crearEjemplo(u: ContextoUsuario): Promise<string> {
   for (const { dias, etiquetas, ...x } of PROVEEDORES) {
     proveedores.push(await crearContacto(c, { pais: 'ES', recargo: false, ...x, etiquetas: [...etiquetas], diasVencimiento: dias, esCliente: false, esProveedor: true, nombreComercial: null, email: null, telefono: null, formaPago: 'transferencia', iban: null, retencion: null, notas: null, tarifaId: null } satisfies DatosContacto))
   }
+  const lucia = await guardarEmpleado(c, null, { nombre: 'Lucía Prieto', tipo: 'empleado' })
   for (const g of GASTOS) {
     const fecha = sumarDias(dia, -g.hace)
     const id = await guardarGasto(c, null, esquemaGasto.parse({
       clase: 'factura', contactoId: g.proveedor === null ? null : proveedores[g.proveedor]!, numero: g.numero ?? '', fecha, vence: g.mas?.clase === 'tique' ? null : sumarDias(fecha, g.vence ?? 5), regimen: 'nacional', conDatos: true, retencion: g.retencion ? 'irpf19' : null, cuotaRetencion: g.retencion ?? '',
-      total: g.total, pagadoMedio: g.pagado ?? null, pagadoFecha: g.pagado ? fecha : null, noDuplicado: false, notas: '', lineas: [{ concepto: g.concepto ?? '', cuenta: g.cuenta, base: g.base, iva: g.iva, cuota: g.cuota, deduciblePct: g.deducible ?? '100', etiquetas: '' }], ...g.mas,
+      total: g.total, pagadoMedio: g.pagado ?? null, pagadoFecha: g.pagado ? fecha : null, empleadoId: g.pagado === 'empleado' ? lucia : null, noDuplicado: false, notas: '', lineas: [{ concepto: g.concepto ?? '', cuenta: g.cuenta, base: g.base, iva: g.iva, cuota: g.cuota, deduciblePct: g.deducible ?? '100', etiquetas: '' }], ...g.mas,
     } satisfies EntradaGasto))
     if (!g.borrador) await confirmarGasto(c, id)
+    if (g.repite) { const proxima = cuotaDesde(fecha, 1, sumarDias(dia, 1)); await repetirGasto(c, id, { cadaMeses: 1, proxima, hasta: null }) }
   }
+  await confirmarGasto(c, await guardarDesplazamiento(c, null, esquemaDesplazamiento.parse({
+    empleadoId: lucia, noDuplicado: false, notas: '', tramos: [
+      { tipo: 'km', fecha: sumarDias(dia, -3), lugar: 'Ida y vuelta al tostadero', motivo: 'Recoger un pedido', cantidad: '84', precio: '0,26', noche: false, extranjero: false },
+      { tipo: 'dieta', fecha: sumarDias(dia, -3), lugar: 'Tostadero', motivo: 'Recoger un pedido', cantidad: '1', precio: '18', noche: false, extranjero: false },
+    ],
+  })))
   return empresaId
 }
 

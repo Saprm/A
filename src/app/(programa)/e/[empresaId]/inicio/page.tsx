@@ -13,6 +13,7 @@ import { porRecordar } from '@/modulos/envios/servicio'
 import { resumenGastos } from '@/modulos/compras/servicio'
 import { puedeGastos, puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
 import { contratosPorRenovar, generarCuotas } from '@/modulos/previos/servicio'
+import { generarRecurrentes } from '@/modulos/recurrentes/servicio'
 import { exigirEmpresa } from '@/modulos/sesion/servicio'
 import { listarMiembros } from '@/modulos/usuarios/servicio'
 import { resumenInicio } from '@/modulos/ventas/servicio'
@@ -29,6 +30,7 @@ export default async function Inicio({ params }: { params: Promise<{ empresaId: 
   const administra = puedeTodo(rol, 'ajustes')
   const verCopias = !!usuario.esPropietario && !entorno.demostracion
   if (puedeTodo(rol, 'ventas')) await generarCuotas(contexto)
+  if (puedeTodo(rol, 'gastos')) await generarRecurrentes(contexto)
   const [personas, resumen, avisos, copias, renovar, recordar, compras] = await Promise.all([
     administra ? listarMiembros(contexto) : null,
     puedeVer(rol, 'ventas') ? resumenInicio(contexto) : null,

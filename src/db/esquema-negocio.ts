@@ -8,7 +8,7 @@ import { TIPOS_CAMPO, type Entrega } from '../modulos/contactos/tipos'
 import { CANALES, CLASES_ENVIO } from '../modulos/envios/tipos'
 import { AVANCES, CLASES_PREVIO, ESTADOS_PREVIO } from '../modulos/previos/tipos'
 import { MODOS_LECTURA, TIPOS_ARCHIVO, type Duda, type ProveedorLeido } from '../modulos/escaner/tipos'
-import { CLASES_COMPRA, REGIMENES } from '../modulos/compras/tipos'
+import { CADENCIAS, CLASES_COMPRA, MEDIOS_PAGO, TIPOS_EMPLEADO, TIPOS_TRAMO, REGIMENES } from '../modulos/compras/tipos'
 import { empresas, usuarios } from './esquema'
 
 const lista = (valores: readonly string[]) => sql.raw(valores.map((v) => `'${v}'`).join(', '))
@@ -236,7 +236,7 @@ export const contadores = pgTable('contadores', {
   ultimo: integer('ultimo').notNull(),
 }, (t) => [primaryKey({ columns: [t.empresaId, t.clave, t.anio] })])
 
-export const TIPOS_ASIENTO = ['factura_emitida', 'cobro', 'anulacion_cobro', 'rectificativa', 'devolucion', 'gasto', 'anulacion_gasto', 'pago', 'anulacion_pago', 'devolucion_gasto'] as const
+export const TIPOS_ASIENTO = ['factura_emitida', 'cobro', 'anulacion_cobro', 'rectificativa', 'devolucion', 'gasto', 'anulacion_gasto', 'pago', 'anulacion_pago', 'devolucion_gasto', 'reembolso', 'anulacion_reembolso'] as const
 export type TipoAsiento = (typeof TIPOS_ASIENTO)[number]
 
 export const asientos = pgTable('asientos', {
@@ -247,9 +247,10 @@ export const asientos = pgTable('asientos', {
   fecha: date('fecha').notNull(),
   tipo: text('tipo', { enum: TIPOS_ASIENTO }).notNull(),
   concepto: text('concepto').notNull(),
-  /** De qué nace: una venta o una compra. */
+  /** De qué nace: una venta, una compra o lo que se devuelve a una persona. */
   documentoId: uuid('documento_id'),
   compraId: uuid('compra_id'),
+  reembolsoId: uuid('reembolso_id'),
   creadoEn: creadoEn(),
 }, (t) => [
   unique('asientos_de_empresa').on(t.empresaId, t.id),
@@ -258,7 +259,7 @@ export const asientos = pgTable('asientos', {
   foreignKey({ name: 'asientos_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
   foreignKey({ name: 'asientos_compra', columns: [t.empresaId, t.compraId], foreignColumns: [documentosCompra.empresaId, documentosCompra.id] }),
   index('asientos_de_compra').on(t.compraId),
-  check('asientos_origen', sql`num_nonnulls(${t.documentoId}, ${t.compraId}) = 1`),
+  check('asientos_origen', sql`num_nonnulls(${t.documentoId}, ${t.compraId}, ${t.reembolsoId}) = 1`),
   check('asientos_tipo', sql`${t.tipo} in (${lista(TIPOS_ASIENTO)})`),
   check('asientos_ejercicio', sql`${t.ejercicio} = extract(year from ${t.fecha})`),
 ])
@@ -532,7 +533,50 @@ export const cobros = pgTable('cobros', {
 
 // ─── Compras ───
 
-/** Gastos: facturas de proveedores y tiques. En borrador hasta que la persona los confirma. */
+/** Personas de la empresa que adelantan dinero o viajan. La fase 8 añade aquí sus contratos. */
+export const empleados = pgTable('empleados', {
+  id: id(),
+  empresaId: empresaId(),
+  nombre: text('nombre').notNull(),
+  tipo: text('tipo', { enum: TIPOS_EMPLEADO }).notNull().default('empleado'),
+  /** Si también entra en el programa. Así apunta sus propios gastos. */
+  usuarioId: text('usuario_id').references(() => usuarios.id),
+  /** La subcuenta donde queda lo que se le debe. Se crea la primera vez y ya no cambia. */
+  cuenta: text('cuenta'),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+  eliminadoEn: eliminadoEn(),
+}, (t) => [
+  unique('empleados_de_empresa').on(t.empresaId, t.id),
+  unique('empleados_usuario').on(t.empresaId, t.usuarioId),
+  unique('empleados_cuenta').on(t.empresaId, t.cuenta),
+  foreignKey({ name: 'empleados_cuenta_fk', columns: [t.empresaId, t.cuenta], foreignColumns: [cuentas.empresaId, cuentas.codigo] }),
+  check('empleados_tipo', sql`${t.tipo} in (${lista(TIPOS_EMPLEADO)})`),
+])
+
+/** Un gasto que se repite. Cada vez se copia el último confirmado, así que corregir uno corrige los siguientes. */
+export const gastosRecurrentes = pgTable('gastos_recurrentes', {
+  id: id(),
+  empresaId: empresaId(),
+  /** El gasto del que nace. */
+  modeloId: uuid('modelo_id').notNull(),
+  cadaMeses: integer('cada_meses').notNull(),
+  inicio: date('inicio').notNull(),
+  /** Fecha del siguiente. Vacía si no quedan más. */
+  proxima: date('proxima'),
+  hasta: date('hasta'),
+  pausado: boolean('pausado').notNull().default(false),
+  creadoPor: text('creado_por').notNull().references(() => usuarios.id),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+  eliminadoEn: eliminadoEn(),
+}, (t) => [
+  unique('recurrentes_de_empresa').on(t.empresaId, t.id),
+  index('recurrentes_proxima').on(t.empresaId, t.proxima),
+  check('recurrentes_cadencia', sql`${t.cadaMeses} in (${sql.raw(CADENCIAS.join(', '))})`),
+])
+
+/** Gastos: facturas de proveedores, tiques y desplazamientos. En borrador hasta que la persona los confirma. */
 export const documentosCompra = pgTable('documentos_compra', {
   id: id(),
   empresaId: empresaId(),
@@ -558,8 +602,12 @@ export const documentosCompra = pgTable('documentos_compra', {
   /** El que pone el documento. Para confirmar tiene que coincidir con la suma. */
   total: centimos('total').notNull().default(sql`0`),
   /** Si ya estaba pagado al apuntarlo: el pago se registra al confirmar. */
-  pagadoMedio: text('pagado_medio', { enum: MEDIOS_COBRO }),
+  pagadoMedio: text('pagado_medio', { enum: MEDIOS_PAGO }),
   pagadoFecha: date('pagado_fecha'),
+  /** Quien lo ha pagado de su bolsillo o a quien se le deben los kilómetros y las dietas. */
+  empleadoId: uuid('empleado_id'),
+  /** Lo ha preparado el programa porque se repite. */
+  recurrenteId: uuid('recurrente_id'),
   /** La persona ha visto el aviso de posible duplicado y ha dicho que no lo es. */
   noDuplicado: boolean('no_duplicado').notNull().default(false),
   notas: text('notas'),
@@ -580,7 +628,14 @@ export const documentosCompra = pgTable('documentos_compra', {
   foreignKey({ name: 'compras_contacto_fk', columns: [t.empresaId, t.contactoId], foreignColumns: [contactos.empresaId, contactos.id] }),
   foreignKey({ name: 'compras_cuenta_fk', columns: [t.empresaId, t.cuentaProveedor], foreignColumns: [cuentas.empresaId, cuentas.codigo] }),
   check('compras_clase', sql`${t.clase} in (${lista(CLASES_COMPRA)}) and ${t.regimen} in (${lista(REGIMENES)})`),
-  check('compras_medio', sql`${t.pagadoMedio} in (${lista(MEDIOS_COBRO)}) and (${t.pagadoMedio} is null) = (${t.pagadoFecha} is null)`),
+  check('compras_medio', sql`${t.pagadoMedio} in (${lista(MEDIOS_PAGO)}) and (${t.pagadoMedio} is null) = (${t.pagadoFecha} is null)`),
+  index('compras_empleado').on(t.empresaId, t.empleadoId),
+  index('compras_recurrente').on(t.recurrenteId),
+  foreignKey({ name: 'compras_empleado_fk', columns: [t.empresaId, t.empleadoId], foreignColumns: [empleados.empresaId, empleados.id] }),
+  foreignKey({ name: 'compras_recurrente_fk', columns: [t.empresaId, t.recurrenteId], foreignColumns: [gastosRecurrentes.empresaId, gastosRecurrentes.id] }),
+  // Se debe a una persona si lo ha adelantado ella o si es su desplazamiento
+  check('compras_de_empleado', sql`case when ${t.clase} = 'desplazamiento' then ${t.pagadoMedio} is null and ${t.contactoId} is null and (${t.estado} = 'borrador' or ${t.empleadoId} is not null)
+    else ${t.empleadoId} is null or ${t.pagadoMedio} = 'empleado' end and (${t.estado} = 'borrador' or ${t.pagadoMedio} is distinct from 'empleado' or ${t.empleadoId} is not null)`),
   check('compras_estado', sql`case ${t.estado} when 'confirmado'
     then num_nulls(${t.codigo}, ${t.cuentaProveedor}, ${t.asientoId}, ${t.confirmadoEn}) = 0 and ${t.eliminadoEn} is null and ${t.total} <> 0
       and ${t.total} = ${t.base} + case when ${t.regimen} = 'nacional' then ${t.cuotaIva} else 0 end - ${t.cuotaRetencion}
@@ -638,7 +693,7 @@ export const pagos = pgTable('pagos', {
   documentoId: uuid('documento_id').notNull(),
   fecha: date('fecha').notNull(),
   importe: centimos('importe').notNull(),
-  medio: text('medio', { enum: MEDIOS_COBRO }).notNull(),
+  medio: text('medio', { enum: MEDIOS_PAGO }).notNull(),
   asientoId: uuid('asiento_id').notNull(),
   anuladoEn: momento('anulado_en'),
   asientoAnulacionId: uuid('asiento_anulacion_id'),
@@ -651,8 +706,56 @@ export const pagos = pgTable('pagos', {
   foreignKey({ name: 'pagos_asiento_anulacion', columns: [t.empresaId, t.asientoAnulacionId], foreignColumns: [asientos.empresaId, asientos.id] }),
   // Negativo: dinero que devuelve el proveedor
   check('pagos_importe', sql`${t.importe} <> 0`),
-  check('pagos_medio', sql`${t.medio} in (${lista(MEDIOS_COBRO)})`),
+  check('pagos_medio', sql`${t.medio} in (${lista(MEDIOS_PAGO)})`),
   check('pagos_anulado', sql`(${t.anuladoEn} is null) = (${t.asientoAnulacionId} is null)`),
+])
+
+/** Kilómetros y dietas de un desplazamiento, con lo que pide el artículo 9 del Reglamento del IRPF: día, lugar y motivo. */
+export const tramos = pgTable('tramos', {
+  id: id(),
+  empresaId: empresaId(),
+  documentoId: uuid('documento_id').notNull(),
+  orden: integer('orden').notNull(),
+  tipo: text('tipo', { enum: TIPOS_TRAMO }).notNull(),
+  fecha: date('fecha').notNull(),
+  lugar: text('lugar').notNull(),
+  motivo: text('motivo').notNull(),
+  /** Kilómetros o días. */
+  cantidad: decimal('cantidad').notNull(),
+  /** Euros por kilómetro o por día. */
+  precio: decimal('precio').notNull(),
+  noche: boolean('noche').notNull().default(false),
+  extranjero: boolean('extranjero').notNull().default(false),
+  importe: centimos('importe').notNull(),
+  /** Parte que pasa del límite exento y tributa en la nómina de la persona. */
+  exceso: centimos('exceso').notNull().default(sql`0`),
+}, (t) => [
+  index('tramos_documento').on(t.documentoId),
+  foreignKey({ name: 'tramos_de_compra', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosCompra.empresaId, documentosCompra.id] }),
+  check('tramos_tipo', sql`${t.tipo} in (${lista(TIPOS_TRAMO)}) and ${t.exceso} between 0 and ${t.importe}`),
+])
+
+/** Dinero que la empresa devuelve a una persona por lo que ha adelantado. */
+export const reembolsos = pgTable('reembolsos', {
+  id: id(),
+  empresaId: empresaId(),
+  empleadoId: uuid('empleado_id').notNull(),
+  fecha: date('fecha').notNull(),
+  importe: centimos('importe').notNull(),
+  medio: text('medio', { enum: MEDIOS_COBRO }).notNull(),
+  asientoId: uuid('asiento_id').notNull(),
+  anuladoEn: momento('anulado_en'),
+  asientoAnulacionId: uuid('asiento_anulacion_id'),
+  creadoEn: creadoEn(),
+}, (t) => [
+  unique('reembolsos_de_empresa').on(t.empresaId, t.id),
+  index('reembolsos_empleado').on(t.empresaId, t.empleadoId),
+  foreignKey({ name: 'reembolsos_de_empleado', columns: [t.empresaId, t.empleadoId], foreignColumns: [empleados.empresaId, empleados.id] }),
+  foreignKey({ name: 'reembolsos_asiento', columns: [t.empresaId, t.asientoId], foreignColumns: [asientos.empresaId, asientos.id] }),
+  foreignKey({ name: 'reembolsos_asiento_anulacion', columns: [t.empresaId, t.asientoAnulacionId], foreignColumns: [asientos.empresaId, asientos.id] }),
+  check('reembolsos_importe', sql`${t.importe} > 0`),
+  check('reembolsos_medio', sql`${t.medio} in (${lista(MEDIOS_COBRO)})`),
+  check('reembolsos_anulado', sql`(${t.anuladoEn} is null) = (${t.asientoAnulacionId} is null)`),
 ])
 
 // ─── Registros de facturación (Orden HAC/1177/2024). Preparado, sin enviar nada ───

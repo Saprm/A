@@ -16,6 +16,10 @@ import { crearEmpresa, editarEmpresa, obtenerEmpresa } from '@/modulos/empresas/
 import { listarHistorial } from '@/modulos/historial/servicio'
 import { listarCuentas } from '@/modulos/contabilidad/servicio'
 import { crearEjemplo } from '@/modulos/ejemplo/servicio'
+import { listarGastos } from '@/modulos/compras/servicio'
+import { listarEmpleados } from '@/modulos/empleados/servicio'
+import { abrirDocumento, subirDocumento } from '@/modulos/escaner/servicio'
+import { listarRecurrentes } from '@/modulos/recurrentes/servicio'
 import { comprobarCadena } from '@/modulos/facturacion/servicio'
 import { pdfFactura } from '@/modulos/ventas/pdf'
 import { listarFacturas, obtenerFactura } from '@/modulos/ventas/servicio'
@@ -108,18 +112,23 @@ it('restaura datos, archivos, historial y secreto, y conserva lo que había', as
   expect((await fs.readdir(carpetaCopias())).some((f) => f.includes('antes_de_restaurar'))).toBe(true)
 })
 
-it('restaura facturas, cobros, asientos, registros y PDF', async () => {
+it('restaura facturas, cobros, asientos, registros, PDF, gastos y sus documentos', async () => {
   const e = { ...c, empresaId: await crearEjemplo({ usuarioId: c.usuarioId, origen: 'web' }) }
-  const foto = async () => ({ facturas: await listarFacturas(e, {}), cuentas: await listarCuentas(e, {}) })
+  const foto = async () => ({ facturas: await listarFacturas(e, {}), gastos: await listarGastos(e, {}), personas: await listarEmpleados(e), recurrentes: await listarRecurrentes(e), cuentas: await listarCuentas(e, {}) })
+  const contenido = Buffer.from('%PDF-1.7 documento inventado'), subido = (await subirDocumento(e, 'luz.pdf', contenido)).id
   const antes = await foto()
+  expect([antes.gastos.cuantos, antes.personas.length, antes.recurrentes.length]).toEqual([12, 1, 1])
   const id = antes.facturas.filas.find((f) => f.codigo)!.id
   const pdf = await pdfFactura((await obtenerFactura(e, id))!)
   const ruta = path.join(entorno.datos, 'archivos/facturas', e.empresaId, `${id}.pdf`)
   const copia = await hacerCopia('manual')
   await fs.rm(ruta)
+  await fs.rm(path.join(entorno.datos, 'archivos/gastos', e.empresaId), { recursive: true })
+  expect(await abrirDocumento(e, subido)).toBeNull()
   await restaurar(copia.ruta)
   expect(await foto()).toEqual(antes)
   expect((await fs.readFile(ruta)).equals(pdf)).toBe(true)
+  expect((await abrirDocumento(e, subido))!.contenido.equals(contenido)).toBe(true)
   expect(await comprobarCadena(e)).toMatchObject({ bien: true, registros: 16 })
   const suma = antes.cuentas.reduce((n, x) => n + x.debe - x.haber, 0n)
   expect(suma).toBe(0n)

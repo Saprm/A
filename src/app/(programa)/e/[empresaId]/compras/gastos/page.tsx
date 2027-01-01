@@ -1,4 +1,4 @@
-import { Download, Plus, Receipt, ReceiptText, ScanLine } from 'lucide-react'
+import { Car, Download, Plus, Receipt, ReceiptText, ScanLine } from 'lucide-react'
 import Link from '@/componentes/enlace'
 import { Fechas, Filtros, Selector } from '@/componentes/filtros'
 import { celda, conFiltros, leerPagina, Paginas, Th, Vacio, type Parametros } from '@/componentes/listado'
@@ -10,6 +10,7 @@ import { listarGastos, listarPapeleraGastos, ORDENES, POR_PAGINA } from '@/modul
 import { CLASES_COMPRA, SITUACIONES_COMPRA } from '@/modulos/compras/tipos'
 import { euros } from '@/modulos/dinero/calculo'
 import { esFecha, fecha, hoy } from '@/modulos/dinero/fechas'
+import { generarRecurrentes } from '@/modulos/recurrentes/servicio'
 import { exigirGastos } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
 import { RecuperarGasto } from './controles'
@@ -19,7 +20,8 @@ export const metadata = { title: t('compras.gastos') }
 export default async function Gastos({ params, searchParams }: { params: Promise<{ empresaId: string }>; searchParams: Promise<Parametros> }) {
   const { empresaId } = await params
   const p = await searchParams
-  const { contexto, cambia } = await exigirGastos(empresaId)
+  const { contexto, cambia, todo } = await exigirGastos(empresaId)
+  if (todo) await generarRecurrentes(contexto)
   const base = `/e/${empresaId}/compras/gastos`, dia = hoy()
   if (p.papelera === 'si') {
     const filas = await listarPapeleraGastos(contexto)
@@ -39,14 +41,15 @@ export default async function Gastos({ params, searchParams }: { params: Promise
   }
   const { filas, cuantos, total, pendiente } = await listarGastos(contexto, { ...f, pagina: leerPagina(p) })
   const tique = cambia && <Link href={`${base}/nuevo?tipo=tique`} className={estiloBoton()}><ReceiptText size={16} aria-hidden />{t('compras.nuevoTique')}</Link>
+  const viaje = cambia && <Link href={`${base}/nuevo?tipo=desplazamiento`} className={estiloBoton()}><Car size={16} aria-hidden />{t('menu.nuevoDesplazamiento')}</Link>
   const nuevo = cambia && <Link href={`${base}/nuevo`} className={estiloBoton({ tono: 'principal' })}><Plus size={16} aria-hidden />{t('compras.nuevo')}</Link>
   const escanear = cambia && <Link href={`/e/${empresaId}/compras/escaner`} className={estiloBoton()}><ScanLine size={16} aria-hidden />{t('menu.escanear')}</Link>
   const filtrado = !!(f.q || f.situacion || f.clase || f.desde || f.hasta), vacio = !cuantos && !filtrado
   const orden = (campo: string, nombre: string) => ({ p, campo, nombre })
   return (
     <div className="entrada flex flex-col gap-5">
-      <Titulo titulo={t('compras.gastos')} texto={t('compras.texto')} ayuda={t('compras.ayuda')}>{!vacio && <>{tique}{nuevo}</>}</Titulo>
-      {vacio ? <Vacio Icono={Receipt} titulo={t('compras.vacio')} texto={t('compras.vacioTexto')}>{nuevo}{tique}{escanear}</Vacio> : (
+      <Titulo titulo={t('compras.gastos')} texto={t('compras.texto')} ayuda={t('compras.ayuda')}>{!vacio && <>{viaje}{tique}{nuevo}</>}</Titulo>
+      {vacio ? <Vacio Icono={Receipt} titulo={t('compras.vacio')} texto={t('compras.vacioTexto')}>{nuevo}{tique}{escanear}{viaje}</Vacio> : (
         <Panel>
           <Filtros q={p.q} buscar={t('comun.buscar')} conservar={{ orden: p.orden, sentido: p.sentido }}>
             <Selector nombre="clase" etiqueta={t('ventas.clase')} valor={f.clase} opciones={[['', t('comun.todos')], ...CLASES_COMPRA.map((c): [string, string] => [c, t(`clasesCompra.${c}`)])]} />
@@ -66,7 +69,7 @@ export default async function Gastos({ params, searchParams }: { params: Promise
                 const s = situacionCompra(x, dia)
                 return (
                   <tr key={x.id} className="relative transition-colors duration-150 hover:bg-tinte/60">
-                    <td className={celda}><Link href={`${base}/${x.id}`} className="font-medium break-words after:absolute after:inset-0">{x.proveedor ?? t('compras.sinProveedor')}</Link>{x.numero && <span className="block text-sm break-all text-suave">{x.numero}</span>}<span className="block text-sm text-suave sm:hidden">{fecha(x.fecha)}</span></td>
+                    <td className={celda}><Link href={`${base}/${x.id}`} className="font-medium break-words after:absolute after:inset-0">{x.proveedor ?? t('compras.sinProveedor')}</Link>{x.clase === 'desplazamiento' && <span className="block text-sm text-suave">{t('clasesCompra.desplazamiento')}</span>}{x.numero && <span className="block text-sm break-all text-suave">{x.numero}</span>}<span className="block text-sm text-suave sm:hidden">{fecha(x.fecha)}</span></td>
                     <td className={cx(celda, 'hidden whitespace-nowrap lg:table-cell')}>{x.codigo}</td><td className={cx(celda, 'hidden whitespace-nowrap sm:table-cell')}>{fecha(x.fecha)}</td>
                     <td className={cx(celda, 'hidden md:table-cell')}><EstadoCompra s={s} /></td><td className={cx(celda, 'hidden whitespace-nowrap lg:table-cell')}>{x.pendiente > 0n && x.vence && fecha(x.vence)}</td>
                     <td className={cx(celda, 'text-right whitespace-nowrap')}>{euros(x.total)}<span className="mt-1 block md:hidden"><EstadoCompra s={s} /></span></td><td className={cx(celda, 'hidden text-right whitespace-nowrap md:table-cell', !x.pendiente && 'text-suave')}>{x.estado === 'confirmado' && euros(x.pendiente)}</td>

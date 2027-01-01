@@ -2,7 +2,7 @@
 
 Programa web de gestión y contabilidad para empresas españolas. Todo lo decidido está en `docs/ESPECIFICACION.md`: **léelo entero antes de escribir código**.
 
-**Fase actual: 3 (gastos y escáner), en tres partes; ver `docs/PROGRESO.md`.** La 2 la aprobó el usuario el 01/01/2027. No empieces la 4 hasta que pruebe la 3 y diga que está bien. De la 0 falta instalar en sufian-HP.
+**Fase actual: 3 (gastos y escáner), construida; falta que el usuario la pruebe. Ver `docs/PROGRESO.md`.** La 2 la aprobó el usuario el 01/01/2027. No empieces la 4 hasta que pruebe la 3 y diga que está bien. De la 0 falta instalar en sufian-HP.
 
 ## Reglas cortas
 

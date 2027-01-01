@@ -1,13 +1,13 @@
 import { sumar } from '@/modulos/dinero/calculo'
 import { deducibleDe, type LineaImporte } from '@/modulos/compras/calculo'
-import type { Regimen } from '@/modulos/compras/tipos'
+import type { Regimen, TipoEmpleado } from '@/modulos/compras/tipos'
 import type { Grupo } from '@/modulos/ventas/calculo'
 import type { MedioCobro, Motivo } from '@/modulos/ventas/tipos'
 
 export type ApunteNuevo = { cuenta: string; debe: bigint; haber: bigint }
 
 /** Cuentas del cuadro oficial que usan los asientos automáticos. */
-export const RAIZ = { clientes: '430', retenciones: '473', ventas: '700', servicios: '705', iva: '477', banco: '572', caja: '570', prontoPago: '706', devoluciones: '708', rappels: '709', suplidos: '440', proveedores: '400', acreedores: '410', inmovilizado: '523', inmovilizadoLargo: '173', soportado: '472', practicadas: '4751' } as const
+export const RAIZ = { clientes: '430', retenciones: '473', ventas: '700', servicios: '705', iva: '477', banco: '572', caja: '570', prontoPago: '706', devoluciones: '708', rappels: '709', suplidos: '440', proveedores: '400', acreedores: '410', inmovilizado: '523', inmovilizadoLargo: '173', soportado: '472', practicadas: '4751', viajes: '629', empleado: '465', socio: '551', titular: '550' } as const
 
 /** «705» con 8 cifras es 70500000. Con número, 43000001. */
 export function subcuenta(raiz: string, longitud: number, numero = 0) {
@@ -54,6 +54,9 @@ export const cuadra = (apuntes: ApunteNuevo[]) => sumar(apuntes.map((a) => a.deb
 
 /** Contra qué cuenta va una compra, según en qué se ha gastado: bienes que duran años, mercancía o servicios. */
 export const raizProveedor = (cuenta: string, aMasDeUnAnio = false) => (cuenta.startsWith('2') ? (aMasDeUnAnio ? RAIZ.inmovilizadoLargo : RAIZ.inmovilizado) : cuenta.startsWith('60') ? RAIZ.proveedores : RAIZ.acreedores)
+
+/** Dónde queda lo que se debe a quien ha adelantado dinero: el personal, un socio o administrador, o el titular si es autónomo. */
+export const raizEmpleado = (x: TipoEmpleado) => RAIZ[x]
 
 /** Como se escribe un asiento: primero el Debe. */
 const ordenar = (x: ApunteNuevo[]) => [...x.filter((a) => a.debe), ...x.filter((a) => !a.debe)]

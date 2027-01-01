@@ -32,6 +32,9 @@
 | Compras a la Unión Europea (arts. 13 y 71) e inversión del sujeto pasivo (art. 84.Uno.2.º): el IVA lo declara quien compra | `modulos/compras`, `modulos/contabilidad` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 01/01/2027 |
 | Cuentas 400, 410, 472, 477, 4751, 523 y 173: qué se apunta en cada una (quinta parte) | `modulos/contabilidad/calculo.ts` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 01/01/2027 |
 | Lectura de Facturae 3.2, 3.2.1 y 3.2.2: nombres de los campos y su orden | `modulos/escaner/xml.ts` | [Estructura del formato, facturae.gob.es](https://www.facturae.gob.es/content/dam/facturae/formato/versiones/Esquema_castellano_v3_2_x_06_06_2017_unificado.pdf); versiones publicadas en [BOE-A-2014-3330](https://www.boe.es/buscar/doc.php?id=BOE-A-2014-3330) y [BOE-A-2017-9982](https://www.boe.es/buscar/doc.php?id=BOE-A-2017-9982) | 01/01/2027 |
+| Dietas y kilometraje que no tributan: 53,34 € y 91,35 € al día si se duerme fuera (España y extranjero), 26,67 € y 48,08 € si no. Día, lugar y motivo. Solo en un municipio distinto del trabajo habitual y del domicilio | `modulos/compras/dietas.ts` | [Artículo 9 del RD 439/2007, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820) | 02/01/2027 |
+| 0,26 € por kilómetro, más peaje y aparcamiento justificados, desde el 17/07/2023 | `modulos/compras/dietas.ts` | [Orden HFP/792/2023, BOE](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-16461) | 02/01/2027 |
+| Cuentas 465, 550, 551 y 629: qué se apunta en cada una (quinta parte). La 465 habla de las remuneraciones del personal; usarla para lo que adelanta un empleado lo eligió el usuario | `modulos/contabilidad/calculo.ts` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
 
 ## Sin fuente oficial
 
@@ -56,6 +59,8 @@ El cuadro consolidado repite o cambia algunos nombres. Se han corregido con la q
 - En los dos: espacios que faltaban entre palabras y una tilde de más.
 
 ## Volver a comprobar
+
+Los límites de dietas y kilometraje, cada año: el programa usa los mismos para cualquier fecha. Tampoco comprueba los nueve meses seguidos en un mismo sitio, a partir de los cuales las dietas tributan.
 
 IVA y retenciones de 2027, antes de emitir facturas con fecha de 2027: los tipos guardados se consultaron para 2026.
 

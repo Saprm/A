@@ -127,6 +127,20 @@
       "when": 1798843972724,
       "tag": "0017_lecturas_seguridad",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798845249111,
+      "tag": "0018_empleados_recurrentes",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798845249783,
+      "tag": "0019_empleados_recurrentes_seguridad",
+      "breakpoints": true
     }
   ]
 }

@@ -144,8 +144,8 @@ Hasta que no confirmas, el gasto es un borrador y no llega a la contabilidad. Lo
 La próxima vez que elijas a ese proveedor, el tipo de gasto y la retención saldrán ya puestos.
 
 - **Retención.** Si la factura resta IRPF, como el alquiler de un local o un abogado, elígela en **Más opciones**. Ejemplo: 800,00 € de alquiler más 168,00 € de IVA menos 152,00 € de retención son 816,00 € que pagas al casero.
-- **Ya está pagado.** En **¿Está pagado?** elige el banco o el efectivo, y el pago se apunta solo.
-- **Varios tipos de gasto en una factura.** Pulsa **Repartir en otra parte**. Cada parte puede llevar sus etiquetas.
+- **Ya está pagado.** En **¿Está pagado?** elige el banco o el efectivo, y el pago se apunta solo. Si lo ha pagado una persona con su dinero, mira **Cuando paga una persona**.
+- **Varios tipos de gasto en una factura.** Pulsa **Repartir en otra parte**. Cada parte puede llevar sus etiquetas. Si lo que quieres es repartirlo a porcentajes, por ejemplo 60 % para la tienda y 40 % para la oficina, pulsa **Repartir por porcentaje**.
 - **El IVA no se descuenta entero.** En **IVA que descuentas** elige todo, la mitad, nada u otra parte. La mitad es lo que la ley presume en coches y motos. Lo que no se descuenta se suma al gasto.
 - **Tiques.** Si el tique no lleva el NIF y la dirección de tu empresa, el programa avisa de que su IVA puede no ser descontable. Pide una factura siempre que puedas.
 - **No cuadra por un céntimo.** Algunos proveedores redondean distinto. Pulsa **Ajustar el IVA a lo que pone el papel**.
@@ -169,6 +169,41 @@ Para que una foto se lea bien: papel estirado, buena luz y el tique entero dentr
 - **Ya lo subiste.** Has subido el mismo archivo dos veces. Tíralo con la papelera de su fila, o ábrelo y marca que no está repetido.
 - **Rellénalo a mano.** No se ha podido leer. Ábrelo y escribe los datos mirando la imagen.
 - **El documento no se ve.** En la web de prueba los archivos se borran con cada actualización. Los datos del gasto se conservan.
+
+## Cuando paga una persona
+
+Sirve para el tique que un empleado paga de su bolsillo.
+
+1. Apunta el gasto. En **¿Está pagado?** elige **Sí, del bolsillo de una persona**.
+2. Elige a la persona, o pulsa **Añadir otra persona**.
+3. Confirma. El proveedor queda pagado, y la empresa se lo debe a ella.
+4. Cuando le devuelvas el dinero, entra en **Compras, Por devolver** y pulsa **Devolver**. Puedes devolver una parte.
+
+Si te equivocas, abre a la persona y pulsa **Anular** en la devolución.
+
+Quien entra en el programa como empleado o comercial apunta lo suyo y ve lo que se le debe. No puede apuntar que ya se le ha devuelto.
+
+## Kilometraje y dietas
+
+1. Pulsa **Nuevo** y **Kilometraje o dieta**.
+2. Elige quién ha viajado.
+3. Escribe el día, el recorrido, el motivo y los kilómetros. Ejemplo: 100 km a 0,26 € son 26,00 €.
+4. Si hubo comidas, pulsa **Añadir una dieta** y marca si durmió fuera o en otro país.
+5. Pulsa **Confirmar**. Lo que se le debe sale en **Por devolver**.
+
+El programa propone lo máximo que no tributa. Si pones más, te dice cuánto pasa: esa parte tiene que ir en su nómina, así que díselo a tu gestoría.
+
+El hotel, los peajes y el aparcamiento van aparte, cada uno con su tique.
+
+## Gastos que se repiten
+
+Sirve para el alquiler, la gestoría o el teléfono.
+
+1. Abre un gasto ya confirmado y pulsa **Repetir**.
+2. Elige cada cuánto y la fecha del próximo.
+3. Cuando llegue el día, lo encontrarás por confirmar. Comprueba el importe, escribe el número de la factura y pulsa **Confirmar**.
+
+En **Compras, Recurrentes** los ves todos y puedes pausarlos o dejar de repetirlos. Ninguno se apunta solo.
 
 ## Pagar un gasto
 

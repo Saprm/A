@@ -14,6 +14,6 @@ const TONO_PREVIO = {
 /** De un presupuesto, proforma, pedido o albarán. */
 export const EstadoDe = ({ s }: { s: SituacionPrevio }) => <Pildora tono={TONO_PREVIO[s]}>{t(`situacionesPrevio.${s}`)}</Pildora>
 
-const TONO_COMPRA = { borrador: 'aviso', pendiente: 'neutro', parcial: 'aviso', vencida: 'error', pagada: 'correcto', a_favor: 'aviso' } as const satisfies Record<SituacionCompra, string>
+const TONO_COMPRA = { borrador: 'aviso', pendiente: 'neutro', parcial: 'aviso', vencida: 'error', pagada: 'correcto', a_favor: 'aviso', en_cuenta: 'neutro' } as const satisfies Record<SituacionCompra, string>
 /** De un gasto. */
 export const EstadoCompra = ({ s }: { s: SituacionCompra }) => <Pildora tono={TONO_COMPRA[s]}>{t(`situacionesCompra.${s}`)}</Pildora>

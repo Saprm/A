@@ -16,7 +16,7 @@ export function AsientoTabla({ a, empresaId, porque, conDocumento }: { a: Asient
     <Panel className="p-4 sm:p-5" aria-label={nombre}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h3 className="font-semibold">{nombre}</h3><span className="text-suave tabular-nums">{fecha(a.fecha)}</span><span className="min-w-0 flex-1 basis-40 break-words">{a.concepto}</span>
-        {conDocumento && <Link href={`/e/${empresaId}/${a.compraId ? `compras/gastos/${a.compraId}` : `ventas/facturas/${a.documentoId}`}`} className="rounded px-1 font-medium text-principal hover:underline">{t(a.compraId ? 'contabilidad.verGasto' : 'contabilidad.verFactura')}</Link>}
+        {conDocumento && <Link href={`/e/${empresaId}/${a.reembolsoId ? 'compras/devolver' : a.compraId ? `compras/gastos/${a.compraId}` : `ventas/facturas/${a.documentoId}`}`} className="rounded px-1 font-medium text-principal hover:underline">{t(a.reembolsoId ? 'contabilidad.verReembolso' : a.compraId ? 'contabilidad.verGasto' : 'contabilidad.verFactura')}</Link>}
         <Dialogo titulo={t('asientos.titulo')} disparador={<Boton aria-label={`${t('contabilidad.porque')} ${nombre}`} className="px-4"><CircleQuestionMark size={16} aria-hidden />{t('contabilidad.porque')}</Boton>}>
           <div className="flex flex-col gap-4">
             <section><h3 className="font-semibold">{t('asientos.que')}</h3><p className="mt-1">{porque.que}</p></section>

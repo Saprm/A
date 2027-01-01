@@ -46,8 +46,9 @@ Queda para después: asientos a mano, modo simplificado y bloqueo de meses (fase
 - ✅ Parte 1: gastos y tiques a mano, comprobación del total, duplicados, IVA no deducible, retención, compras a otros países, bienes de varios años, abonos, reparto entre cuentas, asiento con «¿Por qué?», pagos, corregir y papelera. Probada en Linux, también el paso desde la fase 2 con datos
 - ✅ Parte 2: escáner de fotos y PDF, y facturas electrónicas recibidas. Probada en Linux con 10 documentos inventados (2 PDF, 1 PDF escaneado, 5 fotos torcidas y con sombra, 1 UBL y 1 Facturae), uno repetido y uno ilegible
 - 🔄 Sin probar de verdad: fotos hechas con un iPhone y facturas reales de proveedores
-- ⬜ Parte 3: gastos recurrentes, kilometraje, dietas, pagados por un empleado y reparto por porcentajes
-- ⬜ Copia restaurada y manual
+- ✅ Parte 3: gastos que se repiten, kilometraje y dietas con sus límites, gastos pagados por una persona y su devolución, y reparto por porcentajes. Probada en Linux, también el paso desde la parte 2 con datos
+- ✅ Copia restaurada con gastos, personas y documentos; 20.000 gastos en menos de 1 segundo; manual al día
+- 🔄 Detalle visto en las pruebas: con un servidor muy lento, al confirmar un gasto el nombre de la pestaña del navegador a veces queda vacío. No afecta a los datos
 - ⬜ Aprobación del usuario
 
 ## Fases siguientes ⬜

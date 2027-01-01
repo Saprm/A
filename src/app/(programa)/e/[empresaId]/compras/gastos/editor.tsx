@@ -13,14 +13,15 @@ import { Nuevo } from '@/componentes/nuevo'
 import { Aviso, Boton, cx, estiloEntrada, Panel } from '@/componentes/ui'
 import { cuotaDe, cuotaRara, desdeTotal, resumir } from '@/modulos/compras/calculo'
 import type { EntradaGasto } from '@/modulos/compras/esquema'
-import { CLASES_COMPRA, DEDUCIBLES, REGIMENES, type Regimen } from '@/modulos/compras/tipos'
-import { aCentimos, aEuros, euros, leerNumero, numero, paraEditar } from '@/modulos/dinero/calculo'
+import { CLASES_PAPEL, DEDUCIBLES, MEDIOS_PAGO, REGIMENES, type Regimen } from '@/modulos/compras/tipos'
+import { aCentimos, aEuros, euros, leerNumero, numero, paraEditar, repartir } from '@/modulos/dinero/calculo'
 import { sumarDias } from '@/modulos/dinero/fechas'
 import type { Duda, ProveedorLeido } from '@/modulos/escaner/tipos'
 import { esNifPersona } from '@/modulos/nif/calculo'
-import { MEDIOS_COBRO } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
 import { confirmar, guardar, nuevoProveedor, papelera, proveedor, type GastoGuardado } from './acciones'
+import { ElegirPersona, type Personas } from './persona'
+import { RepartirPorcentaje } from './repartir'
 
 type Impuesto = { clave: string; clase: 'iva' | 'retencion'; nombre: string; porcentaje: string; desde: string; hasta: string | null }
 type LineaGuardada = EntradaGasto['lineas'][number] & { nombreCuenta: string }
@@ -28,7 +29,7 @@ export type EstadoEditor = Omit<EntradaGasto, 'lineas'> & { lineas: LineaGuardad
 type Linea = LineaGuardada & { k: number; /** Escrita a mano: ya no se recalcula sola. */ cuotaPropia: boolean; /** La base ha salido del total. */ baseSola: boolean }
 type Estado = Omit<EstadoEditor, 'lineas'> & { lineas: Linea[]; venceSolo: boolean; retencionPropia: boolean; dias: number }
 type Props = {
-  empresaId: string; id: string | null; inicial: EstadoEditor; primera: GastoGuardado; nombreProveedor: string; impuestos: Impuesto[]; alCrear?: (direccion: string) => void
+  empresaId: string; id: string | null; inicial: EstadoEditor; primera: GastoGuardado; nombreProveedor: string; impuestos: Impuesto[]; personas: Personas; /** Lo ha preparado el programa porque se repite. */ repetido?: boolean; alCrear?: (direccion: string) => void
   /** Foto o PDF del gasto, que se ve al lado. */ documento?: ReactNode; /** Lo que no se ha visto claro al leerlo. */ lectura?: { leida: boolean; dudas: Duda[]; proveedor: ProveedorLeido | null }
 }
 
@@ -54,7 +55,7 @@ function recalcular(d: Estado, pct: (clave: string | null) => string): Estado {
   return { ...d, lineas, cuotaRetencion, vence: d.clase === 'tique' ? null : d.venceSolo ? sumarDias(d.fecha, d.dias) : d.vence }
 }
 
-export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProveedor, impuestos, alCrear, documento, lectura }: Props) {
+export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProveedor, impuestos, personas, repetido, alCrear, documento, lectura }: Props) {
   const ruta = `/e/${empresaId}/compras/gastos`
   const [inicio] = useState<Estado>(() => ({
     ...inicial, dias: 0, venceSolo: !idInicial, retencionPropia: !!idInicial && !!inicial.retencion,
@@ -63,8 +64,8 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
   const enviarlo = useCallback(async (id: string | null, d: Estado): Promise<GastoGuardado> => {
     // Una línea en blanco es solo un hueco para escribir: no se guarda
     const llenas = d.lineas.map((l, i) => [l, i] as const).filter(([l]) => l.concepto.trim() || l.base.trim() || l.cuenta)
-    const { clase, contactoId, numero, fecha, vence, regimen, conDatos, retencion, cuotaRetencion, total, pagadoMedio, pagadoFecha, noDuplicado, notas } = d
-    const g = await guardar(empresaId, id, { clase, contactoId, numero, fecha, vence, regimen, conDatos, retencion, cuotaRetencion, total, pagadoMedio, pagadoFecha, noDuplicado, notas, lineas: llenas.map(([{ concepto, cuenta, base, iva, cuota, deduciblePct, etiquetas }]) => ({ concepto, cuenta, base, iva, cuota, deduciblePct, etiquetas })) })
+    const { clase, contactoId, numero, fecha, vence, regimen, conDatos, retencion, cuotaRetencion, total, pagadoMedio, empleadoId, pagadoFecha, noDuplicado, notas } = d
+    const g = await guardar(empresaId, id, { clase, contactoId, numero, fecha, vence, regimen, conDatos, retencion, cuotaRetencion, total, pagadoMedio, empleadoId, pagadoFecha, noDuplicado, notas, lineas: llenas.map(([{ concepto, cuenta, base, iva, cuota, deduciblePct, etiquetas }]) => ({ concepto, cuenta, base, iva, cuota, deduciblePct, etiquetas })) })
     return { ...g, errores: Object.fromEntries(Object.entries(g.errores).map(([k, v]) => { const m = k.match(/^lineas\.(\d+)\.(.+)$/); return [m ? `lineas.${llenas[Number(m[1])]?.[1]}.${m[2]}` : k, v] })) }
   }, [empresaId])
   const [conPrimera] = useState(primera)
@@ -163,6 +164,7 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
         <label className="mt-2 flex min-h-10 items-center gap-2.5 pl-6"><input type="checkbox" checked={d.noDuplicado} onChange={(e) => cambiar({ noDuplicado: e.target.checked })} className="size-5 accent-principal" />{t('compras.noDuplicado')}</label>
       </div>}
 
+      {repetido && <div role="note" className="rounded-xl bg-tinte px-4 py-3">{t('compras.delPrograma')}</div>}
       {lectura && <div role="note" className={cx('rounded-xl px-4 py-3 font-medium', !lectura.leida || lectura.dudas.length ? 'bg-aviso-fondo text-aviso' : 'bg-correcto-fondo text-correcto')}>{t(!lectura.leida ? 'escaner.noHePodido' : lectura.dudas.length ? 'escaner.compruebaTodo' : 'escaner.compruebaBien')}
         {lectura.dudas.includes('empresa') && <p className="mt-1.5">{t('escaner.otraEmpresa')}</p>}</div>}
 
@@ -171,10 +173,10 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
         <div className={cx('flex min-w-0 flex-col gap-5', !documento && 'lg:col-span-3')}>
           <Panel className="grid gap-4 sm:grid-cols-6">
             <fieldset className="sm:col-span-6"><legend className="sr-only">{t('compras.clase')}</legend>
-              <div className="inline-flex gap-1 rounded-full bg-fondo p-1">{CLASES_COMPRA.map((x) => (
+              <div className="inline-flex gap-1 rounded-full bg-fondo p-1">{CLASES_PAPEL.map((x) => (
                 <label key={x} className="flex min-h-9 cursor-pointer items-center rounded-full px-4 font-medium text-suave pulsable has-checked:bg-panel has-checked:font-semibold has-checked:text-principal has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-principal">
                   {/* Un tique casi siempre está ya pagado y no lleva los datos de la empresa */}
-                  <input type="radio" name="clase" value={x} checked={d.clase === x} className="sr-only" onChange={() => cambiar(x === 'tique' ? { clase: x, conDatos: false, ...(id ? {} : { pagadoMedio: 'banco' }) } : { clase: x, conDatos: true, ...(id ? {} : { pagadoMedio: null, pagadoFecha: null }) })} />{t(`clasesCompra.${x}`)}
+                  <input type="radio" name="clase" value={x} checked={d.clase === x} className="sr-only" onChange={() => cambiar(x === 'tique' ? { clase: x, conDatos: false, ...(id ? {} : { pagadoMedio: 'banco' }) } : { clase: x, conDatos: true, ...(id ? {} : { pagadoMedio: null, empleadoId: null, pagadoFecha: null }) })} />{t(`clasesCompra.${x}`)}
                 </label>
               ))}</div></fieldset>
  <Duda_ {...dudar('proveedor')} className="sm:col-span-6"><label htmlFor="proveedor" className={etiqueta}>{t(tique ? 'compras.proveedorTique' : 'compras.proveedor')}</label>
@@ -220,19 +222,27 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
                 </div>
               )
             })}</div>
-            <Boton className="mt-4" onClick={() => cambiar((a) => {
+            <div className="mt-4 flex flex-wrap gap-2.5"><Boton onClick={() => cambiar((a) => {
               // La línea nueva propone lo que aún falta para llegar al total
               const ultima = a.lineas.at(-1)!, p = Number(pct(ultima.iva)), falta = leer(a.total) - suma.total
               const base = falta > 0n && d.regimen === 'nacional' && !d.retencion ? desdeTotal(falta, { ivaPct: p, retencionPct: 0, regimen: 'nacional' }).base : 0n
               return { lineas: [...a.lineas.map((l) => ({ ...l, baseSola: false })), vacia({ iva: ultima.iva, baseSola: false, ...(base ? { base: escribir(base) } : {}) })] }
             })}><Plus size={16} aria-hidden />{t('compras.otraLinea')}</Boton>
+            {suma.base !== 0n && <RepartirPorcentaje alRepartir={(partes) => cambiar((a) => ({
+              // Cada línea se parte en las mismas partes, y los céntimos que sobran van a la mayor: la suma no cambia
+              lineas: a.lineas.filter((l) => l.base.trim()).flatMap((l) => {
+                const pesos = partes.map((p) => p.peso), bases = repartir(leer(l.base), pesos), cuotas = repartir(leer(l.cuota), pesos)
+                return partes.map((p, i) => vacia({ concepto: l.concepto, cuenta: l.cuenta, nombreCuenta: l.nombreCuenta, iva: l.iva, deduciblePct: l.deduciblePct, base: escribir(bases[i]!), cuota: escribir(cuotas[i]!), cuotaPropia: true, baseSola: false, etiquetas: [l.etiquetas, p.etiqueta].filter(Boolean).join(', ') }))
+              }),
+            }))} />}</div>
           </Panel>
 
           <Panel>
             <h2 className="mb-3 text-lg font-semibold">{t('ventas.opciones')}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Duda_ {...dudar('pagado')}><label htmlFor="pagado" className={etiqueta}>{t('compras.pagado')}</label><select id="pagado" value={d.pagadoMedio ?? ''} onChange={(e) => cambiar((a) => ({ pagadoMedio: (e.target.value || null) as Estado['pagadoMedio'], pagadoFecha: e.target.value ? a.pagadoFecha ?? a.fecha : null }))} className={estiloEntrada}><option value="">{t('compras.sinPagar')}</option>{MEDIOS_COBRO.map((x) => <option key={x} value={x}>{t(`compras.pagado_${x}`)}</option>)}</select></Duda_>
+              <Duda_ {...dudar('pagado')}><label htmlFor="pagado" className={etiqueta}>{t('compras.pagado')}</label><select id="pagado" value={d.pagadoMedio ?? ''} onChange={(e) => cambiar((a) => ({ pagadoMedio: (e.target.value || null) as Estado['pagadoMedio'], empleadoId: e.target.value === 'empleado' ? a.empleadoId : null, pagadoFecha: e.target.value ? a.pagadoFecha ?? a.fecha : null }))} className={estiloEntrada}><option value="">{t('compras.sinPagar')}</option>{MEDIOS_PAGO.map((x) => <option key={x} value={x}>{t(x === 'empleado' && personas.propio ? 'compras.pagado_yo' : `compras.pagado_${x}`)}</option>)}</select></Duda_>
               {d.pagadoMedio && <Entrada id="pagadoFecha" className="animate-aparecer" etiqueta={t('compras.pagadoFecha')} type="date" value={d.pagadoFecha ?? d.fecha} error={err('pagadoFecha')} alCambiar={(x) => { if (x) cambiar({ pagadoFecha: x }) }} />}
+              {d.pagadoMedio === 'empleado' && <div className="animate-aparecer sm:col-span-2">{!personas.propio && <ElegirPersona empresaId={empresaId} etiqueta={t('compras.quienPago')} personas={personas} valor={d.empleadoId} alElegir={(empleadoId) => cambiar({ empleadoId })} />}<p className={cx('text-sm text-suave', !personas.propio && 'mt-1.5')}>{t(personas.propio ? 'compras.empleadoAyudaYo' : 'compras.empleadoAyuda')}</p></div>}
               <Duda_ {...dudar('retencion')} className="sm:col-start-1"><label htmlFor="retencion" className={etiqueta}>{t('compras.retencion')}</label><select id="retencion" value={d.retencion ?? ''} onChange={(e) => cambiar({ retencion: e.target.value || null, retencionPropia: false })} className={estiloEntrada}><option value="">{t('ventas.sinRetencion')}</option>{retenciones.map((x) => <option key={x.clave} value={x.clave}>{x.nombre}</option>)}</select></Duda_>
               {d.retencion && <Entrada id="cuotaRetencion" className="animate-aparecer" etiqueta={t('compras.cuotaRetencion')} value={d.cuotaRetencion} error={err('cuotaRetencion')} inputMode="decimal" autoComplete="off" alCambiar={(x) => cambiar({ cuotaRetencion: x, retencionPropia: !!x.trim() })} />}
               <Duda_ {...dudar('regimen')} className="sm:col-span-2"><label htmlFor="regimen" className={etiqueta}>{t('compras.regimen')}</label><select id="regimen" value={d.regimen} aria-describedby="regimen-ayuda" onChange={(e) => cambiar({ regimen: e.target.value as Regimen })} className={estiloEntrada}>{REGIMENES.map((x) => <option key={x} value={x}>{t(`regimenes.${x}`)}</option>)}</select>{d.regimen !== 'nacional' && <p id="regimen-ayuda" className="mt-1.5 animate-aparecer text-sm text-suave">{t(`regimenesAyuda.${d.regimen}`)}</p>}</Duda_>
