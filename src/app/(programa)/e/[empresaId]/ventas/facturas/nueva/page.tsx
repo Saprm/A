@@ -5,7 +5,8 @@ import { puedeTodo } from '@/modulos/permisos/calculo'
 import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
 import { duplicarFactura } from '@/modulos/ventas/servicio'
 import { t } from '@/textos'
-import { Editor, type EntradaEditor } from '../editor'
+import type { EntradaEditor } from '../editor'
+import { EditorNuevo } from '../editor-nuevo'
 import { aEditar, paraEditor, preparar } from '../preparar'
 
 export const metadata = { title: t('ventas.nueva') }
@@ -27,7 +28,7 @@ export default async function NuevaFactura({ params, searchParams }: { params: P
   return (
     <div className="entrada flex flex-col gap-5">
       <Titulo titulo={t(clase === 'simplificada' ? 'ventas.nuevoTique' : 'ventas.nueva')} texto={t('ventas.borradorTexto')} ayuda={t('ventas.ayuda')} />
-      <Editor key={clase} clase={clase} empresaId={empresaId} id={null} inicial={inicial} cliente={cliente && paraEditor(cliente)} series={series} impuestos={impuestos} faltas={[]} administra={puedeTodo(rol, 'ajustes')} />
+      <EditorNuevo origen={[clase, de, contacto].join()} ruta={`/e/${empresaId}/ventas/facturas/nueva`} clase={clase} empresaId={empresaId} inicial={inicial} cliente={cliente && paraEditor(cliente)} series={series} impuestos={impuestos} administra={puedeTodo(rol, 'ajustes')} />
     </div>
   )
 }

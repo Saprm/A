@@ -495,3 +495,61 @@ test('parte 4: ficha completa, enviar, recordar y factura electrónica', async (
   await foto(p, '71-recordar-oscuro')
   expect(errores).toEqual([])
 })
+
+// La web gratuita tarda en contestar, y ahí es donde se pisaban guardar y cambiar de página
+for (const [clase, ruta, nueva, terminar] of [['Albarán', 'albaranes', 'nuevo', 'Dar por entregado'], ['Factura', 'facturas', 'nueva', 'Emitir']] as const) {
+  test(`crear otro no devuelve al anterior, con el servidor lento: ${clase}`, async ({ page: p }) => {
+    await entrar(p)
+    await p.goto('/empresas')
+    await p.getByRole('button', { name: /empresa de ejemplo/ }).click()
+    await expect(p).toHaveURL(/\/inicio/)
+    const base = p.url().replace(/\/inicio.*/, `/ventas/${ruta}`), titulo = (n: string | RegExp) => expect(p.getByRole('heading', { level: 1, name: n })).toBeVisible()
+    const concepto = p.getByPlaceholder('Escribe el concepto o busca un producto').first(), documento = new RegExp(`${ruta}/[\\w-]{36}$`)
+    const otro = async () => { await p.getByRole('button', { name: 'Nuevo', exact: true }).click(); await p.getByRole('menuitem', { name: clase, exact: true }).click() }
+    const vacio = async () => { await expect(concepto).toHaveValue(''); await expect(p).toHaveURL(`${base}/${nueva}`); await p.waitForTimeout(1500); await expect(concepto).toHaveValue(''); await expect(p).toHaveURL(`${base}/${nueva}`) }
+    const escribir = async (x: string) => { await concepto.fill(x); await p.getByLabel('Precio', { exact: true }).first().fill('5') }
+    await p.goto(base)
+    await p.route(/\/e\//, async (r) => { await new Promise((x) => setTimeout(x, 700)); await r.continue().catch(() => {}) })
+
+    await test.step('desde un borrador recién guardado, y volver atrás', async () => {
+      await otro()
+      await escribir('uno')
+      await expect(p).toHaveURL(documento)
+      await otro()
+      await vacio()
+      await p.goBack()
+      await expect(concepto).toHaveValue('uno')
+      await expect(p).toHaveURL(documento)
+    })
+    await test.step('al irse mientras se guarda, se va a donde se ha pulsado y no se pierde nada', async () => {
+      await otro()
+      await vacio()
+      await escribir('dos')
+      await p.waitForTimeout(1000)
+      await p.getByRole('navigation').getByRole('link', { name: ruta === 'facturas' ? 'Facturas' : 'Albaranes' }).first().click()
+      await expect(p).toHaveURL(base)
+      await p.waitForTimeout(1500)
+      await expect(p).toHaveURL(base)
+    })
+    await test.step('después de terminar uno, y con la ayuda', async () => {
+      await otro()
+      await vacio()
+      await p.getByRole('combobox', { name: 'Cliente' }).fill('Bar')
+      await p.getByRole('option', { name: /Bar La Marina/ }).click()
+      await escribir('tres')
+      await p.getByRole('button', { name: 'Ayuda' }).click()
+      await p.waitForTimeout(1800)
+      await expect(p.getByRole('dialog', { name: 'Ayuda' })).toBeVisible()
+      await p.keyboard.press('Escape')
+      await expect(concepto).toHaveValue('tres')
+      await p.getByRole('button', { name: terminar }).click()
+      await p.getByRole('dialog').getByRole('button', { name: new RegExp(terminar) }).click()
+      await titulo(new RegExp(`^${clase} [A-Z]`))
+      await otro()
+      await vacio()
+      await p.getByRole('button', { name: 'Ayuda' }).click()
+      await p.waitForTimeout(1500)
+      await expect(p).toHaveURL(`${base}/${nueva}`)
+    })
+  })
+}

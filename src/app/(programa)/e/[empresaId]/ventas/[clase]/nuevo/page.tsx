@@ -7,7 +7,8 @@ import { duplicarPrevio } from '@/modulos/previos/servicio'
 import { claseDeRuta } from '@/modulos/previos/tipos'
 import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
-import { Editor, type EntradaEditor } from '../../facturas/editor'
+import type { EntradaEditor } from '../../facturas/editor'
+import { EditorNuevo } from '../../facturas/editor-nuevo'
 import { aEditar, paraEditor, preparar } from '../../facturas/preparar'
 
 type Props = { params: Promise<{ empresaId: string; clase: string }>; searchParams: Promise<{ de?: string; contacto?: string }> }
@@ -36,7 +37,7 @@ export default async function NuevoPrevio({ params, searchParams }: Props) {
   return (
     <div className="entrada flex flex-col gap-5">
       <Titulo titulo={t(`nuevoPrevio.${clase}`)} texto={t('previos.borradorTexto')} ayuda={t(`ayudaPrevio.${clase}`)} />
-      <Editor key={clase} clase={clase} empresaId={empresaId} id={null} inicial={inicial} cliente={cliente && paraEditor(cliente)} series={series} impuestos={impuestos} faltas={[]} administra={puedeTodo(rol, 'ajustes')} />
+      <EditorNuevo origen={[clase, de, contacto].join()} ruta={`/e/${empresaId}/ventas/${tramo}/nuevo`} clase={clase} empresaId={empresaId} inicial={inicial} cliente={cliente && paraEditor(cliente)} series={series} impuestos={impuestos} administra={puedeTodo(rol, 'ajustes')} />
     </div>
   )
 }

@@ -83,3 +83,4 @@
 | 31/12/2026 | Los archivos de un contacto ocupan 8 MB como mucho y se guardan en la carpeta de datos, que entra en las copias | La base de datos no crece sin necesidad | Sí |
 | 31/12/2026 | En la versión de prueba en internet el email está apagado | Render bloquea el envío en su plan gratuito, y ahí no conviene escribir una contraseña de verdad | Sí |
 | 31/12/2026 | Las pruebas se pueden repartir con `PARTE=1`, `PARTE=2`…, cada una con su base de datos | Tardan mucho menos | Sí |
+| 01/01/2027 | Al pulsar otra cosa mientras un documento se guarda, manda lo que se ha pulsado: la dirección de la página ya no cambia. Pedir otro documento nuevo vacía el editor al momento, y el anterior queda en borrador | Con la web lenta, el programa devolvía al documento anterior (avisado por el usuario) | Sí |

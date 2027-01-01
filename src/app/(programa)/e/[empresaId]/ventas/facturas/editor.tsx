@@ -10,6 +10,7 @@ import { Confirmar } from '@/componentes/confirmar'
 import { Dialogo } from '@/componentes/dialogo'
 import { Formulario } from '@/componentes/formulario'
 import { Girando } from '@/componentes/movimiento'
+import { alSalir } from '@/componentes/salida'
 import { Aviso, Boton, cx, estiloBoton, estiloEntrada, Panel } from '@/componentes/ui'
 import { D, euros, importe, leerNumero, numero, paraEditar } from '@/modulos/dinero/calculo'
 import { calcular, importeLinea, repartirPortes, resumenDescuentos } from '@/modulos/ventas/calculo'
@@ -30,7 +31,7 @@ type Estado = Omit<EntradaEditor, 'lineas'> & { lineas: Linea[] }
 type Cliente = { id: string; nombre: string; recargo: boolean; zona: ZonaCliente; /** Nombre de su tarifa. */ tarifa?: string | null; direcciones?: { id: string; nombre: string }[] }
 type Props = {
   clase: ClaseSerie; /** Solo en una rectificativa: con qué fecha se buscan los tipos de IVA. */ fechaImpuestos?: string; empresaId: string; id: string | null; inicial: EntradaEditor; cliente: Cliente | null; series: { id: string; nombre: string; prefijo: string }[]; impuestos: Impuesto[]
-  faltas: Guardado['faltas']; administra: boolean
+  faltas: Guardado['faltas']; administra: boolean; /** Ya existe, en esta dirección. */ alCrear?: (direccion: string) => void
 }
 
 let clave = 0
@@ -38,7 +39,7 @@ const vacia = (): Linea => ({ k: ++clave, productoId: null, tipo: 'servicio', co
 const etiqueta = 'mb-1.5 block font-medium'
 const Error_ = ({ children }: { children?: string }) => (children ? <p className="mt-1 text-sm font-medium text-error">{children}</p> : null)
 
-export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicial, cliente: clienteInicial, series, impuestos, faltas: faltasIniciales, administra }: Props) {
+export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicial, cliente: clienteInicial, series, impuestos, faltas: faltasIniciales, administra, alCrear }: Props) {
   const router = useRouter()
   const [d, setD] = useState<Estado>(() => ({ ...inicial, lineas: inicial.lineas.length ? inicial.lineas.map((l) => ({ ...l, k: ++clave })) : [vacia()] }))
   const [textoCliente, setTextoCliente] = useState(clienteInicial?.nombre ?? '')
@@ -54,7 +55,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
   const [portes, setPortes] = useState<string | null>(null)
 
   // ─── Guardado automático: de uno en uno, y siempre lo último escrito ───
-  const ultimo = useRef(d), idActual = useRef(idInicial), hecho = useRef(d), cola = useRef<Promise<unknown>>(Promise.resolve()), espera = useRef<ReturnType<typeof setTimeout>>(undefined), tocado = useRef(false)
+  const ultimo = useRef(d), idActual = useRef(idInicial), hecho = useRef(d), cola = useRef<Promise<unknown>>(Promise.resolve()), espera = useRef<ReturnType<typeof setTimeout>>(undefined), tocado = useRef(false), saliendo = useRef(false)
 
   const enviar = useCallback((): Promise<Guardado | null> => {
     clearTimeout(espera.current)
@@ -82,7 +83,8 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
         if (!idActual.current) {
           idActual.current = g.id
           setId(g.id)
-          history.replaceState(null, '', `${ruta}/${g.id}`)
+          // Cambiar la dirección cancela la página que se esté abriendo: si ya se ha pulsado otra cosa, no se toca
+          if (!saliendo.current) { alCrear?.(`${ruta}/${g.id}`); history.replaceState(null, '', `${ruta}/${g.id}`) }
         }
       }
       setEstado(!bien ? 'revisar' : ultimo.current === ahora ? 'guardado' : 'pendiente')
@@ -90,7 +92,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
     })
     cola.current = turno.catch(() => {})
     return turno
-  }, [empresaId, previo, ruta, tique])
+  }, [empresaId, previo, ruta, tique, alCrear])
 
   const cambiar = useCallback((x: Partial<Estado>) => {
     const nuevo = { ...ultimo.current, ...x }
@@ -105,8 +107,12 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
   useEffect(() => {
     // Al salir de la pantalla se guarda lo que quede, y los listados se ponen al día
     const avisar = (e: BeforeUnloadEvent) => { if (tocado.current && ultimo.current !== hecho.current) { enviar(); e.preventDefault() } }
+    const dejar = alSalir(() => { saliendo.current = true })
+    saliendo.current = false
     addEventListener('beforeunload', avisar)
     return () => {
+      saliendo.current = true
+      dejar()
       removeEventListener('beforeunload', avisar)
       if (!tocado.current) return
       const pendiente = ultimo.current !== hecho.current ? enviar() : Promise.resolve()
