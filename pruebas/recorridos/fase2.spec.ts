@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { accesible, entrar } from './ayudas'
+import { abrirEjemplo, accesible, entrar } from './ayudas'
 
 const foto = (p: Page, n: string) => p.screenshot({ path: `pruebas/resultados/fotos/f2-${n}.png`, fullPage: true, animations: 'disabled' })
 
@@ -500,9 +500,7 @@ test('parte 4: ficha completa, enviar, recordar y factura electrónica', async (
 for (const [clase, ruta, nueva, terminar] of [['Albarán', 'albaranes', 'nuevo', 'Dar por entregado'], ['Factura', 'facturas', 'nueva', 'Emitir']] as const) {
   test(`crear otro no devuelve al anterior, con el servidor lento: ${clase}`, async ({ page: p }) => {
     await entrar(p)
-    await p.goto('/empresas')
-    await p.getByRole('button', { name: /empresa de ejemplo/ }).click()
-    await expect(p).toHaveURL(/\/inicio/)
+    await abrirEjemplo(p)
     const base = p.url().replace(/\/inicio.*/, `/ventas/${ruta}`), titulo = (n: string | RegExp) => expect(p.getByRole('heading', { level: 1, name: n })).toBeVisible()
     const concepto = p.getByPlaceholder('Escribe el concepto o busca un producto').first(), documento = new RegExp(`${ruta}/[\\w-]{36}$`)
     const otro = async () => { await p.getByRole('button', { name: 'Nuevo', exact: true }).click(); await p.getByRole('menuitem', { name: clase, exact: true }).click() }

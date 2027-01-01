@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { redirect } from 'next/navigation'
 import { DosPasos } from '@/app/(programa)/cuenta/controles'
 import { estiloBoton } from '@/componentes/ui'

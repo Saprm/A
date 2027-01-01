@@ -1,5 +1,5 @@
 import { ClipboardList, Download, Plus } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { notFound } from 'next/navigation'
 import { Fechas, Filtros, Selector } from '@/componentes/filtros'
 import { celda, conFiltros, leerPagina, Paginas, Th, Vacio, type Parametros } from '@/componentes/listado'

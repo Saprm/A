@@ -1,12 +1,13 @@
 'use client'
 import { BookOpen, Building2, CalendarSync, Check, ChevronsUpDown, ClipboardList, FileText, House, LogOut, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, ReceiptText, Search, Settings, ShoppingCart, Sun, Truck, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
-import Link from 'next/link'
+import Link from './enlace'
 import { useRouter } from 'next/navigation'
 import { DropdownMenu } from 'radix-ui'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { accesoCliente } from '@/modulos/sesion/cliente'
 import { CLASES_PREVIO, RUTA_PREVIO } from '@/modulos/previos/tipos'
 import { t } from '@/textos'
+import { Abriendo } from './abriendo'
 import { Dialogo } from './dialogo'
 import { FondoActivo, Latido, useMarcada } from './movimiento'
 import { cx, estiloEntrada, Logo } from './ui'
@@ -75,7 +76,7 @@ export function Armazon({ children, usuario, empresas, empresa, demostracion, pl
             </button>
           </nav>
         )}
-        <main id="contenido" tabIndex={-1} className={cx('mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 py-6 outline-none sm:px-7', menu.length > 0 && 'sm:pl-3.5')}>{children}</main>
+        <main id="contenido" tabIndex={-1} className={cx('mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 py-6 outline-none sm:px-7', menu.length > 0 && 'sm:pl-3.5')}><Abriendo>{children}</Abriendo></main>
       </div>
     </div>
   )
@@ -237,7 +238,7 @@ function Buscador({ empresas, empresa, copias }: { empresas: EmpresaMenu[]; empr
           }} />
         <ul id="resultados" role="listbox" aria-label={t('buscador.titulo')} className="mt-3">
           {resultados.map((r, i) => (
-            <li key={r.href} id={`resultado-${i}`} role="option" aria-selected={i === elegido} onMouseEnter={() => setElegido(i)} onClick={() => ir(r.href)}
+            <li key={r.href} id={`resultado-${i}`} role="option" aria-selected={i === elegido} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setElegido(i) }} onClick={() => ir(r.href)}
               className={cx('flex min-h-10 items-center gap-3 rounded-xl px-3 transition-colors duration-150', i === elegido && 'bg-tinte')}>
               <span className="min-w-0 flex-1 truncate">{r.nombre}</span><span className="text-sm text-suave">{r.grupo}</span>
             </li>

@@ -1,5 +1,5 @@
 import { CircleQuestionMark } from 'lucide-react'
-import Link from 'next/link'
+import Link from './enlace'
 import type { Porque } from '@/modulos/contabilidad/porque'
 import type { AsientoLista } from '@/modulos/contabilidad/servicio'
 import { euros, importe } from '@/modulos/dinero/calculo'

@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { Filtros } from '@/componentes/filtros'
 import type { Parametros } from '@/componentes/listado'
 import { Titulo } from '@/componentes/pagina'

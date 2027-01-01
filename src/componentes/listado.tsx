@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
-import Link from 'next/link'
+import Link from './enlace'
 import type { ReactNode } from 'react'
 import { t } from '@/textos'
 import { cx, estiloBoton, Panel } from './ui'

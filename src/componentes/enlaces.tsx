@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from './enlace'
 import { Fragment } from 'react'
 import { fecha } from '@/modulos/dinero/fechas'
 import { RUTA_PREVIO, type ClasePrevio } from '@/modulos/previos/tipos'

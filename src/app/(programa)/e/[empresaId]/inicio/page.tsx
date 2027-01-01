@@ -1,6 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, CircleCheck, FileText, Plus } from 'lucide-react'
 import { cookies } from 'next/headers'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import type { ReactNode } from 'react'
 import { Flecha } from '@/componentes/movimiento'
 import { Titulo } from '@/componentes/pagina'

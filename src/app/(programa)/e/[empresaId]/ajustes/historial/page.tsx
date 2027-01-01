@@ -1,5 +1,5 @@
 import { ChevronDown, History } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { Titulo } from '@/componentes/pagina'
 import { estiloBoton, Panel, Pildora } from '@/componentes/ui'
 import { euros } from '@/modulos/dinero/calculo'

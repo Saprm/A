@@ -1,5 +1,5 @@
 import { Copy, Download, Lock } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { notFound } from 'next/navigation'
 import { Desglose, Persona, TablaLineas } from '@/componentes/documento'
 import { AsientoTabla } from '@/componentes/asiento'

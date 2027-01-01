@@ -1,6 +1,7 @@
 const AVISO = 'cuadra:salida'
 
-export const avisarDeSalida = (url: string) => dispatchEvent(new CustomEvent(AVISO, { detail: new URL(url, location.href) }))
+/** Next avisa dentro de su propio cambio de página, y lo que se pintara ahí esperaría al servidor: por eso se sale un momento. */
+export const avisarDeSalida = (url: string) => { const destino = new URL(url, location.href); queueMicrotask(() => dispatchEvent(new CustomEvent(AVISO, { detail: destino }))) }
 
 /** Llama a la función en cuanto se pide otra página, aunque tarde en llegar. Devuelve cómo dejar de escuchar. */
 export function alSalir(hacer: (destino: URL) => void) {

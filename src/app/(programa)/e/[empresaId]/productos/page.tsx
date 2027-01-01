@@ -1,5 +1,5 @@
 import { Download, Package, Plus } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { Filtros, Selector } from '@/componentes/filtros'
 import { celda, conFiltros, leerPagina, Paginas, Th, Vacio, type Parametros } from '@/componentes/listado'
 import { Titulo } from '@/componentes/pagina'

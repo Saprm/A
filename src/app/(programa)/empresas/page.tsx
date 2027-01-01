@@ -1,5 +1,5 @@
 import { Building2, Plus } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { Flecha } from '@/componentes/movimiento'
 import { Titulo } from '@/componentes/pagina'
 import { cx, estiloBoton, Panel, Pildora } from '@/componentes/ui'

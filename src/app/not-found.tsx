@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { estiloBoton, estiloTitulo, Logo } from '@/componentes/ui'
 import { t } from '@/textos'
 

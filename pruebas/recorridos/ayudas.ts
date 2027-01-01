@@ -26,3 +26,12 @@ export async function entrar(p: Page) {
   }
   await expect(p).not.toHaveURL(/entrar|primer-uso/)
 }
+
+/** La empresa de ejemplo, que se crea la primera vez. */
+export async function abrirEjemplo(p: Page) {
+  await p.goto('/empresas')
+  const hay = p.getByRole('link', { name: /Cafés Levante/ }), crear = p.getByRole('button', { name: /empresa de ejemplo/ })
+  await expect(hay.or(crear).first()).toBeVisible()
+  await (await hay.count() ? hay.first() : crear).click()
+  await expect(p).toHaveURL(/\/inicio/)
+}

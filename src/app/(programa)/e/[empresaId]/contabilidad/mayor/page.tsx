@@ -1,5 +1,5 @@
 import { BookOpen } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { Fechas, Filtros } from '@/componentes/filtros'
 import { celda, leerPagina, Paginas, Th, Vacio, type Parametros } from '@/componentes/listado'
 import { Titulo } from '@/componentes/pagina'

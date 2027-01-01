@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useId, useRef, useState } from 'react'
 import { t } from '@/textos'
+import { Girando } from './movimiento'
 import { cx, estiloEntrada } from './ui'
 
 /** Campo de texto que propone opciones del servidor mientras se escribe. Se maneja entero con el teclado. */
@@ -10,23 +11,26 @@ export function Autocompletar<T extends { id: string }>({ valor, alEscribir, alE
 }) {
   const lista = useId()
   const [opciones, setOpciones] = useState<T[]>([])
-  const [abierto, setAbierto] = useState(false)
+  const [abierto, setAbierto] = useState(false), [buscando, setBuscando] = useState(false)
   const [marcada, setMarcada] = useState(-1)
   const pedido = useRef(0), espera = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(espera.current), [])
 
   const pedir = (q: string, ya = false) => {
     clearTimeout(espera.current)
+    setBuscando(true)
     const n = ++pedido.current
     espera.current = setTimeout(async () => {
       const r = await fetch(url(q)).then((x) => (x.ok ? x.json() : [])).catch(() => [])
       // Solo vale la última búsqueda, aunque una anterior conteste más tarde
-      if (n === pedido.current) { setOpciones(r as T[]); setMarcada(-1) }
+      if (n === pedido.current) { setOpciones(r as T[]); setMarcada(-1); setBuscando(false) }
     }, ya ? 0 : 150)
   }
   const cerrar = () => { setAbierto(false); setMarcada(-1) }
   const elegir = (i: number) => { cerrar(); if (i < opciones.length) alElegir(opciones[i]!); else crear?.hacer() }
-  const total = opciones.length + (crear ? 1 : 0)
+  // Con la lista aún vacía no se ofrece crear: al llegar las opciones se movería justo al ir a tocarla
+  const conCrear = crear && (!buscando || opciones.length > 0), esperando = buscando && !opciones.length && !!valor.trim()
+  const total = opciones.length + (conCrear ? 1 : 0)
   const fila = (i: number) => cx('flex min-h-10 items-center gap-3 rounded-xl px-3 py-1.5', i === marcada && 'bg-tinte')
 
   return (
@@ -41,14 +45,15 @@ export function Autocompletar<T extends { id: string }>({ valor, alEscribir, alE
           if (e.key === 'Enter' && abierto && marcada >= 0) { e.preventDefault(); elegir(marcada) }
           if (e.key === 'Escape' && abierto) { e.stopPropagation(); cerrar() }
         }} />
-      <ul id={lista} role="listbox" aria-label={etiqueta} hidden={!abierto || !total} className="absolute top-full left-0 z-30 mt-1.5 max-h-72 w-full min-w-64 animate-crecer overflow-y-auto rounded-2xl border border-linea bg-panel p-1.5 shadow-xl">
+      <ul id={lista} role="listbox" aria-label={etiqueta} hidden={!abierto || !(total || esperando)} className="absolute top-full left-0 z-30 mt-1.5 max-h-72 w-full min-w-64 animate-crecer overflow-y-auto rounded-2xl border border-linea bg-panel p-1.5 shadow-xl">
+        {esperando && <li role="option" aria-disabled aria-selected={false} className="flex min-h-10 items-center gap-2.5 px-3 text-suave"><Girando size={15} />{t('comun.buscando')}</li>}
         {opciones.map((o, i) => {
           const { titulo, detalle } = pintar(o)
-          return <li key={o.id} id={`${lista}-${i}`} role="option" aria-selected={i === marcada} className={fila(i)} onMouseEnter={() => setMarcada(i)} onMouseDown={(e) => { e.preventDefault(); elegir(i) }}><span className="min-w-0 flex-1 truncate">{titulo}</span>{detalle && <span className="text-sm text-suave tabular-nums">{detalle}</span>}</li>
+          return <li key={o.id} id={`${lista}-${i}`} role="option" aria-selected={i === marcada} className={fila(i)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setMarcada(i) }} onMouseDown={(e) => { e.preventDefault(); elegir(i) }}><span className="min-w-0 flex-1 truncate">{titulo}</span>{detalle && <span className="text-sm text-suave tabular-nums">{detalle}</span>}</li>
         })}
-        {crear && <li id={`${lista}-${opciones.length}`} role="option" aria-selected={marcada === opciones.length} className={cx(fila(opciones.length), 'font-semibold text-principal')} onMouseEnter={() => setMarcada(opciones.length)} onMouseDown={(e) => { e.preventDefault(); elegir(opciones.length) }}>{crear.texto}</li>}
+        {conCrear && <li id={`${lista}-${opciones.length}`} role="option" aria-selected={marcada === opciones.length} className={cx(fila(opciones.length), 'font-semibold text-principal')} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setMarcada(opciones.length) }} onMouseDown={(e) => { e.preventDefault(); elegir(opciones.length) }}>{crear.texto}</li>}
       </ul>
-      {abierto && !total && valor && <p role="status" className="sr-only">{t('comun.sinResultados')}</p>}
+      {abierto && !buscando && !total && valor && <p role="status" className="sr-only">{t('comun.sinResultados')}</p>}
     </div>
   )
 }

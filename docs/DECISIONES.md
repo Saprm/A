@@ -84,3 +84,5 @@
 | 31/12/2026 | En la versión de prueba en internet el email está apagado | Render bloquea el envío en su plan gratuito, y ahí no conviene escribir una contraseña de verdad | Sí |
 | 31/12/2026 | Las pruebas se pueden repartir con `PARTE=1`, `PARTE=2`…, cada una con su base de datos | Tardan mucho menos | Sí |
 | 01/01/2027 | Al pulsar otra cosa mientras un documento se guarda, manda lo que se ha pulsado: la dirección de la página ya no cambia. Pedir otro documento nuevo vacía el editor al momento, y el anterior queda en borrador | Con la web lenta, el programa devolvía al documento anterior (avisado por el usuario) | Sí |
+| 01/01/2027 | Los enlaces no preparan la pantalla por adelantado. Al pulsar, se ve al momento la silueta de la pantalla que llega | Cada pantalla lanzaba hasta 15 peticiones y, en un servidor pequeño, lo pulsado esperaba detrás sin que se notara (avisado por el usuario, en el móvil) | Sí |
+| 01/01/2027 | Se puede confirmar un documento mientras se guarda. Lo que falte se dice al terminar de guardar | En la web lenta decía que faltaba el cliente ya elegido y obligaba a repetir | Sí |

@@ -1,5 +1,5 @@
 import { Download, FileText, Plus, ReceiptText } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { Fechas, Filtros, Selector } from '@/componentes/filtros'
 import { celda, conFiltros, leerPagina, Paginas, Th, Vacio, type Parametros } from '@/componentes/listado'
 import { Titulo } from '@/componentes/pagina'

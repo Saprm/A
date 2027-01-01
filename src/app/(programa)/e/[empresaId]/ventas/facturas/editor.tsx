@@ -1,6 +1,6 @@
 'use client'
 import { Check, CircleAlert, FileText, Plus, Trash2, Truck, UserRoundPlus, X } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { useRouter } from 'next/navigation'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { crearSinSalir } from '@/app/(programa)/e/[empresaId]/contactos/acciones'
@@ -56,10 +56,14 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
 
   // ─── Guardado automático: de uno en uno, y siempre lo último escrito ───
   const ultimo = useRef(d), idActual = useRef(idInicial), hecho = useRef(d), cola = useRef<Promise<unknown>>(Promise.resolve()), espera = useRef<ReturnType<typeof setTimeout>>(undefined), tocado = useRef(false), saliendo = useRef(false)
+  // Los datos del cliente elegido vienen del servidor: lo que se guarde mientras tanto los espera
+  const eleccion = useRef(0), trayendoCliente = useRef<Promise<unknown>>(undefined)
 
   const enviar = useCallback((): Promise<Guardado | null> => {
     clearTimeout(espera.current)
     const turno = cola.current.then(async () => {
+      if (trayendoCliente.current) { setEstado('guardando'); await trayendoCliente.current }
+      clearTimeout(espera.current)
       const ahora = ultimo.current
       if (ahora === hecho.current && idActual.current) return null
       setEstado('guardando')
@@ -87,7 +91,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
           if (!saliendo.current) { alCrear?.(`${ruta}/${g.id}`); history.replaceState(null, '', `${ruta}/${g.id}`) }
         }
       }
-      setEstado(!bien ? 'revisar' : ultimo.current === ahora ? 'guardado' : 'pendiente')
+      setEstado(!bien ? 'revisar' : ultimo.current === ahora && !trayendoCliente.current ? 'guardado' : 'pendiente')
       return { ...g, errores }
     })
     cola.current = turno.catch(() => {})
@@ -115,7 +119,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
       dejar()
       removeEventListener('beforeunload', avisar)
       if (!tocado.current) return
-      const pendiente = ultimo.current !== hecho.current ? enviar() : Promise.resolve()
+      const pendiente = ultimo.current !== hecho.current || trayendoCliente.current ? enviar() : Promise.resolve()
       pendiente.catch(() => {}).finally(() => router.refresh())
     }
   }, [enviar, router])
@@ -134,12 +138,22 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
   const conContrato = clase === 'contrato', tipos: readonly TipoLinea[] = tique ? TIPOS_PRODUCTO : TIPOS_LINEA
 
   const linea = (i: number, x: Partial<Linea>) => cambiar({ lineas: ultimo.current.lineas.map((l, j) => (j === i ? { ...l, ...x } : l)) })
-  const ponerCliente = async (clienteId: string) => {
-    const k: ClienteElegido | null = await datosCliente(empresaId, clienteId)
-    if (!k) return
-    setTextoCliente(k.nombre)
-    setCliente(k)
-    cambiar({ contactoId: k.id, formaPago: k.formaPago, plazos: [{ dias: k.dias, pct: '100' }], retencion: k.retencion, direccionId: null })
+  const ponerCliente = (clienteId: string) => {
+    const n = ++eleccion.current
+    tocado.current = true
+    setEstado('pendiente')
+    const trayendo = (async () => {
+      const k: ClienteElegido | null = await datosCliente(empresaId, clienteId)
+      // Mientras llegaba se ha escrito otro
+      if (n !== eleccion.current) return
+      if (!k) return setTextoCliente('')
+      setTextoCliente(k.nombre)
+      setCliente(k)
+      cambiar({ contactoId: k.id, formaPago: k.formaPago, plazos: [{ dias: k.dias, pct: '100' }], retencion: k.retencion, direccionId: null })
+    })()
+    // Si no llega, el campo se vacía: así se ve que hay que elegirlo otra vez
+    const fin: Promise<unknown> = trayendo.catch(() => { if (n === eleccion.current) setTextoCliente('') }).finally(() => { if (trayendoCliente.current === fin) trayendoCliente.current = undefined })
+    trayendoCliente.current = fin
   }
   const importePortes = portes === null ? null : leerNumero(portes)
   const ponerPortes = () => {
@@ -153,7 +167,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
   // Vender fuera con IVA español casi siempre es un descuido: se avisa mientras no haya ninguna línea con su IVA
   const zona = !corrige && !tique && cliente && cliente.zona !== 'espana' && !d.lineas.some((l) => vigentes.find((x) => x.clave === l.iva)?.paraFuera) ? cliente.zona : null
 
-  const abrirEmitir = () => { setAbierto(true); if (ultimo.current !== hecho.current || !idActual.current) enviar() }
+  const abrirEmitir = () => { setAbierto(true); if (ultimo.current !== hecho.current || !idActual.current || trayendoCliente.current) enviar() }
   const [errorEmitir, setErrorEmitir] = useState('')
   const hacerEmitir = () => empezar(async () => {
     setErrorEmitir('')
@@ -163,17 +177,21 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
     if (x?.mensaje) setErrorEmitir(x.mensaje)
   })
   const enlaceFalta: Partial<Record<Guardado['faltas'][number]['cual'], string>> = { clienteDatos: `/e/${empresaId}/contactos/${d.contactoId}`, ...(administra ? { empresaDatos: `/e/${empresaId}/ajustes/empresa` } : {}) }
-  const puede = estado === 'guardado' && !r.faltas.length
+  // Mientras se guarda aún no se sabe si falta algo: se puede confirmar ya, y lo que falte sale al terminar
+  const comprobando = estado === 'pendiente' || estado === 'guardando', faltas = comprobando ? [] : r.faltas
+  const puede = comprobando || (estado === 'guardado' && !faltas.length)
 
   return (
     <>
       <div className="flex flex-wrap items-center gap-2.5">
-        <p role="status" className={cx('mr-auto flex items-center gap-2 text-sm', estado === 'revisar' ? 'font-medium text-error' : 'text-suave')}>
+        {/* Los botones no cambian de sitio al guardarse: en el móvil se tocaría el que no es */}
+        <p role="status" className={cx('flex min-h-6 w-full items-center gap-2 text-sm sm:mr-auto sm:w-auto', estado === 'revisar' ? 'font-medium text-error' : 'text-suave')}>
           {estado === 'guardando' && <><Girando size={15} />{t('ventas.guardando')}</>}{estado === 'pendiente' && t('ventas.sinGuardar')}
           {estado === 'guardado' && <><Check size={15} className="animate-brotar text-correcto" aria-hidden />{t('ventas.guardado')}</>}{estado === 'revisar' && <><CircleAlert size={15} aria-hidden />{r.mensaje ?? t('ventas.revisar')}</>}
         </p>
-        {id && <a href={`${ruta}/${id}/pdf`} target="_blank" rel="noreferrer" className={estiloBoton()}><FileText size={16} aria-hidden />{t('ventas.verPdf')}</a>}
-        <Boton tono="principal" onClick={abrirEmitir}>{t(previo ? `terminar.${previo}` : 'ventas.emitir')}</Boton>
+        <Boton tono="principal" className="sm:order-1" onClick={abrirEmitir}>{t(previo ? `terminar.${previo}` : 'ventas.emitir')}</Boton>
+        {id ? <a href={`${ruta}/${id}/pdf`} target="_blank" rel="noreferrer" className={cx(estiloBoton(), 'animate-aparecer')}><FileText size={16} aria-hidden />{t('ventas.verPdf')}</a>
+          : <span aria-hidden className={cx(estiloBoton(), 'invisible')}><FileText size={16} />{t('ventas.verPdf')}</span>}
       </div>
 
       <Panel className="grid gap-4 sm:grid-cols-6">
@@ -182,7 +200,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
           <div className="flex gap-2">
             <Autocompletar<{ id: string; nombre: string; nif: string | null }> id="cliente" className="min-w-0 flex-1" etiqueta={t('ventas.cliente')} placeholder={t('ventas.buscarCliente')} valor={textoCliente}
               url={(q) => `/e/${empresaId}/buscar?que=clientes&q=${encodeURIComponent(q)}`} pintar={(x) => ({ titulo: x.nombre, detalle: x.nif ?? undefined })}
-              alEscribir={(v) => { setTextoCliente(v); setCliente(null); if (ultimo.current.contactoId) cambiar({ contactoId: null }) }} alElegir={(x) => { setTextoCliente(x.nombre); ponerCliente(x.id) }}
+              alEscribir={(v) => { eleccion.current++; setTextoCliente(v); setCliente(null); if (ultimo.current.contactoId) cambiar({ contactoId: null }) }} alElegir={(x) => { setTextoCliente(x.nombre); ponerCliente(x.id) }}
               crear={{ texto: t('ventas.crearCliente'), hacer: () => setCreando(d.contactoId ? '' : textoCliente) }} />
             <Boton aria-label={t('ventas.crearCliente')} title={t('ventas.crearCliente')} className="px-3" onClick={() => setCreando(d.contactoId ? '' : textoCliente)}><UserRoundPlus size={17} aria-hidden /></Boton>
           </div>
@@ -292,13 +310,13 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
       {id && <div><Confirmar boton={t('comun.eliminar')} titulo={t('ventas.eliminarTitulo')} texto={t(previo ? 'previos.eliminarTexto' : 'ventas.eliminarTexto')} confirmar={t('comun.eliminar')} accion={async () => { clearTimeout(espera.current); await cola.current; hecho.current = ultimo.current; await (previo ? mandarPapelera : papelera)(empresaId, id, true); return {} }} /></div>}
 
       <Dialogo titulo={t(previo ? `terminarTitulo.${previo}` : corrige ? 'rectificar.emitirTitulo' : tique ? 'ventas.emitirTituloTique' : 'ventas.emitirTitulo')} descripcion={t(previo ? `terminarTexto.${previo}` : 'ventas.emitirTexto')} abierto={abierto} alCambiar={(a) => { setAbierto(a); setErrorEmitir('') }}>
-        {r.faltas.length > 0 && <div className="mb-4 rounded-xl bg-aviso-fondo p-4"><p className="font-semibold text-aviso">{t(previo ? 'previos.faltaTitulo' : 'ventas.faltaTitulo')}</p>
-          <ul className="mt-1.5 flex list-disc flex-col gap-1 pl-5">{r.faltas.map((f) => <li key={f.cual}>{f.texto} {enlaceFalta[f.cual] && <Link href={enlaceFalta[f.cual]!} className="font-semibold text-principal underline">{t('faltas.completar')}</Link>}</li>)}</ul></div>}
+        {faltas.length > 0 && <div className="mb-4 rounded-xl bg-aviso-fondo p-4"><p className="font-semibold text-aviso">{t(previo ? 'previos.faltaTitulo' : 'ventas.faltaTitulo')}</p>
+          <ul className="mt-1.5 flex list-disc flex-col gap-1 pl-5">{faltas.map((f) => <li key={f.cual}>{f.texto} {enlaceFalta[f.cual] && <Link href={enlaceFalta[f.cual]!} className="font-semibold text-principal underline">{t('faltas.completar')}</Link>}</li>)}</ul></div>}
         {estado === 'revisar' && <Aviso tono="error" className="mb-4">{r.mensaje ?? t('ventas.revisar')}</Aviso>}
         {errorEmitir && <Aviso tono="error" className="mb-4">{errorEmitir}</Aviso>}
         {puede && <p className="mb-4 flex items-baseline justify-between gap-4 rounded-xl bg-tinte px-4 py-3"><span className="min-w-0 truncate">{textoCliente || t('ventas.sinIdentificar')}</span><strong className="text-lg tabular-nums">{importe(calculo.total)} €</strong></p>}
         <div className="flex flex-wrap justify-end gap-3"><Boton onClick={() => setAbierto(false)}>{t('comun.cancelar')}</Boton>
-          <Boton tono="principal" disabled={!puede || emitiendo} onClick={hacerEmitir}>{(emitiendo || estado === 'guardando') && <Girando />}{t(emitiendo ? (previo ? 'ventas.guardando' : 'ventas.emitiendo') : previo ? `terminar.${previo}` : corrige ? 'rectificar.emitirBoton' : tique ? 'ventas.emitirBotonTique' : 'ventas.emitirBoton')}</Boton></div>
+          <Boton tono="principal" disabled={!puede || emitiendo} onClick={hacerEmitir}>{emitiendo && <Girando />}{t(emitiendo ? (previo ? 'ventas.guardando' : 'ventas.emitiendo') : previo ? `terminar.${previo}` : corrige ? 'rectificar.emitirBoton' : tique ? 'ventas.emitirBotonTique' : 'ventas.emitirBoton')}</Boton></div>
       </Dialogo>
 
       <Dialogo titulo={t('ventas.anadirPortes')} descripcion={t('ventas.portesTexto')} abierto={portes !== null} alCambiar={(a) => { if (!a) setPortes(null) }}>

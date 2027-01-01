@@ -1,7 +1,7 @@
 {
   "comun": {
     "guardar": "Guardar cambios", "guardando": "Guardando…", "guardado": "Cambios guardados.", "cancelar": "Cancelar", "cerrar": "Cerrar", "volver": "Volver", "ayuda": "Ayuda", "opcional": "opcional",
-    "copiar": "Copiar", "copiado": "Copiado", "abriendo": "Abriendo…", "buscar": "Buscar", "filtrar": "Filtrar", "quitarFiltros": "Quitar filtros", "desde": "Desde", "hasta": "Hasta", "todos": "Todos",
+    "copiar": "Copiar", "copiado": "Copiado", "buscando": "Buscando…", "abriendo": "Abriendo…", "buscar": "Buscar", "filtrar": "Filtrar", "quitarFiltros": "Quitar filtros", "desde": "Desde", "hasta": "Hasta", "todos": "Todos",
     "exportar": "Exportar a Excel (CSV)", "anterior": "Anterior", "siguiente": "Siguiente", "pagina": "Página {n} de {de}", "sinResultados": "No hay nada con esos filtros.", "papelera": "Papelera",
     "recuperar": "Recuperar", "recuperado": "Recuperado.", "editar": "Editar", "eliminar": "Enviar a la papelera", "ordenarPor": "Ordenar por {campo}", "paginas": "Páginas",
     "resultados": "{n} resultados", "unResultado": "1 resultado", "ningunValor": "Sin indicar", "si": "Sí", "no": "No", "saltar": "Ir al contenido",
@@ -238,7 +238,7 @@
     "plazo": "Vencimiento {n}", "suma": "Suma", "base": "Base imponible", "baseDe": "Base al {iva}", "cuotaDe": "Cuota de {iva}", "retencionDe": "Retención {pct} %", "totalPagar": "Total",
     "emitir": "Emitir", "emitiendo": "Emitiendo…", "emitirTitulo": "¿Emitir la factura?",
     "emitirTexto": "Recibirá su número definitivo y se hará su asiento contable. Después ya no se podrá modificar.", "emitirBoton": "Emitir la factura", "emitida": "Factura {codigo} emitida.",
-    "faltaTitulo": "Para poder emitirla falta:", "descargar": "Descargar PDF", "verPdf": "Ver borrador en PDF", "duplicar": "Duplicar", "eliminarTitulo": "¿Enviar este borrador a la papelera?",
+    "faltaTitulo": "Para poder emitirla falta:", "descargar": "Descargar PDF", "verPdf": "Ver PDF", "duplicar": "Duplicar", "eliminarTitulo": "¿Enviar este borrador a la papelera?",
     "eliminarTexto": "Podrás recuperarlo desde la lista de facturas.", "papelera": "Borradores en la papelera", "fija": "Emitida el {fecha}. No se puede modificar.", "asientos": "Contabilidad",
     "verAsientos": "Ver en contabilidad", "cobradoDe": "Cobrado {cobrado} de {total}", "datosCliente": "Cliente", "resumen": "Importe", "cobrada": "Cobrada del todo",
     "ayuda": "Una factura empieza como borrador y puedes cambiarla cuanto quieras. Al emitirla recibe su número, se hace su asiento contable y ya no se puede modificar. Ejemplo: haces una factura de 100,00 € con IVA del 21 %, tu cliente debe 121,00 € y, al cobrarlos, queda a cero. Si hay un error o te devuelven algo, pulsa «Corregir»: se hace una factura rectificativa que resta lo que toca.",

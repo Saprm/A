@@ -1,5 +1,5 @@
 import { Tags } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { celda, Th, Vacio } from '@/componentes/listado'
 import { Titulo } from '@/componentes/pagina'
 import { cx, Panel } from '@/componentes/ui'

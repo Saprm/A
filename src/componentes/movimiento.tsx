@@ -26,12 +26,13 @@ export function Flecha({ size = 24 }: { size?: number }) {
 /** Opción marcada de un menú: cambia al pulsar, sin esperar a que el servidor conteste. */
 export function useMarcada() {
   const ruta = usePathname()
-  const [pulsada, setPulsada] = useState<{ href: string; desde: string }>()
+  const [pulsada, setPulsada] = useState<string>(), [antes, setAntes] = useState(ruta)
+  // En cuanto cambia la pantalla, manda otra vez la dirección real
+  if (ruta !== antes) { setAntes(ruta); setPulsada(undefined) }
   return {
-    // En cuanto cambia la pantalla, manda otra vez la dirección real
-    marcada: pulsada?.desde === ruta ? pulsada.href : ruta,
+    marcada: pulsada ?? ruta,
     alPulsar: (href: string) => (e: MouseEvent) => {
-      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setPulsada({ href, desde: ruta })
+      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setPulsada(href)
     },
   }
 }

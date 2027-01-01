@@ -1,6 +1,6 @@
 'use client'
 import { BellRing, Download, Mail, MessageCircle, Plus, Send } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/componentes/enlace'
 import { useState, type ReactNode } from 'react'
 import { Dialogo } from '@/componentes/dialogo'
 import { Formulario } from '@/componentes/formulario'
