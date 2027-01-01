@@ -7,7 +7,8 @@ import type { Fiscal, GrupoIva } from '../modulos/ventas/tipos'
 import { TIPOS_CAMPO, type Entrega } from '../modulos/contactos/tipos'
 import { CANALES, CLASES_ENVIO } from '../modulos/envios/tipos'
 import { AVANCES, CLASES_PREVIO, ESTADOS_PREVIO } from '../modulos/previos/tipos'
-import { empresas } from './esquema'
+import { CLASES_COMPRA, REGIMENES } from '../modulos/compras/tipos'
+import { empresas, usuarios } from './esquema'
 
 const lista = (valores: readonly string[]) => sql.raw(valores.map((v) => `'${v}'`).join(', '))
 const momento = (n: string) => timestamp(n, { withTimezone: true })
@@ -81,6 +82,10 @@ export const contactos = pgTable('contactos', {
   notas: text('notas'),
   /** Subcuenta propia (43000001). Se crea con su primera factura. */
   cuentaCliente: text('cuenta_cliente'),
+  /** Como proveedor: 40000001 si vende mercancía, 41000001 si presta servicios. Se crea con su primer gasto. */
+  cuentaProveedor: text('cuenta_proveedor'),
+  /** Si además vende bienes que duran años, como una máquina: 52300001. */
+  cuentaInmovilizado: text('cuenta_inmovilizado'),
   /** Lo escrito en los campos inventados por la empresa, por el id de cada campo. */
   campos: jsonb('campos').$type<Record<string, string>>().notNull().default({}),
   /** Última respuesta del registro europeo VIES, y para qué número fue. */
@@ -94,6 +99,8 @@ export const contactos = pgTable('contactos', {
 }, (t) => [
   unique('contactos_de_empresa').on(t.empresaId, t.id),
   unique('contactos_cuenta_cliente').on(t.empresaId, t.cuentaCliente),
+  unique('contactos_cuenta_proveedor').on(t.empresaId, t.cuentaProveedor),
+  unique('contactos_cuenta_inmovilizado').on(t.empresaId, t.cuentaInmovilizado),
   foreignKey({ name: 'contactos_tarifa', columns: [t.empresaId, t.tarifaId], foreignColumns: [tarifas.empresaId, tarifas.id] }),
   index('contactos_nif').on(t.empresaId, t.nif),
   index('contactos_nombre').on(t.empresaId, t.razonSocial),
@@ -228,7 +235,7 @@ export const contadores = pgTable('contadores', {
   ultimo: integer('ultimo').notNull(),
 }, (t) => [primaryKey({ columns: [t.empresaId, t.clave, t.anio] })])
 
-export const TIPOS_ASIENTO = ['factura_emitida', 'cobro', 'anulacion_cobro', 'rectificativa', 'devolucion'] as const
+export const TIPOS_ASIENTO = ['factura_emitida', 'cobro', 'anulacion_cobro', 'rectificativa', 'devolucion', 'gasto', 'anulacion_gasto', 'pago', 'anulacion_pago', 'devolucion_gasto'] as const
 export type TipoAsiento = (typeof TIPOS_ASIENTO)[number]
 
 export const asientos = pgTable('asientos', {
@@ -239,13 +246,18 @@ export const asientos = pgTable('asientos', {
   fecha: date('fecha').notNull(),
   tipo: text('tipo', { enum: TIPOS_ASIENTO }).notNull(),
   concepto: text('concepto').notNull(),
-  documentoId: uuid('documento_id').notNull(),
+  /** De qué nace: una venta o una compra. */
+  documentoId: uuid('documento_id'),
+  compraId: uuid('compra_id'),
   creadoEn: creadoEn(),
 }, (t) => [
   unique('asientos_de_empresa').on(t.empresaId, t.id),
   unique('asientos_numero').on(t.empresaId, t.ejercicio, t.numero),
   index('asientos_fecha').on(t.empresaId, t.fecha),
   foreignKey({ name: 'asientos_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
+  foreignKey({ name: 'asientos_compra', columns: [t.empresaId, t.compraId], foreignColumns: [documentosCompra.empresaId, documentosCompra.id] }),
+  index('asientos_de_compra').on(t.compraId),
+  check('asientos_origen', sql`num_nonnulls(${t.documentoId}, ${t.compraId}) = 1`),
   check('asientos_tipo', sql`${t.tipo} in (${lista(TIPOS_ASIENTO)})`),
   check('asientos_ejercicio', sql`${t.ejercicio} = extract(year from ${t.fecha})`),
 ])
@@ -515,6 +527,106 @@ export const cobros = pgTable('cobros', {
   check('cobros_importe', sql`${t.importe} <> 0`),
   check('cobros_medio', sql`${t.medio} in (${lista(MEDIOS_COBRO)})`),
   check('cobros_anulado', sql`(${t.anuladoEn} is null) = (${t.asientoAnulacionId} is null)`),
+])
+
+// ─── Compras ───
+
+/** Gastos: facturas de proveedores y tiques. En borrador hasta que la persona los confirma. */
+export const documentosCompra = pgTable('documentos_compra', {
+  id: id(),
+  empresaId: empresaId(),
+  clase: text('clase', { enum: CLASES_COMPRA }).notNull().default('factura'),
+  estado: text('estado', { enum: ['borrador', 'confirmado'] }).notNull().default('borrador'),
+  /** Número propio, correlativo por años (G27-0001). Se asigna al confirmar y se conserva aunque se vuelva a abrir. */
+  codigo: text('codigo'),
+  contactoId: uuid('contacto_id'),
+  /** El que ha puesto el proveedor en su factura. */
+  numero: text('numero'),
+  fecha: date('fecha').notNull(),
+  vence: date('vence'),
+  regimen: text('regimen', { enum: REGIMENES }).notNull().default('nacional'),
+  /** Un tique solo permite deducir el IVA si lleva el NIF y el domicilio de la empresa (artículo 7.2 del RD 1619/2012). */
+  conDatos: boolean('con_datos').notNull().default(true),
+  retencion: text('retencion'),
+  retencionPct: porcentaje('retencion_pct').notNull().default('0'),
+  base: centimos('base').notNull().default(sql`0`),
+  cuotaIva: centimos('cuota_iva').notNull().default(sql`0`),
+  /** Parte del IVA que no se recupera: es más gasto. */
+  noDeducible: centimos('no_deducible').notNull().default(sql`0`),
+  cuotaRetencion: centimos('cuota_retencion').notNull().default(sql`0`),
+  /** El que pone el documento. Para confirmar tiene que coincidir con la suma. */
+  total: centimos('total').notNull().default(sql`0`),
+  /** Si ya estaba pagado al apuntarlo: el pago se registra al confirmar. */
+  pagadoMedio: text('pagado_medio', { enum: MEDIOS_COBRO }),
+  pagadoFecha: date('pagado_fecha'),
+  /** La persona ha visto el aviso de posible duplicado y ha dicho que no lo es. */
+  noDuplicado: boolean('no_duplicado').notNull().default(false),
+  notas: text('notas'),
+  /** Copia de los datos del proveedor al confirmar, y cuenta en la que queda lo que se le debe. */
+  proveedor: jsonb('proveedor').$type<Fiscal>(),
+  cuentaProveedor: text('cuenta_proveedor'),
+  asientoId: uuid('asiento_id'),
+  confirmadoEn: momento('confirmado_en'),
+  creadoPor: text('creado_por').notNull().references(() => usuarios.id),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+  eliminadoEn: eliminadoEn(),
+}, (t) => [
+  unique('compras_de_empresa').on(t.empresaId, t.id),
+  unique('compras_codigo').on(t.empresaId, t.codigo),
+  index('compras_fecha').on(t.empresaId, t.fecha),
+  index('compras_contacto').on(t.empresaId, t.contactoId),
+  foreignKey({ name: 'compras_contacto_fk', columns: [t.empresaId, t.contactoId], foreignColumns: [contactos.empresaId, contactos.id] }),
+  foreignKey({ name: 'compras_cuenta_fk', columns: [t.empresaId, t.cuentaProveedor], foreignColumns: [cuentas.empresaId, cuentas.codigo] }),
+  check('compras_clase', sql`${t.clase} in (${lista(CLASES_COMPRA)}) and ${t.regimen} in (${lista(REGIMENES)})`),
+  check('compras_medio', sql`${t.pagadoMedio} in (${lista(MEDIOS_COBRO)}) and (${t.pagadoMedio} is null) = (${t.pagadoFecha} is null)`),
+  check('compras_estado', sql`case ${t.estado} when 'confirmado'
+    then num_nulls(${t.codigo}, ${t.cuentaProveedor}, ${t.asientoId}, ${t.confirmadoEn}) = 0 and ${t.eliminadoEn} is null and ${t.total} <> 0
+      and ${t.total} = ${t.base} + case when ${t.regimen} = 'nacional' then ${t.cuotaIva} else 0 end - ${t.cuotaRetencion}
+    when 'borrador' then num_nonnulls(${t.cuentaProveedor}, ${t.asientoId}, ${t.confirmadoEn}) = 0 else false end`),
+])
+
+export const lineasCompra = pgTable('lineas_compra', {
+  id: id(),
+  empresaId: empresaId(),
+  documentoId: uuid('documento_id').notNull(),
+  orden: integer('orden').notNull(),
+  concepto: text('concepto').notNull(),
+  /** Subcuenta de gasto o de activo. Vacía mientras no se elige. */
+  cuenta: text('cuenta').notNull(),
+  base: centimos('base').notNull(),
+  iva: text('iva').notNull(),
+  ivaPct: porcentaje('iva_pct').notNull(),
+  cuota: centimos('cuota').notNull(),
+  deduciblePct: porcentaje('deducible_pct').notNull().default('100'),
+  etiquetas: text('etiquetas').array().notNull().default(sql`'{}'::text[]`),
+}, (t) => [
+  index('lineas_compra_documento').on(t.documentoId),
+  foreignKey({ name: 'lineas_de_compra', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosCompra.empresaId, documentosCompra.id] }),
+  check('lineas_compra_deducible', sql`${t.deduciblePct} between 0 and 100`),
+])
+
+export const pagos = pgTable('pagos', {
+  id: id(),
+  empresaId: empresaId(),
+  documentoId: uuid('documento_id').notNull(),
+  fecha: date('fecha').notNull(),
+  importe: centimos('importe').notNull(),
+  medio: text('medio', { enum: MEDIOS_COBRO }).notNull(),
+  asientoId: uuid('asiento_id').notNull(),
+  anuladoEn: momento('anulado_en'),
+  asientoAnulacionId: uuid('asiento_anulacion_id'),
+  creadoEn: creadoEn(),
+}, (t) => [
+  index('pagos_documento').on(t.documentoId),
+  index('pagos_fecha').on(t.empresaId, t.fecha),
+  foreignKey({ name: 'pagos_de_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosCompra.empresaId, documentosCompra.id] }),
+  foreignKey({ name: 'pagos_asiento', columns: [t.empresaId, t.asientoId], foreignColumns: [asientos.empresaId, asientos.id] }),
+  foreignKey({ name: 'pagos_asiento_anulacion', columns: [t.empresaId, t.asientoAnulacionId], foreignColumns: [asientos.empresaId, asientos.id] }),
+  // Negativo: dinero que devuelve el proveedor
+  check('pagos_importe', sql`${t.importe} <> 0`),
+  check('pagos_medio', sql`${t.medio} in (${lista(MEDIOS_COBRO)})`),
+  check('pagos_anulado', sql`(${t.anuladoEn} is null) = (${t.asientoAnulacionId} is null)`),
 ])
 
 // ─── Registros de facturación (Orden HAC/1177/2024). Preparado, sin enviar nada ───

@@ -3,9 +3,11 @@ import Link from '@/componentes/enlace'
 import { notFound } from 'next/navigation'
 import { Dato } from '@/componentes/listado'
 import { Titulo } from '@/componentes/pagina'
-import { Estado, EstadoDe } from '@/componentes/situacion'
+import { Estado, EstadoCompra, EstadoDe } from '@/componentes/situacion'
 import { Aviso, estiloBoton, Panel } from '@/componentes/ui'
 import { entorno } from '@/config/entorno'
+import { situacionCompra } from '@/modulos/compras/calculo'
+import { listarGastos } from '@/modulos/compras/servicio'
 import { impuestosEn, obtenerContacto } from '@/modulos/contactos/servicio'
 import { listarCampos, obtenerFicha } from '@/modulos/contactos/ficha'
 import { enUnaLinea, type TipoCampo } from '@/modulos/contactos/tipos'
@@ -14,6 +16,7 @@ import { fecha, hoy } from '@/modulos/dinero/fechas'
 import { esUE, PAISES } from '@/modulos/paises'
 import { listarPrevios } from '@/modulos/previos/servicio'
 import { RUTA_PREVIO, situacionPrevio } from '@/modulos/previos/tipos'
+import { puedeGastos } from '@/modulos/permisos/calculo'
 import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
 import { situacion } from '@/modulos/ventas/calculo'
 import { listarTarifas } from '@/modulos/tarifas/servicio'
@@ -28,16 +31,17 @@ const verCampo = (tipo: TipoCampo, v: string, editar = false) => (!v ? '' : tipo
 
 export default async function Contacto({ params }: { params: Promise<{ empresaId: string; contactoId: string }> }) {
   const { empresaId, contactoId } = await params
-  const { contexto, cambia } = await exigirArea(empresaId, 'ventas')
+  const { contexto, cambia, rol } = await exigirArea(empresaId, 'ventas')
   const k = await obtenerContacto(contexto, exigirId(contactoId))
   if (!k) notFound()
-  const [facturas, previos, impuestos, tarifas, propios, ficha] = await Promise.all([listarFacturas(contexto, { contactoId }, 10), listarPrevios(contexto, { contactoId }, 10), impuestosEn(contexto, hoy()), listarTarifas(contexto), listarCampos(contexto), obtenerFicha(contexto, contactoId)])
+  const [facturas, previos, impuestos, tarifas, propios, ficha, gastos] = await Promise.all([listarFacturas(contexto, { contactoId }, 10), listarPrevios(contexto, { contactoId }, 10), impuestosEn(contexto, hoy()), listarTarifas(contexto), listarCampos(contexto), obtenerFicha(contexto, contactoId), puedeGastos(rol, 'ver') ? listarGastos(contexto, { contactoId }, 10) : null])
   const suyo = { empresaId, contactoId, cambia: cambia && !k.eliminadoEn }
   const s = (v: string | null) => v ?? ''
   return (
     <div className="entrada flex flex-col gap-5">
       <Titulo titulo={k.razonSocial} texto={k.nombreComercial ?? undefined} ayuda={t('contactos.ayuda')}>
         {cambia && !k.eliminadoEn && k.esCliente && <Link href={`/e/${empresaId}/ventas/facturas/nueva?contacto=${k.id}`} className={estiloBoton({ tono: 'principal' })}><Plus size={16} aria-hidden />{t('contactos.nuevaFactura')}</Link>}
+        {puedeGastos(rol, 'cambiar') && !k.eliminadoEn && k.esProveedor && <Link href={`/e/${empresaId}/compras/gastos/nuevo?proveedor=${k.id}`} className={estiloBoton(k.esCliente ? undefined : { tono: 'principal' })}><Plus size={16} aria-hidden />{t('compras.nuevoDe')}</Link>}
       </Titulo>
       {k.eliminadoEn && <div className="flex flex-wrap items-center gap-3"><Aviso tono="aviso">{t('contactos.enPapelera')}</Aviso>{cambia && <Recuperar empresaId={empresaId} id={k.id} />}</div>}
       <div className="grid items-start gap-5 lg:grid-cols-3">
@@ -60,6 +64,8 @@ export default async function Contacto({ params }: { params: Promise<{ empresaId
             <h2>{t('contactos.pendiente')}</h2><p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{euros(k.pendiente)}</p>
             <p className="mt-3 text-sm">{t('contactos.facturado')}: <span className="font-semibold tabular-nums">{euros(k.facturado)}</span></p>
             <p className="text-sm">{t('contactos.cuenta')}: <span className="font-semibold tabular-nums">{k.cuentaCliente ?? t('contactos.sinCuenta')}</span></p>
+            {!!gastos?.cuantos && <p className="mt-3 border-t border-sobre-principal/25 pt-3 text-sm">{t('compras.aProveedor')}: <span className="font-semibold tabular-nums">{euros(gastos.pendiente)}</span></p>}
+            {k.cuentaProveedor && <p className="text-sm">{t('compras.cuentaDe')}: <span className="font-semibold tabular-nums">{k.cuentaProveedor}</span></p>}
           </section>
           {k.nif && k.pais !== 'ES' && esUE(k.pais) && <Vies {...suyo} valido={k.viesValido} nombre={k.viesNombre} fecha={k.viesEn && fechaHora(k.viesEn)} cambiado={!!k.viesNif && k.viesNif !== k.nif} />}
           <Personas {...suyo} lista={ficha.personas} />
@@ -74,6 +80,14 @@ export default async function Contacto({ params }: { params: Promise<{ empresaId
             ))}</ul>
             {facturas.cuantos > 10 && <Link href={`/e/${empresaId}/ventas/facturas?q=${encodeURIComponent(k.razonSocial)}`} className={estiloBoton({ tono: 'discreto' })}>{t('inicio.verTodas')}</Link>}
           </Panel>
+          {!!gastos?.cuantos && <Panel>
+            <h2 className="mb-1 text-lg font-semibold">{t('compras.contacto')}</h2>
+            <ul className="divide-y divide-linea">{gastos.filas.map((x) => (
+              <li key={x.id}><Link href={`/e/${empresaId}/compras/gastos/${x.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 transition-colors hover:text-principal">
+                <span className="font-medium">{x.numero ?? x.codigo ?? t(`clasesCompra.${x.clase}`)}</span><span className="text-sm text-suave">{fecha(x.fecha)}</span><span className="ml-auto tabular-nums">{euros(x.total)}</span><EstadoCompra s={situacionCompra(x)} /></Link></li>
+            ))}</ul>
+            {gastos.cuantos > 10 && <Link href={`/e/${empresaId}/compras/gastos?q=${encodeURIComponent(k.razonSocial)}`} className={estiloBoton({ tono: 'discreto' })}>{t('inicio.verTodas')}</Link>}
+          </Panel>}
           {previos.filas.length > 0 && <Panel>
             <h2 className="mb-1 text-lg font-semibold">{t('contactos.previos')}</h2>
             <ul className="divide-y divide-linea">{previos.filas.map((x) => (

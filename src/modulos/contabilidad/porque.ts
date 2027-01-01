@@ -1,5 +1,6 @@
 import { D, euros, numero, sumar } from '@/modulos/dinero/calculo'
 import { fecha } from '@/modulos/dinero/fechas'
+import type { Regimen } from '@/modulos/compras/tipos'
 import type { GrupoIva, Motivo } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
 import { NUMERO_RECARGO, RAIZ, raizMotivo, subcuenta } from './calculo'
@@ -48,4 +49,36 @@ export function explicar(a: AsientoLista, d: DocumentoPorque): Porque {
     que, despues, cuentas: a.apuntes.map((x) => ({ ...x, texto: texto(x) })),
     notas: [t('asientos.cuadra', { total: euros(sumar(a.apuntes.map((x) => x.debe))) }), ...(a.tipo === 'factura_emitida' && d.descuento > 0n ? [t('asientos.factura_descuento', { descuento: euros(d.descuento) })] : []), ...(a.tipo === 'factura_emitida' ? [...new Set(d.desglose.map((g) => g.mencion).filter((m) => m !== null))].map((motivo) => t('asientos.factura_sin_iva', { motivo })) : []), ...(a.tipo === 'cobro' ? [t('asientos.cobro_ingreso')] : [])],
   }
+}
+
+export type GastoPorque = { codigo: string; numero: string | null; proveedor: string; regimen: Regimen; base: bigint; cuotaIva: bigint; noDeducible: bigint; cuotaRetencion: bigint; retencionPct: string; pendiente: bigint }
+
+export function explicarGasto(a: AsientoLista, d: GastoPorque): Porque {
+  const ajeno = d.regimen !== 'nacional', abono = d.base < 0n, positivo = (x: bigint) => euros(x < 0n ? -x : x)
+  const comun = { codigo: d.codigo, proveedor: d.proveedor, fecha: fecha(a.fecha), importe: euros(a.total), base: positivo(d.base), iva: positivo(d.cuotaIva), deducible: positivo(d.cuotaIva - d.noDeducible), noDeducible: positivo(d.noDeducible), retencion: positivo(d.cuotaRetencion), pct: numero(d.retencionPct), pendiente: positivo(d.pendiente) }
+  const es = (x: ApunteLista, raiz: string) => x.cuenta.startsWith(raiz)
+  const proveedor = (x: ApunteLista) => [RAIZ.proveedores, RAIZ.acreedores, RAIZ.inmovilizado, RAIZ.inmovilizadoLargo].some((r) => es(x, r))
+  const texto = (x: ApunteLista): string => {
+    const v = { ...comun, importe: euros(x.debe || x.haber) }
+    if (a.tipo === 'pago' || a.tipo === 'devolucion_gasto' || a.tipo === 'anulacion_pago') {
+      if (a.tipo === 'anulacion_pago') return t(proveedor(x) ? 'porqueGasto.anulacionPago_proveedor' : 'porqueGasto.anulacionPago_tesoreria', v)
+      if (proveedor(x)) return t(a.tipo === 'pago' ? 'porqueGasto.pago_proveedor' : 'porqueGasto.devolucion_proveedor', v)
+      return t(a.tipo === 'pago' ? (es(x, RAIZ.caja) ? 'porqueGasto.pago_caja' : 'porqueGasto.pago_banco') : es(x, RAIZ.caja) ? 'porqueGasto.devolucion_caja' : 'porqueGasto.devolucion_banco', v)
+    }
+    if (a.tipo === 'anulacion_gasto') return t('porqueGasto.anulacion_cuenta', v)
+    if (proveedor(x)) return t(abono ? 'porqueGasto.abono_proveedor' : 'porqueGasto.proveedor', v)
+    if (es(x, RAIZ.soportado)) return t(abono ? 'porqueGasto.abono_iva' : 'porqueGasto.soportado', v)
+    if (es(x, RAIZ.iva)) return t('porqueGasto.repercutido', v)
+    if (es(x, RAIZ.practicadas)) return t('porqueGasto.retencion', v)
+    return t(abono ? 'porqueGasto.abono_gasto' : es(x, '2') ? 'porqueGasto.activo' : 'porqueGasto.gasto', v)
+  }
+  const [que, despues] = a.tipo === 'gasto' ? [t(abono ? 'porqueGasto.abono_que' : d.cuotaRetencion ? 'porqueGasto.que_ret' : d.cuotaIva ? 'porqueGasto.que' : 'porqueGasto.que_sin_iva', comun), t(abono ? 'porqueGasto.abono_despues' : 'porqueGasto.despues', comun)]
+    : a.tipo === 'pago' ? [t('porqueGasto.pago_que', comun), t(d.pendiente ? 'porqueGasto.pago_queda' : 'porqueGasto.pago_cero', comun)]
+    : a.tipo === 'devolucion_gasto' ? [t('porqueGasto.devolucion_que', comun), t('porqueGasto.pago_cero', comun)]
+    : a.tipo === 'anulacion_pago' ? [t('porqueGasto.anulacionPago_que', comun), t('porqueGasto.anulacion_despues')]
+    : [t('porqueGasto.anulacion_que', comun), t('porqueGasto.anulacion_despues')]
+  return { que, despues, cuentas: a.apuntes.map((x) => ({ ...x, texto: texto(x) })), notas: [
+    t('asientos.cuadra', { total: euros(a.total) }),
+    ...(a.tipo === 'gasto' && d.noDeducible ? [t('porqueGasto.nota_no_deducible', comun)] : []), ...(a.tipo === 'gasto' && ajeno ? [t(d.regimen === 'intracomunitaria' ? 'porqueGasto.nota_ue' : 'porqueGasto.nota_inversion')] : []), ...(a.tipo === 'pago' ? [t('porqueGasto.nota_pago')] : []),
+  ] }
 }

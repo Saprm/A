@@ -4,7 +4,7 @@ import { cache } from 'react'
 import { entorno } from '@/config/entorno'
 import type { Contexto, ContextoUsuario } from '@/db/conexion'
 import { obtenerEmpresa } from '@/modulos/empresas/servicio'
-import { puedeTodo, puedeVer, type Area } from '@/modulos/permisos/calculo'
+import { puedeGastos, puedeTodo, puedeVer, type Area } from '@/modulos/permisos/calculo'
 import { auth } from './auth'
 
 export const sesionActual = cache(async () => auth().api.getSession({ headers: await headers() }))
@@ -43,6 +43,13 @@ export async function exigirArea(empresaId: string, area: Area, para: 'ver' | 'c
   const s = await exigirEmpresa(empresaId)
   if (!(para === 'ver' ? puedeVer : puedeTodo)(s.rol, area)) notFound()
   return { ...s, cambia: puedeTodo(s.rol, area) }
+}
+
+/** Pantallas de gastos: también entra quien solo ve los suyos. `todo` es para pagar y ver los de los demás. */
+export async function exigirGastos(empresaId: string, para: 'ver' | 'cambiar' = 'ver') {
+  const s = await exigirEmpresa(empresaId)
+  if (!puedeGastos(s.rol, para)) notFound()
+  return { ...s, cambia: puedeGastos(s.rol, 'cambiar'), todo: puedeTodo(s.rol, 'gastos') }
 }
 
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i

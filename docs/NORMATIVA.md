@@ -26,6 +26,11 @@
 | Factura electrónica entre empresas: norma EN 16931 y sintaxis UBL (art. 7). Las simplificadas quedan fuera (art. 4) | `modulos/ventas/ubl.ts` | RD 238/2026, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2026-7295) | 31/12/2026 |
 | Mensaje de factura electrónica y sus listas de códigos (anexo I). Leído, **aún sin aplicar** | fase 12 | Orden HAC/1028/2026, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2026-20587) | 31/12/2026 |
 | Verifactu y factura electrónica: el RDL 43/2026 une la fecha de Verifactu a la de la factura electrónica de las empresas pequeñas, el 6 de octubre de 2028. Convalidado el 24/12/2026 en el BOE | fase 12 | [RDL 43/2026](https://www.boe.es/buscar/act.php?id=BOE-A-2026-24701), [convalidación](https://www.boe.es/buscar/act.php?id=BOE-A-2026-27040) | 31/12/2026 |
+| IVA de vehículos: se presume la mitad en turismos y motos (art. 95.Tres.2.ª) y se extiende a su combustible, recambios y reparaciones (95.Cuatro) | `modulos/compras` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 01/01/2027 |
+| Para deducir hace falta la factura completa, y nunca más IVA del que figura en ella (art. 97). Cuotas que no se deducen (art. 96) | `modulos/compras/servicio.ts` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 01/01/2027 |
+| Un tique solo sirve para deducir si lleva el NIF y el domicilio de quien compra y la cuota separada (art. 7.2) | aviso del tique | RD 1619/2012, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696) | 01/01/2027 |
+| Compras a la Unión Europea (arts. 13 y 71) e inversión del sujeto pasivo (art. 84.Uno.2.º): el IVA lo declara quien compra | `modulos/compras`, `modulos/contabilidad` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 01/01/2027 |
+| Cuentas 400, 410, 472, 477, 4751, 523 y 173: qué se apunta en cada una (quinta parte) | `modulos/contabilidad/calculo.ts` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 01/01/2027 |
 
 ## Sin fuente oficial
 

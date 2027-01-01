@@ -131,6 +131,36 @@ Si una factura vence sin cobrarse, **Inicio** te lo dice. Al pulsarlo se abre un
 
 En la factura, **Descargar el archivo XML**. Es la misma factura en un formato que leen otros programas. Se comprueba con las reglas europeas antes de dártela. Los tiques no la tienen. Todavía no se envía a ninguna plataforma.
 
+## Apuntar un gasto
+
+1. Pulsa **Nuevo** y elige **Gasto**, o entra en **Compras**.
+2. Elige si es una factura o un tique, y el proveedor. Si no existe, pulsa **Crear proveedor nuevo**.
+3. Escribe el número y el total que pone el papel.
+4. En **Tipo de gasto** escribe con tus palabras: alquiler, luz, gasolina. Elige la propuesta que encaje.
+5. Comprueba que pone **Cuadra con el total** y pulsa **Confirmar**.
+
+Hasta que no confirmas, el gasto es un borrador y no llega a la contabilidad. Lo encuentras en **Compras** con el estado **Por confirmar**, y también en Inicio.
+
+La próxima vez que elijas a ese proveedor, el tipo de gasto y la retención saldrán ya puestos.
+
+- **Retención.** Si la factura resta IRPF, como el alquiler de un local o un abogado, elígela en **Más opciones**. Ejemplo: 800,00 € de alquiler más 168,00 € de IVA menos 152,00 € de retención son 816,00 € que pagas al casero.
+- **Ya está pagado.** En **¿Está pagado?** elige el banco o el efectivo, y el pago se apunta solo.
+- **Varios tipos de gasto en una factura.** Pulsa **Repartir en otra parte**. Cada parte puede llevar sus etiquetas.
+- **El IVA no se descuenta entero.** En **IVA que descuentas** elige todo, la mitad, nada u otra parte. La mitad es lo que la ley presume en coches y motos. Lo que no se descuenta se suma al gasto.
+- **Tiques.** Si el tique no lleva el NIF y la dirección de tu empresa, el programa avisa de que su IVA puede no ser descontable. Pide una factura siempre que puedas.
+- **No cuadra por un céntimo.** Algunos proveedores redondean distinto. Pulsa **Ajustar el IVA a lo que pone el papel**.
+- **Parece repetido.** Si ya tienes otro con el mismo número, o con la misma fecha e importe, sale un aviso con un enlace para compararlos. Si de verdad son dos, marca la casilla.
+- **Te devuelven dinero.** Apunta el abono del proveedor con el total en negativo. Ejemplo: -121,00.
+- **Compras a otro país.** En **Cómo va el IVA** elige la Unión Europea o la inversión del sujeto pasivo. Pagas el total sin IVA, y el programa lo apunta en los dos lados. El IVA de una importación, que pagas en la aduana, todavía no tiene su sitio: apunta la factura como **Sin IVA** y pregunta a tu asesor.
+
+## Pagar un gasto
+
+Abre el gasto y pulsa **Registrar un pago**. Si pagas solo una parte, escribe esa parte. Inicio enseña los próximos pagos y marca en rojo los vencidos.
+
+## Corregir un gasto
+
+Abre el gasto y pulsa **Corregir**. Vuelve a quedar por confirmar con el mismo número. Su asiento no se borra: se hace el contrario y, al confirmar otra vez, uno nuevo. Si tiene pagos que registraste aparte, anúlalos antes.
+
 ## Contactos y productos
 
 - **Contactos:** tus clientes y proveedores. En la ficha de cada uno ves sus facturas y lo que te debe. También puedes añadir:

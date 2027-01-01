@@ -99,6 +99,20 @@
       "when": 1798746709842,
       "tag": "0013_envios_ficha_reglas",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798842616933,
+      "tag": "0014_compras",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798842617741,
+      "tag": "0015_compras_seguridad",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import type { SituacionCompra } from '@/modulos/compras/tipos'
 import type { SituacionPrevio } from '@/modulos/previos/tipos'
 import type { Situacion } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
@@ -12,3 +13,7 @@ const TONO_PREVIO = {
 } as const satisfies Record<SituacionPrevio, string>
 /** De un presupuesto, proforma, pedido o albarán. */
 export const EstadoDe = ({ s }: { s: SituacionPrevio }) => <Pildora tono={TONO_PREVIO[s]}>{t(`situacionesPrevio.${s}`)}</Pildora>
+
+const TONO_COMPRA = { borrador: 'aviso', pendiente: 'neutro', parcial: 'aviso', vencida: 'error', pagada: 'correcto', a_favor: 'aviso' } as const satisfies Record<SituacionCompra, string>
+/** De un gasto. */
+export const EstadoCompra = ({ s }: { s: SituacionCompra }) => <Pildora tono={TONO_COMPRA[s]}>{t(`situacionesCompra.${s}`)}</Pildora>

@@ -1,11 +1,13 @@
 import { sumar } from '@/modulos/dinero/calculo'
+import { deducibleDe, type LineaImporte } from '@/modulos/compras/calculo'
+import type { Regimen } from '@/modulos/compras/tipos'
 import type { Grupo } from '@/modulos/ventas/calculo'
 import type { MedioCobro, Motivo } from '@/modulos/ventas/tipos'
 
 export type ApunteNuevo = { cuenta: string; debe: bigint; haber: bigint }
 
 /** Cuentas del cuadro oficial que usan los asientos automáticos. */
-export const RAIZ = { clientes: '430', retenciones: '473', ventas: '700', servicios: '705', iva: '477', banco: '572', caja: '570', prontoPago: '706', devoluciones: '708', rappels: '709', suplidos: '440' } as const
+export const RAIZ = { clientes: '430', retenciones: '473', ventas: '700', servicios: '705', iva: '477', banco: '572', caja: '570', prontoPago: '706', devoluciones: '708', rappels: '709', suplidos: '440', proveedores: '400', acreedores: '410', inmovilizado: '523', inmovilizadoLargo: '173', soportado: '472', practicadas: '4751' } as const
 
 /** «705» con 8 cifras es 70500000. Con número, 43000001. */
 export function subcuenta(raiz: string, longitud: number, numero = 0) {
@@ -49,3 +51,23 @@ export const asientoCobro = (importe: bigint, cuentas: { tesoreria: string; clie
 
 export const raizMedio = (m: MedioCobro) => (m === 'caja' ? RAIZ.caja : RAIZ.banco)
 export const cuadra = (apuntes: ApunteNuevo[]) => sumar(apuntes.map((a) => a.debe)) === sumar(apuntes.map((a) => a.haber))
+
+/** Contra qué cuenta va una compra, según en qué se ha gastado: bienes que duran años, mercancía o servicios. */
+export const raizProveedor = (cuenta: string, aMasDeUnAnio = false) => (cuenta.startsWith('2') ? (aMasDeUnAnio ? RAIZ.inmovilizadoLargo : RAIZ.inmovilizado) : cuenta.startsWith('60') ? RAIZ.proveedores : RAIZ.acreedores)
+
+/** Como se escribe un asiento: primero el Debe. */
+const ordenar = (x: ApunteNuevo[]) => [...x.filter((a) => a.debe), ...x.filter((a) => !a.debe)]
+
+/** El IVA que no se puede deducir aumenta el gasto. Con inversión del sujeto pasivo, el IVA se apunta a los dos lados. */
+export function asientoGasto(g: { lineas: (LineaImporte & { cuenta: string })[]; regimen: Regimen; cuotaRetencion: bigint; total: bigint }, cuentas: { proveedor: string; soportado: string; repercutido: string; retenciones: string }) {
+  const coste = (l: LineaImporte) => l.base + l.cuota - deducibleDe(l)
+  return ordenar([
+    ...[...new Set(g.lineas.map((l) => l.cuenta))].flatMap((cuenta) => apunte(cuenta, 'debe', sumar(g.lineas.filter((l) => l.cuenta === cuenta).map(coste)))),
+    ...apunte(cuentas.soportado, 'debe', sumar(g.lineas.map(deducibleDe))),
+    ...apunte(cuentas.proveedor, 'haber', g.total),
+    ...apunte(cuentas.retenciones, 'haber', g.cuotaRetencion),
+    ...(g.regimen === 'nacional' ? [] : apunte(cuentas.repercutido, 'haber', sumar(g.lineas.map((l) => l.cuota)))),
+  ])
+}
+/** Con importe negativo, dinero que devuelve el proveedor. */
+export const asientoPago = (importe: bigint, cuentas: { tesoreria: string; proveedor: string }) => ordenar([...apunte(cuentas.proveedor, 'debe', importe), ...apunte(cuentas.tesoreria, 'haber', importe)])

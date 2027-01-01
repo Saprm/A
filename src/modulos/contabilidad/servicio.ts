@@ -7,7 +7,7 @@ import { NoSePuede } from '@/modulos/permisos/calculo'
 import type { Motivo } from '@/modulos/ventas/tipos'
 import { importeLinea } from '@/modulos/ventas/calculo'
 import { t } from '@/textos'
-import type { DocumentoPorque } from './porque'
+import { explicar, explicarGasto, type DocumentoPorque, type GastoPorque, type Porque } from './porque'
 import { NUMERO_RECARGO, RAIZ, subcuenta, type ApunteNuevo } from './calculo'
 
 export const POR_PAGINA = 25
@@ -46,11 +46,37 @@ export async function cuentaDeCliente(tx: Tx, e: EmpresaPlan, contacto: { id: st
   return codigo
 }
 
+/** La subcuenta del proveedor: 40000001 o 41000001, y otra si le compras algo que dura años. Sin proveedor, la general. */
+export async function cuentaDeProveedor(tx: Tx, e: EmpresaPlan, k: { id: string; razonSocial: string; cuentaProveedor: string | null; cuentaInmovilizado: string | null } | null, raiz: string) {
+  if (!k || raiz === RAIZ.inmovilizadoLargo) return cuentaGeneral(tx, e, raiz)
+  const campo = raiz === RAIZ.inmovilizado ? 'cuentaInmovilizado' : 'cuentaProveedor'
+  if (k[campo]) return k[campo]
+  const codigo = await crearCuenta(tx, e.id, subcuenta(raiz, e.longitudCuenta, await siguiente(tx, e.id, `cuenta:${raiz}`)), k.razonSocial)
+  await tx.update(contactos).set({ [campo]: codigo }).where(eq(contactos.id, k.id))
+  return codigo
+}
+
+/** Nombre de cada subcuenta: el suyo si ya se usa, o el del cuadro oficial si es la general de una cuenta. Las que no existen no salen. */
+export async function nombresDeCuentas(tx: Tx, e: EmpresaPlan, codigos: string[]) {
+  const unicos = [...new Set(codigos.filter(Boolean))], r = new Map<string, string>()
+  if (!unicos.length) return r
+  for (const x of await tx.select({ codigo: cuentas.codigo, nombre: cuentas.nombre }).from(cuentas).where(and(eq(cuentas.empresaId, e.id), inArray(cuentas.codigo, unicos)))) r.set(x.codigo, x.nombre)
+  if (r.size === unicos.length) return r
+  for (const x of await tx.select({ codigo: planCuentas.codigo, nombre: planCuentas.nombre }).from(planCuentas).where(and(eq(planCuentas.plan, e.plan), sql`length(${planCuentas.codigo}) >= 3`)).orderBy(asc(sql`length(${planCuentas.codigo})`))) {
+    const codigo = subcuenta(x.codigo, e.longitudCuenta)
+    if (unicos.includes(codigo) && !r.has(codigo)) r.set(codigo, x.nombre)
+  }
+  return r
+}
+/** Da de alta las que aún no se habían usado. */
+export async function asegurarCuentas(tx: Tx, e: EmpresaPlan, nombres: Map<string, string>) { for (const [codigo, nombre] of nombres) await crearCuenta(tx, e.id, codigo, nombre) }
+
+type Origen = { documentoId: string } | { compraId: string }
 /** Guarda un asiento. La base de datos comprueba además que cuadra. */
-export async function crearAsiento(tx: Tx, empresaId: string, a: { fecha: string; tipo: TipoAsiento; concepto: string; documentoId: string; apuntes: ApunteNuevo[] }) {
+export async function crearAsiento(tx: Tx, empresaId: string, a: { fecha: string; tipo: TipoAsiento; concepto: string; apuntes: ApunteNuevo[] } & Origen) {
   const ejercicio = Number(a.fecha.slice(0, 4))
   const numero = await siguiente(tx, empresaId, 'asiento', ejercicio)
-  const [f] = await tx.insert(asientos).values({ empresaId, ejercicio, numero, fecha: a.fecha, tipo: a.tipo, concepto: a.concepto, documentoId: a.documentoId }).returning({ id: asientos.id })
+  const [f] = await tx.insert(asientos).values({ empresaId, ejercicio, numero, fecha: a.fecha, tipo: a.tipo, concepto: a.concepto, ...('compraId' in a ? { compraId: a.compraId } : { documentoId: a.documentoId }) }).returning({ id: asientos.id })
   await tx.insert(apuntes).values(a.apuntes.map((x, orden) => ({ ...x, empresaId, asientoId: f!.id, orden })))
   return f!.id
 }
@@ -59,7 +85,7 @@ type Fechas = { desde?: string; hasta?: string }
 const entre = (f: Fechas) => sql`${f.desde ? sql`and s.fecha >= ${f.desde}` : sql``} ${f.hasta ? sql`and s.fecha <= ${f.hasta}` : sql``}`
 
 export type ApunteLista = { cuenta: string; nombre: string; debe: bigint; haber: bigint }
-export type AsientoLista = { id: string; ejercicio: number; numero: number; fecha: string; tipo: TipoAsiento; concepto: string; documentoId: string; codigo: string; apuntes: ApunteLista[]; total: bigint }
+export type AsientoLista = { id: string; ejercicio: number; numero: number; fecha: string; tipo: TipoAsiento; concepto: string; documentoId: string | null; compraId: string | null; codigo: string; apuntes: ApunteLista[]; total: bigint }
 
 async function conApuntes(tx: Tx, filas: Omit<AsientoLista, 'apuntes' | 'total'>[]): Promise<AsientoLista[]> {
   if (!filas.length) return []
@@ -74,7 +100,8 @@ async function conApuntes(tx: Tx, filas: Omit<AsientoLista, 'apuntes' | 'total'>
   })
 }
 
-const COLUMNAS = sql`s.id, s.ejercicio, s.numero, s.fecha, s.tipo, s.concepto, s.documento_id as "documentoId", d.codigo`
+const COLUMNAS = sql`s.id, s.ejercicio, s.numero, s.fecha, s.tipo, s.concepto, s.documento_id as "documentoId", s.compra_id as "compraId", coalesce(d.codigo, k.codigo) as codigo`
+const ORIGEN = sql`left join documentos_venta d on d.id = s.documento_id left join documentos_compra k on k.id = s.compra_id`
 
 /** Diario, del más reciente al más antiguo. */
 export const listarAsientos = (c: Contexto, f: Fechas & { q?: string; pagina?: number }, porPagina = POR_PAGINA) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
@@ -82,7 +109,7 @@ export const listarAsientos = (c: Contexto, f: Fechas & { q?: string; pagina?: n
   const donde = sql`s.empresa_id = ${c.empresaId} ${entre(f)} ${q ? sql`and (sin_tildes(s.concepto) like '%' || sin_tildes(${q.replace(/[\\%_]/g, '\\$&')}) || '%' or s.numero::text = ${q})` : sql``}`
   const pagina = f.pagina ?? 1
   const [{ rows }, { rows: [n] }] = [
-    await tx.execute<Omit<AsientoLista, 'apuntes' | 'total'>>(sql`select ${COLUMNAS} from asientos s join documentos_venta d on d.id = s.documento_id where ${donde}
+    await tx.execute<Omit<AsientoLista, 'apuntes' | 'total'>>(sql`select ${COLUMNAS} from asientos s ${ORIGEN} where ${donde}
       order by s.fecha desc, s.ejercicio desc, s.numero desc limit ${porPagina} offset ${(pagina - 1) * porPagina}`),
     await tx.execute<{ n: number }>(sql`select count(*)::int as n from asientos s where ${donde}`),
   ]
@@ -90,14 +117,14 @@ export const listarAsientos = (c: Contexto, f: Fechas & { q?: string; pagina?: n
 })
 
 export const obtenerAsiento = (c: Contexto, id: string) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
-  const { rows } = await tx.execute<Omit<AsientoLista, 'apuntes' | 'total'>>(sql`select ${COLUMNAS} from asientos s join documentos_venta d on d.id = s.documento_id where s.id = ${id}`)
+  const { rows } = await tx.execute<Omit<AsientoLista, 'apuntes' | 'total'>>(sql`select ${COLUMNAS} from asientos s ${ORIGEN} where s.id = ${id}`)
   return (await conApuntes(tx, rows))[0] ?? null
 })
 
-/** Los asientos de una factura y de sus cobros. */
+/** Los asientos de una factura y de sus cobros, o de un gasto y de sus pagos. */
 export const asientosDeDocumento = (c: Contexto, documentoId: string) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
-  const { rows } = await tx.execute<Omit<AsientoLista, 'apuntes' | 'total'>>(sql`select ${COLUMNAS} from asientos s join documentos_venta d on d.id = s.documento_id
-    where s.documento_id = ${documentoId} order by s.creado_en, s.ejercicio, s.numero`)
+  const { rows } = await tx.execute<Omit<AsientoLista, 'apuntes' | 'total'>>(sql`select ${COLUMNAS} from asientos s ${ORIGEN}
+    where s.documento_id = ${documentoId} or s.compra_id = ${documentoId} order by s.creado_en, s.ejercicio, s.numero`)
   return conApuntes(tx, rows)
 })
 
@@ -155,7 +182,7 @@ export const anadirCuenta = (c: Contexto, d: { codigo: string; nombre: string })
   if (d.codigo.length !== e!.longitudCuenta) throw new NoSePuede(t('cuentas.longitud', { n: e!.longitudCuenta }), 'codigo')
   const oficiales = await tx.select({ codigo: planCuentas.codigo }).from(planCuentas).where(eq(planCuentas.plan, e!.plan))
   if (!oficiales.some((o) => o.codigo.length >= 3 && d.codigo.startsWith(o.codigo))) throw new NoSePuede(t('cuentas.sinRaiz'), 'codigo')
-  if (d.codigo.startsWith(RAIZ.clientes)) throw new NoSePuede(t('cuentas.deCliente'), 'codigo')
+  if ([RAIZ.clientes, RAIZ.proveedores, RAIZ.acreedores, RAIZ.inmovilizado].some((x) => d.codigo.startsWith(x))) throw new NoSePuede(t('cuentas.deCliente'), 'codigo')
   const r = await tx.insert(cuentas).values({ empresaId: c.empresaId, ...d }).onConflictDoNothing().returning({ codigo: cuentas.codigo })
   if (!r.length) throw new NoSePuede(t('cuentas.repetida'), 'codigo')
 })
@@ -171,3 +198,17 @@ export const datosPorque = (c: Contexto, documentos: string[]) => conPermiso(c, 
   const descuento = (r: (typeof rows)[number]) => (lineas.get(r.id) ?? []).filter((l) => l.tipo !== 'suplido').reduce((s, l) => s + importeLinea({ cantidad: l.cantidad, precio: l.precio }), 0n) - BigInt(r.base) - (r.conIva ? BigInt(r.iva) : 0n)
   return new Map(rows.map((r): [string, DocumentoPorque] => [r.id, { descuento: descuento(r), codigo: r.codigo, motivo: r.motivo, original: r.original, cuotaRecargo: BigInt(r.recargo), suplidos: BigInt(r.suplidos), cliente: r.conCliente ? r.cliente : t('ventas.sinIdentificar'), base: BigInt(r.base), cuotaIva: BigInt(r.iva), cuotaRetencion: BigInt(r.retencion), retencionPct: r.pct, pendiente: BigInt(r.pendiente), desglose: r.desglose }]))
 })
+
+const datosPorqueGasto = (c: Contexto, compras: string[]) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
+  if (!compras.length) return new Map<string, GastoPorque>()
+  const { rows } = await tx.execute<{ id: string; codigo: string; numero: string | null; proveedor: string | null; regimen: GastoPorque['regimen']; base: string; iva: string; noDeducible: string; retencion: string; pct: string; pendiente: string }>(sql`
+    select d.id, d.codigo, d.numero, v.proveedor, d.regimen, d.base, d.cuota_iva as iva, d.no_deducible as "noDeducible", d.cuota_retencion as retencion, d.retencion_pct as pct, v.pendiente
+    from documentos_compra d left join compras_resumen v on v.id = d.id where d.id = any(${`{${[...new Set(compras)].join(',')}}`}::uuid[])`)
+  return new Map(rows.map((r): [string, GastoPorque] => [r.id, { codigo: r.codigo, numero: r.numero, proveedor: r.proveedor ?? t('compras.sinProveedor'), regimen: r.regimen, base: BigInt(r.base), cuotaIva: BigInt(r.iva), noDeducible: BigInt(r.noDeducible), cuotaRetencion: BigInt(r.retencion), retencionPct: r.pct, pendiente: BigInt(r.pendiente ?? 0) }]))
+})
+
+/** «¿Por qué?» de cada asiento, venga de una venta o de una compra. */
+export async function explicaciones(c: Contexto, lista: AsientoLista[]): Promise<Map<string, Porque>> {
+  const [ventas, compras] = await Promise.all([datosPorque(c, lista.flatMap((a) => a.documentoId ?? [])), datosPorqueGasto(c, lista.flatMap((a) => a.compraId ?? []))])
+  return new Map(lista.map((a) => [a.id, a.compraId ? explicarGasto(a, compras.get(a.compraId)!) : explicar(a, ventas.get(a.documentoId!)!)]))
+}

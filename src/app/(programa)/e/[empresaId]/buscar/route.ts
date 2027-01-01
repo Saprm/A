@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { numero } from '@/modulos/dinero/calculo'
 import { listarContactos } from '@/modulos/contactos/servicio'
 import { listarCuentas } from '@/modulos/contabilidad/servicio'
-import { puedeVer } from '@/modulos/permisos/calculo'
+import { buscarCuentasGasto, buscarProveedores, listarGastos } from '@/modulos/compras/servicio'
+import { puedeGastos, puedeVer } from '@/modulos/permisos/calculo'
 import { listarPrevios } from '@/modulos/previos/servicio'
 import { RUTA_PREVIO } from '@/modulos/previos/tipos'
 import { listarProductos } from '@/modulos/productos/servicio'
@@ -28,14 +29,19 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ emp
     const suyas = contacto.success && ventas ? await conTarifa(c, contacto.data, filas) : filas
     return Response.json(suyas.map((x) => ({ id: x.id, nombre: x.nombre, tipo: x.tipo, precio: x.precio, verPrecio: numero(x.precio, 2), iva: x.iva })))
   }
+  if (que === 'proveedores' || que === 'cuentas-gasto') {
+    if (!puedeGastos(rol, 'cambiar')) return Response.json([])
+    return Response.json(await (que === 'proveedores' ? buscarProveedores : buscarCuentasGasto)(c, q))
+  }
   if (!q.trim()) return Response.json([])
   const base = `/e/${empresaId}`
-  const [f, d, k, a, u] = await Promise.all([
-    ventas ? listarFacturas(c, { q }, 5) : null, ventas ? listarPrevios(c, { q }, 5) : null, ventas ? listarContactos(c, { q }, 5) : null, productos ? listarProductos(c, { q }, 5) : null, puedeVer(rol, 'contabilidad') ? listarCuentas(c, { q }) : null,
+  const [f, d, k, a, u, g] = await Promise.all([
+    ventas ? listarFacturas(c, { q }, 5) : null, ventas ? listarPrevios(c, { q }, 5) : null, ventas ? listarContactos(c, { q }, 5) : null, productos ? listarProductos(c, { q }, 5) : null, puedeVer(rol, 'contabilidad') ? listarCuentas(c, { q }) : null, puedeGastos(rol, 'ver') ? listarGastos(c, { q }, 5) : null,
   ])
   return Response.json([
     ...(f?.filas ?? []).map((x) => ({ nombre: `${x.codigo ?? t('ventas.sinNumero')} · ${x.cliente ?? t('ventas.sinCliente')}`, href: `${base}/ventas/facturas/${x.id}`, grupo: t('buscador.facturas') })),
     ...(d?.filas ?? []).map((x) => ({ nombre: `${x.codigo ?? t('ventas.sinNumero')} · ${x.cliente ?? t('ventas.sinCliente')}`, href: `${base}/ventas/${RUTA_PREVIO[x.clase]}/${x.id}`, grupo: t(`clases.${x.clase}`) })),
+    ...(g?.filas ?? []).map((x) => ({ nombre: [x.codigo ?? t('compras.porConfirmar'), x.proveedor ?? t('compras.sinProveedor'), x.numero].filter(Boolean).join(' · '), href: `${base}/compras/gastos/${x.id}`, grupo: t('buscador.gastos') })),
     ...(k?.filas ?? []).map((x) => ({ nombre: x.razonSocial, href: `${base}/contactos/${x.id}`, grupo: t('buscador.contactos') })),
     ...(a?.filas ?? []).map((x) => ({ nombre: x.nombre, href: `${base}/productos/${x.id}`, grupo: t('buscador.productos') })),
     ...(u ?? []).slice(0, 5).map((x) => ({ nombre: `${x.codigo} · ${x.nombre}`, href: `${base}/contabilidad/mayor?cuenta=${x.codigo}`, grupo: t('buscador.cuentas') })),

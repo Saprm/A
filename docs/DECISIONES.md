@@ -86,3 +86,18 @@
 | 01/01/2027 | Al pulsar otra cosa mientras un documento se guarda, manda lo que se ha pulsado: la dirección de la página ya no cambia. Pedir otro documento nuevo vacía el editor al momento, y el anterior queda en borrador | Con la web lenta, el programa devolvía al documento anterior (avisado por el usuario) | Sí |
 | 01/01/2027 | Los enlaces no preparan la pantalla por adelantado. Al pulsar, se ve al momento la silueta de la pantalla que llega | Cada pantalla lanzaba hasta 15 peticiones y, en un servidor pequeño, lo pulsado esperaba detrás sin que se notara (avisado por el usuario, en el móvil) | Sí |
 | 01/01/2027 | Se puede confirmar un documento mientras se guarda. Lo que falte se dice al terminar de guardar | En la web lenta decía que faltaba el cliente ya elegido y obligaba a repetir | Sí |
+| 01/01/2027 | Un gasto se guarda en borrador y solo llega a la contabilidad al confirmarlo. Al confirmar recibe un número propio, G27-0001 | Lo pide el apartado 6.6. El número del proveedor no sirve para ordenar los gastos propios | Sí |
+| 01/01/2027 | Un gasto confirmado se corrige con «Corregir»: se hace el asiento contrario, con la misma fecha, y vuelve a borrador con su número | Es un documento de otro: corregir un error propio al copiarlo no necesita una rectificativa. Nada se borra | Sí |
+| 01/01/2027 | La fecha del asiento es la del documento | Es cuando nace la deuda | Sí |
+| 01/01/2027 | Cada gasto tiene una sola fecha límite de pago, y admite varios pagos | Cubre lo normal con una casilla | Sí |
+| 01/01/2027 | Un abono del proveedor se apunta con el total en negativo | Un solo formulario para todo | Sí |
+| 01/01/2027 | «Sin IVA» vale para lo exento y lo no sujeto | En una compra, las dos cosas se contabilizan igual. La fase 5 lo volverá a mirar para los libros de IVA | Sí |
+| 01/01/2027 | Compras a la Unión Europea y con inversión del sujeto pasivo: el IVA se calcula y va a la 472 y a la 477, sin sumar al total | Artículos 13, 71 y 84 de la Ley 37/1992 y apartado 7.3 | Sí |
+| 01/01/2027 | El IVA se puede descontar entero, la mitad, nada u otra parte. Lo que no se descuenta se suma al gasto | Artículo 95 de la Ley 37/1992 para los vehículos, y apartado 7.3 | Sí |
+| 01/01/2027 | La parte mayor del gasto decide la cuenta del proveedor: 400 si es mercancía, 523 o 173 si dura años, 410 lo demás | Definiciones del Plan General de Contabilidad | Sí |
+| 01/01/2027 | Sin los datos fiscales de la empresa, el tique avisa de que su IVA puede no ser deducible, pero deja decidir | Lo pide el apartado 6.6. Artículos 97 de la Ley 37/1992 y 7 del RD 1619/2012 | Sí |
+| 01/01/2027 | Un tique sin proveedor solo se confirma si no se descuenta su IVA | Para descontarlo hay que saber de quién es la factura | Sí |
+| 01/01/2027 | Si parece repetido, no deja confirmar hasta marcar que no lo es. El número se compara sin guiones, espacios ni mayúsculas | Pagar dos veces es el error más caro, y a veces sí hay dos compras iguales | Sí |
+| 01/01/2027 | La cuenta habitual de un proveedor es la de su último gasto confirmado | Basta con corregirla una vez para que la aprenda | Sí |
+| 01/01/2027 | Con el total y el tipo de IVA, el programa saca la base y la retención | Es lo que menos hay que escribir. En cuanto se cambia una cifra a mano, manda la escrita | Sí |
+| 01/01/2027 | Un empleado o un comercial apunta, confirma y corrige sus gastos y no ve los de otros. Pagar y anular pagos es del administrador y del contable | Apartado 10 de la especificación | Sí |

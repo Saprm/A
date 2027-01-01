@@ -8,9 +8,10 @@ import { cx, estiloBoton, Panel } from '@/componentes/ui'
 import { entorno } from '@/config/entorno'
 import { avisosCopias, listarCopias } from '@/modulos/copias/servicio'
 import { D, euros, numero } from '@/modulos/dinero/calculo'
-import { fecha } from '@/modulos/dinero/fechas'
+import { fecha, hoy } from '@/modulos/dinero/fechas'
 import { porRecordar } from '@/modulos/envios/servicio'
-import { puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
+import { resumenGastos } from '@/modulos/compras/servicio'
+import { puedeGastos, puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
 import { contratosPorRenovar, generarCuotas } from '@/modulos/previos/servicio'
 import { exigirEmpresa } from '@/modulos/sesion/servicio'
 import { listarMiembros } from '@/modulos/usuarios/servicio'
@@ -28,19 +29,22 @@ export default async function Inicio({ params }: { params: Promise<{ empresaId: 
   const administra = puedeTodo(rol, 'ajustes')
   const verCopias = !!usuario.esPropietario && !entorno.demostracion
   if (puedeTodo(rol, 'ventas')) await generarCuotas(contexto)
-  const [personas, resumen, avisos, copias, renovar, recordar] = await Promise.all([
+  const [personas, resumen, avisos, copias, renovar, recordar, compras] = await Promise.all([
     administra ? listarMiembros(contexto) : null,
     puedeVer(rol, 'ventas') ? resumenInicio(contexto) : null,
     verCopias ? avisosCopias() : [],
     verCopias ? listarCopias() : [],
     puedeTodo(rol, 'ventas') ? contratosPorRenovar(contexto).then((x) => x.filas) : [],
     puedeTodo(rol, 'ventas') ? porRecordar(contexto) : [],
+    puedeGastos(rol, 'ver') ? resumenGastos(contexto) : null,
   ])
   const facturas = `/e/${empresaId}/ventas/facturas`
+  const gastos = `/e/${empresaId}/compras/gastos`
   const ajustes = `/e/${empresaId}/ajustes/empresa`
   const pendientes = [
     ...(recordar.length > 1 ? [[t('inicio.recordarVarias', { n: recordar.length }), `${facturas}?situacion=vencida`]] : recordar.map((x) => [t('inicio.recordar', { codigo: x.codigo, cliente: x.cliente }), `${facturas}/${x.id}?recordar=si`])),
     ...(resumen?.cuotas ? [[t(resumen.cuotas === 1 ? 'inicio.unaCuota' : 'inicio.cuotas', { n: resumen.cuotas }), `${facturas}?situacion=borrador`]] : []),
+    ...(compras?.porConfirmar && puedeGastos(rol, 'cambiar') ? [[t(compras.porConfirmar === 1 ? 'inicio.unGasto' : 'inicio.gastos', { n: compras.porConfirmar }), compras.porConfirmar === 1 ? `${gastos}/${compras.borradores[0]!.id}` : `${gastos}?situacion=borrador`]] : []),
     ...renovar.map((x) => [t('inicio.renovar', { codigo: x.codigo!, cliente: x.cliente ?? '', fecha: fecha(x.fechaLimite!) }), `/e/${empresaId}/ventas/contratos/${x.id}`]),
     ...(administra && !e.nif ? [[t('inicio.faltaNif'), ajustes]] : []),
     ...(administra && !(e.direccion && e.codigoPostal && e.municipio && e.provincia) ? [[t('inicio.faltaDomicilio'), ajustes]] : []),
@@ -57,13 +61,19 @@ export default async function Inicio({ params }: { params: Promise<{ empresaId: 
   return (
     <div className="entrada flex flex-col gap-5">
       <Titulo titulo={t(`inicio.${saludo}`, { nombre: usuario.name.split(' ')[0]! })} texto={dia.charAt(0).toUpperCase() + dia.slice(1)} ayuda={t('inicio.ayuda')} />
-      {resumen && resumen.emitidas > 0 && <Tarjetas inicial={leerTarjetas((await cookies()).get('tarjetas')?.value)} contenido={{
+      {(!!resumen?.emitidas || !!compras?.hay) && <Tarjetas inicial={leerTarjetas((await cookies()).get('tarjetas')?.value)} contenido={{
+        ...(resumen?.emitidas ? {
         facturado: <Cifra titulo={t('inicio.facturadoMes')} nota={t('inicio.sinIva')} valor={resumen.facturado} antes={resumen.facturadoAntes} href={`${facturas}`} />,
         cobrado: <Cifra titulo={t('inicio.cobradoMes')} valor={resumen.cobrado} antes={resumen.cobradoAntes} href={`${facturas}?situacion=cobrada`} />,
         pendiente: <Cifra titulo={t('inicio.porCobrar')} valor={resumen.pendiente} href={`${facturas}?orden=pendiente`} />,
         vencido: <Cifra titulo={t('inicio.vencido')} valor={resumen.vencido} alerta={resumen.vencido > 0n} nota={resumen.vencidas ? (resumen.vencidas === 1 ? t('inicio.unaVencida') : t('inicio.nVencidas', { n: resumen.vencidas })) : undefined} href={`${facturas}?situacion=vencida`} />,
         vencidas: <Lista titulo={t('inicio.vencidas')} vacio={t('inicio.sinVencidas')} filas={resumen.listaVencidas} base={facturas} vencida />,
         proximos: <Lista titulo={t('inicio.proximos')} vacio={t('inicio.sinProximos')} filas={resumen.proximos} base={facturas} />,
+        } : {}),
+        ...(compras?.hay ? {
+          pagos: <Lista titulo={t('inicio.proximosPagos')} vacio={t('inicio.sinPagos')} base={gastos} filas={compras.proximos.map((x) => ({ ...x, cliente: x.proveedor ?? t('compras.sinProveedor'), vencida: !!x.vence && x.vence < hoy() }))} />,
+          porConfirmar: <Lista titulo={t('inicio.gastosPorConfirmar')} vacio={t('inicio.sinBorradores')} base={gastos} filas={compras.borradores.map((x) => ({ id: x.id, codigo: null, cliente: x.proveedor ?? t('compras.sinProveedor'), fecha: x.fecha, pendiente: x.total }))} />,
+        } : {}),
       }} />}
       {resumen && !resumen.emitidas && puedeTodo(rol, 'ventas') && (
         <Panel className="flex flex-wrap items-center gap-4"><FileText size={26} className="text-principal" aria-hidden /><div className="min-w-0 flex-1 basis-60"><h2 className="text-lg font-semibold">{t('inicio.primeraTitulo')}</h2><p className="mt-1 text-suave">{t('inicio.primeraTexto')}</p></div>
@@ -110,13 +120,15 @@ function Cifra({ titulo, nota, valor, antes, href, alerta }: { titulo: string; n
   )
 }
 
-function Lista({ titulo, vacio, filas, base, vencida }: { titulo: string; vacio: string; filas: { id: string; codigo: string; cliente: string; vence: string; pendiente: bigint }[]; base: string; vencida?: boolean }) {
+type FilaLista = { id: string; codigo: string | null; cliente: string; vence?: string | null; /** Si no hay vencimiento que enseñar. */ fecha?: string; pendiente: bigint; vencida?: boolean }
+function Lista({ titulo, vacio, filas, base, vencida }: { titulo: string; vacio: string; filas: FilaLista[]; base: string; vencida?: boolean }) {
+  const detalle = (f: FilaLista) => (f.vence ? t(vencida || f.vencida ? 'inicio.vencio' : 'inicio.vence', { fecha: fecha(f.vence) }) : f.fecha && !f.codigo ? fecha(f.fecha) : t('inicio.sinFecha'))
   return (
     <Panel className="h-full p-5 sm:p-5">
       <h3 className="font-semibold">{titulo}</h3>
       {!filas.length && <p className="mt-1.5 text-suave">{vacio}</p>}
       <ul className="divide-y divide-linea">{filas.map((f) => (
-        <li key={f.id}><Link href={`${base}/${f.id}`} className="flex items-center gap-3 rounded py-2 transition-colors duration-150 hover:text-principal"><span className="min-w-0 flex-1"><span className="block truncate font-medium">{f.cliente}</span><span className={cx('text-sm', vencida ? 'text-error' : 'text-suave')}>{f.codigo}. {t(vencida ? 'inicio.vencio' : 'inicio.vence', { fecha: fecha(f.vence) })}</span></span><span className="whitespace-nowrap tabular-nums">{euros(f.pendiente)}</span></Link></li>
+        <li key={f.id}><Link href={`${base}/${f.id}`} className="flex items-center gap-3 rounded py-2 transition-colors duration-150 hover:text-principal"><span className="min-w-0 flex-1"><span className="block truncate font-medium">{f.cliente}</span><span className={cx('text-sm', vencida || f.vencida ? 'text-error' : 'text-suave')}>{f.codigo && `${f.codigo}. `}{detalle(f)}</span></span><span className="whitespace-nowrap tabular-nums">{euros(f.pendiente)}</span></Link></li>
       ))}</ul>
     </Panel>
   )

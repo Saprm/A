@@ -1,5 +1,5 @@
 'use client'
-import { BookOpen, Building2, CalendarSync, Check, ChevronsUpDown, ClipboardList, FileText, House, LogOut, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, ReceiptText, Search, Settings, ShoppingCart, Sun, Truck, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, CalendarSync, Check, ChevronsUpDown, ClipboardList, FileText, House, LogOut, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Receipt, ReceiptText, Search, Settings, ShoppingCart, Sun, Truck, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
 import Link from './enlace'
 import { useRouter } from 'next/navigation'
 import { DropdownMenu } from 'radix-ui'
@@ -19,7 +19,7 @@ type Props = {
   demostracion: boolean
   empresas: EmpresaMenu[]
   /** Sin empresa abierta no hay menú lateral. */
-  empresa?: EmpresaMenu & { administra: boolean; ejemplo: boolean; ve: Record<'ventas' | 'productos' | 'contabilidad', boolean>; crea: Record<'ventas' | 'productos', boolean> }
+  empresa?: EmpresaMenu & { administra: boolean; ejemplo: boolean; ve: Record<'ventas' | 'productos' | 'contabilidad' | 'gastos', boolean>; crea: Record<'ventas' | 'productos' | 'gastos', boolean> }
   plegado: boolean
 }
 
@@ -36,8 +36,9 @@ export function Armazon({ children, usuario, empresas, empresa, demostracion, pl
         { href: `${base}/inicio`, activo: ruta.startsWith(`${base}/inicio`), nombre: t('menu.inicio'), Icono: House },
         ...(empresa.ve.ventas ? [
           { href: `${base}/ventas/facturas`, activo: ruta.startsWith(`${base}/ventas`), nombre: t('menu.ventas'), Icono: FileText },
-          { href: `${base}/contactos`, activo: ruta.startsWith(`${base}/contactos`), nombre: t('menu.contactos'), Icono: UsersRound },
         ] : []),
+        ...(empresa.ve.gastos ? [{ href: `${base}/compras/gastos`, activo: ruta.startsWith(`${base}/compras`), nombre: t('menu.compras'), Icono: Receipt }] : []),
+        ...(empresa.ve.ventas ? [{ href: `${base}/contactos`, activo: ruta.startsWith(`${base}/contactos`), nombre: t('menu.contactos'), Icono: UsersRound }] : []),
         ...(empresa.ve.productos ? [{ href: `${base}/productos`, activo: ruta.startsWith(`${base}/productos`), nombre: t('menu.productos'), Icono: Package }] : []),
         ...(empresa.ve.contabilidad ? [{ href: `${base}/contabilidad/asientos`, activo: ruta.startsWith(`${base}/contabilidad`), nombre: t('menu.contabilidad'), Icono: BookOpen }] : []),
         ...(empresa.administra ? [{ href: `${base}/ajustes/empresa`, activo: ruta.startsWith(`${base}/ajustes`), nombre: t('menu.ajustes'), Icono: Settings }] : []),
@@ -54,7 +55,7 @@ export function Armazon({ children, usuario, empresas, empresa, demostracion, pl
         <SelectorEmpresa empresas={empresas} actual={empresa} />
         <div className="ml-auto flex items-center gap-2.5">
           <Buscador empresas={empresas} empresa={empresa} copias={usuario.copias} />
-          {empresa && (empresa.crea.ventas || empresa.crea.productos) && <MenuNuevo empresa={empresa} />}
+          {empresa && Object.values(empresa.crea).some(Boolean) && <MenuNuevo empresa={empresa} />}
           <BotonTema />
           <MenuUsuario nombre={usuario.nombre} />
         </div>
@@ -126,6 +127,7 @@ function MenuNuevo({ empresa }: { empresa: NonNullable<Props['empresa']> }) {
 
 const accionesNuevo = (e: NonNullable<Props['empresa']>) => [
   ...(e.crea.ventas ? [{ href: `/e/${e.id}/ventas/facturas/nueva`, nombre: t('menu.nuevaFactura'), Icono: FileText }, { href: `/e/${e.id}/ventas/facturas/nueva?tipo=tique`, nombre: t('menu.nuevoTique'), Icono: ReceiptText }, { href: `/e/${e.id}/ventas/presupuestos/nuevo`, nombre: t('menu.nuevoPresupuesto'), Icono: ClipboardList }, { href: `/e/${e.id}/ventas/pedidos/nuevo`, nombre: t('menu.nuevoPedido'), Icono: ShoppingCart }, { href: `/e/${e.id}/ventas/albaranes/nuevo`, nombre: t('menu.nuevoAlbaran'), Icono: Truck }, { href: `/e/${e.id}/ventas/contratos/nuevo`, nombre: t('menu.nuevoContrato'), Icono: CalendarSync }, { href: `/e/${e.id}/contactos/nuevo`, nombre: t('menu.nuevoContacto'), Icono: UserRoundPlus }] : []),
+  ...(e.crea.gastos ? [{ href: `/e/${e.id}/compras/gastos/nuevo`, nombre: t('menu.nuevoGasto'), Icono: Receipt }] : []),
   ...(e.crea.productos ? [{ href: `/e/${e.id}/productos/nuevo`, nombre: t('menu.nuevoProducto'), Icono: Package }] : []),
 ]
 
@@ -207,6 +209,7 @@ function Buscador({ empresas, empresa, copias }: { empresas: EmpresaMenu[]; empr
     const pantallas = [
       ...(base ? [[t('menu.inicio'), `${base}/inicio`]] : []),
       ...(base && empresa.ve.ventas ? [[t('ventas.titulo'), `${base}/ventas/facturas`], ...CLASES_PREVIO.map((x) => [t(`clasesSerie.${x}`), `${base}/ventas/${RUTA_PREVIO[x]}`]), [t('contactos.titulo'), `${base}/contactos`]] : []),
+      ...(base && empresa.ve.gastos ? [[t('compras.gastos'), `${base}/compras/gastos`]] : []),
       ...(base && empresa.ve.productos ? [[t('productos.titulo'), `${base}/productos`]] : []),
       ...(base && empresa.ve.contabilidad ? [[t('contabilidad.diario'), `${base}/contabilidad/asientos`], [t('contabilidad.mayor'), `${base}/contabilidad/mayor`], [t('contabilidad.plan'), `${base}/contabilidad/plan`]] : []),
       ...(base && empresa.administra ? [

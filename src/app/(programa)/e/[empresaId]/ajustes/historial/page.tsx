@@ -13,8 +13,8 @@ import { fechaHora, t, type ClaveTexto } from '@/textos'
 export const metadata = { title: t('ajustes.historial') }
 
 /** Identificadores internos: están guardados, pero a la persona no le dicen nada. */
-const OCULTOS = ['id', 'empresa_id', 'usuario_id', 'contacto_id', 'serie_id', 'documento_id', 'producto_id', 'asiento_id', 'asiento_anulacion_id']
-const IMPORTES = ['base', 'cuota_iva', 'cuota_retencion', 'total', 'importe']
+const OCULTOS = ['id', 'empresa_id', 'usuario_id', 'contacto_id', 'serie_id', 'documento_id', 'producto_id', 'asiento_id', 'asiento_anulacion_id', 'compra_id', 'creado_por']
+const IMPORTES = ['base', 'cuota_iva', 'cuota_retencion', 'total', 'importe', 'no_deducible', 'cuota']
 
 function valor(campo: string, v: unknown) {
   if (v === null || v === undefined || v === '') return <em className="text-suave">{t('historial.vacioValor')}</em>
@@ -50,7 +50,7 @@ export default async function Historial({ params, searchParams }: { params: Prom
                 <details className="group">
                   <summary className="flex list-none flex-wrap items-center gap-x-4 gap-y-1 rounded-xl py-3.5">
                     <ChevronDown size={16} className="shrink-0 text-suave transition-transform duration-200 group-open:rotate-180" aria-hidden />
-                    <span className="min-w-0 flex-1 basis-60"><strong className="font-semibold">{f.usuarioNombre ?? t('historial.sistema')}</strong> {t(`frases.${f.entidad}_${f.accion}` as ClaveTexto)} {f.entidad === 'cobros' && /^\d{4}-\d\d-\d\d$/.test(f.descripcion ?? '') ? fechaDia(f.descripcion!) : f.descripcion}</span>
+                    <span className="min-w-0 flex-1 basis-60"><strong className="font-semibold">{f.usuarioNombre ?? t('historial.sistema')}</strong> {t(`frases.${f.entidad}_${f.accion}` as ClaveTexto)} {(f.entidad === 'cobros' || f.entidad === 'pagos') && /^\d{4}-\d\d-\d\d$/.test(f.descripcion ?? '') ? fechaDia(f.descripcion!) : f.descripcion}</span>
                     <Pildora tono="neutro">{t(`origenes.${f.origen}`)}</Pildora>
                     <time dateTime={f.fecha.toISOString()} className="text-suave tabular-nums">{fechaHora(f.fecha)}</time>
                   </summary>

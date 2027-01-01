@@ -1,3 +1,6 @@
+import { situacionCompra } from '@/modulos/compras/calculo'
+import { listarGastos } from '@/modulos/compras/servicio'
+import { CLASES_COMPRA, SITUACIONES_COMPRA } from '@/modulos/compras/tipos'
 import { listarContactos } from '@/modulos/contactos/servicio'
 import { listarAsientos } from '@/modulos/contabilidad/servicio'
 import { importe, numero } from '@/modulos/dinero/calculo'
@@ -34,6 +37,10 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ emp
       filas.push([t('ventas.codigo'), t('ventas.fecha'), t('ventas.cliente'), t('ventas.base'), t('ventas.total'), t(textoLimite(clase)), t('ventas.estado')])
       const r = await listarPrevios(c, { ...rango, clase, situacion: SITUACIONES_PREVIO[clase].find((s) => s === p.situacion) }, TOPE)
       for (const x of r.filas) filas.push([x.codigo ?? '', fecha(x.fecha), x.cliente ?? '', cifra(x.base), cifra(x.total), x.fechaLimite ? fecha(x.fechaLimite) : '', t(`situacionesPrevio.${situacionPrevio(x, hoy())}`)])
+    } else if (p.que === 'gastos') {
+      filas.push([t('compras.registro'), t('ventas.clase'), t('compras.numero'), t('ventas.fecha'), t('compras.proveedor'), t('ventas.base'), t('ventas.total'), t('ventas.pendiente'), t('ventas.vence'), t('ventas.estado')])
+      const r = await listarGastos(c, { ...rango, clase: CLASES_COMPRA.find((k) => k === p.clase), situacion: SITUACIONES_COMPRA.find((s) => s === p.situacion) }, TOPE)
+      for (const x of r.filas) filas.push([x.codigo ?? '', t(`clasesCompra.${x.clase}`), x.numero ?? '', fecha(x.fecha), x.proveedor ?? '', cifra(x.base), cifra(x.total), cifra(x.pendiente), x.vence && x.pendiente > 0n ? fecha(x.vence) : '', t(`situacionesCompra.${situacionCompra(x)}`)])
     } else if (p.que === 'contactos') {
       filas.push([t('contactos.razonSocial'), t('contactos.nif'), t('contactos.municipio'), t('empresa.email'), t('empresa.telefono'), t('contactos.pendiente')])
       const r = await listarContactos(c, { q: p.q, uso: p.uso === 'cliente' || p.uso === 'proveedor' ? p.uso : undefined }, TOPE)

@@ -1,11 +1,11 @@
 {
   "comun": {
     "guardar": "Guardar cambios", "guardando": "Guardando…", "guardado": "Cambios guardados.", "cancelar": "Cancelar", "cerrar": "Cerrar", "volver": "Volver", "ayuda": "Ayuda", "opcional": "opcional",
-    "copiar": "Copiar", "copiado": "Copiado", "buscando": "Buscando…", "abriendo": "Abriendo…", "buscar": "Buscar", "filtrar": "Filtrar", "quitarFiltros": "Quitar filtros", "desde": "Desde", "hasta": "Hasta", "todos": "Todos",
-    "exportar": "Exportar a Excel (CSV)", "anterior": "Anterior", "siguiente": "Siguiente", "pagina": "Página {n} de {de}", "sinResultados": "No hay nada con esos filtros.", "papelera": "Papelera",
-    "recuperar": "Recuperar", "recuperado": "Recuperado.", "editar": "Editar", "eliminar": "Enviar a la papelera", "ordenarPor": "Ordenar por {campo}", "paginas": "Páginas",
-    "resultados": "{n} resultados", "unResultado": "1 resultado", "ningunValor": "Sin indicar", "si": "Sí", "no": "No", "saltar": "Ir al contenido",
-    "errorInesperado": "Algo ha fallado y no se ha guardado nada. Vuelve a intentarlo.", "revisa": "Revisa los campos marcados. No se ha guardado nada."
+    "copiar": "Copiar", "copiado": "Copiado", "buscando": "Buscando…", "abriendo": "Abriendo…", "buscar": "Buscar", "filtrar": "Filtrar", "quitarFiltros": "Quitar filtros", "desde": "Desde",
+    "hasta": "Hasta", "todos": "Todos", "exportar": "Exportar a Excel (CSV)", "anterior": "Anterior", "siguiente": "Siguiente", "pagina": "Página {n} de {de}",
+    "sinResultados": "No hay nada con esos filtros.", "papelera": "Papelera", "recuperar": "Recuperar", "recuperado": "Recuperado.", "editar": "Editar", "eliminar": "Enviar a la papelera",
+    "ordenarPor": "Ordenar por {campo}", "paginas": "Páginas", "resultados": "{n} resultados", "unResultado": "1 resultado", "ningunValor": "Sin indicar", "si": "Sí", "no": "No",
+    "saltar": "Ir al contenido", "errorInesperado": "Algo ha fallado y no se ha guardado nada. Vuelve a intentarlo.", "revisa": "Revisa los campos marcados. No se ha guardado nada."
   },
   "errores": {
     "tipoContacto": "Elige qué es.", "nombreContacto": "Escribe el nombre fiscal del contacto.", "usoContacto": "Marca si es cliente, proveedor o las dos cosas.",
@@ -26,7 +26,7 @@
     "servidor": "Escribe el servidor de salida. Ejemplo: smtp.miproveedor.es", "paraVacio": "Escribe al menos una dirección de correo.", "paraMuchos": "Se puede enviar a 10 direcciones como mucho.",
     "para": "Alguna dirección no está completa. Ejemplo: ana@empresa.es", "mensaje": "Escribe el mensaje.", "asunto": "Escribe el asunto.",
     "recibeSinEmail": "Para recibir los documentos hace falta su email.", "nombreDireccion": "Ponle un nombre para reconocerla.", "direccion": "Escribe la dirección.",
-    "municipio": "Escribe el municipio."
+    "municipio": "Escribe el municipio.", "importeGasto": "Escribe un importe con dos decimales como mucho. Ejemplo: 121,00"
   },
   "nif": {
     "forma_mal_entidad": "El NIF de una empresa es una letra, 7 cifras y una cifra o letra final. Ejemplo: B12345674", "forma_mal": "El NIF de una sociedad es una letra y 8 cifras. Ejemplo: B12345674",
@@ -46,11 +46,11 @@
     "nuevoProducto": "Producto o servicio", "principal": "Menú principal", "inicio": "Inicio", "ajustes": "Ajustes", "plegar": "Plegar el menú", "desplegar": "Desplegar el menú",
     "empresa": "Cambiar de empresa", "misEmpresas": "Ver todas las empresas", "nuevaEmpresa": "Crear una empresa", "cuenta": "Mi cuenta", "salir": "Cerrar sesión", "temaClaro": "Usar el tema claro",
     "temaOscuro": "Usar el tema oscuro", "usuario": "Menú de {nombre}", "nuevoTique": "Tique", "nuevoPresupuesto": "Presupuesto", "nuevoPedido": "Pedido", "nuevoAlbaran": "Albarán",
-    "nuevoContrato": "Contrato"
+    "nuevoContrato": "Contrato", "compras": "Compras", "nuevoGasto": "Gasto"
   },
   "buscador": {
     "abrir": "Buscar", "titulo": "Buscar en todo el programa", "campo": "Documento, contacto, NIF, producto, cuenta o pantalla", "facturas": "Factura", "contactos": "Contacto", "productos": "Producto",
-    "cuentas": "Cuenta", "acciones": "Crear", "buscando": "Buscando…", "vacio": "No hay nada con ese nombre.", "pantallas": "Pantallas", "empresas": "Cambiar a otra empresa"
+    "cuentas": "Cuenta", "acciones": "Crear", "buscando": "Buscando…", "vacio": "No hay nada con ese nombre.", "pantallas": "Pantallas", "empresas": "Cambiar a otra empresa", "gastos": "Gasto"
   },
   "primerUso": {
     "titulo": "Crea tu usuario", "texto": "Eres la primera persona que entra. Serás quien gestione el programa y sus copias de seguridad.", "nombre": "Tu nombre", "email": "Tu email",
@@ -92,7 +92,9 @@
     "copias": "Copias de seguridad", "ultimaCopia": "Última copia", "nunca": "Todavía ninguna", "verCopias": "Ver las copias",
     "ayuda": "Esta es la portada de la empresa que tienes abierta. Arriba ves cuál es, y debajo, lo que falta por completar. Ejemplo: si aún no has puesto el NIF, aparece aquí y al pulsarlo vas directamente al dato. Las cifras de facturado van sin IVA; las de cobros, con todo incluido.",
     "unaCuota": "Revisar y emitir 1 factura de un contrato", "cuotas": "Revisar y emitir {n} facturas de contratos", "renovar": "El contrato {codigo} de {cliente} acaba el {fecha}",
-    "recordar": "{codigo}, de {cliente}, ha vencido. ¿Le recuerdas el pago?", "recordarVarias": "{n} facturas vencidas sin recordar el pago"
+    "recordar": "{codigo}, de {cliente}, ha vencido. ¿Le recuerdas el pago?", "recordarVarias": "{n} facturas vencidas sin recordar el pago", "proximosPagos": "Próximos pagos",
+    "sinPagos": "No hay pagos pendientes.", "gastosPorConfirmar": "Gastos por confirmar", "sinBorradores": "No hay gastos por confirmar.", "sinFecha": "Sin fecha límite",
+    "unGasto": "Revisar y confirmar 1 gasto", "gastos": "Revisar y confirmar {n} gastos", "porPagar": "Pendiente de pago"
   },
   "ajustes": {
     "titulo": "Ajustes", "empresa": "Empresa", "facturas": "Facturas", "contabilidad": "Contabilidad", "usuarios": "Usuarios", "historial": "Historial", "copias": "Copias de seguridad",
@@ -133,7 +135,9 @@
     "personas_borrar": "ha quitado a la persona", "direcciones_crear": "ha añadido la dirección", "direcciones_cambiar": "ha cambiado la dirección", "direcciones_borrar": "ha quitado la dirección",
     "campos_propios_crear": "ha creado el campo", "campos_propios_cambiar": "ha cambiado el campo", "campos_propios_borrar": "ha quitado el campo", "adjuntos_crear": "ha añadido el archivo",
     "adjuntos_cambiar": "ha movido a la papelera o recuperado el archivo", "correo_empresa_crear": "ha configurado el correo", "correo_empresa_cambiar": "ha cambiado el correo",
-    "correo_empresa_borrar": "ha quitado el correo"
+    "correo_empresa_borrar": "ha quitado el correo", "documentos_compra_crear": "ha creado el gasto", "documentos_compra_cambiar": "ha cambiado el gasto",
+    "lineas_compra_crear": "ha añadido a un gasto", "lineas_compra_cambiar": "ha cambiado en un gasto", "lineas_compra_borrar": "ha quitado de un gasto", "pagos_crear": "ha registrado un pago del",
+    "pagos_cambiar": "ha anulado el pago del"
   },
   "origenes": { "web": "Web", "movil": "Móvil", "tarea": "Tarea automática", "ia": "IA", "mcp": "MCP", "sistema": "Programa" },
   "campos": {
@@ -153,7 +157,10 @@
     "servido": "Entregado", "facturado": "Facturado", "tarifa_id": "Tarifa", "suplidos": "Suplidos", "contrato_id": "Contrato", "cada_meses": "Cada cuántos meses", "aviso_dias": "Días de aviso",
     "proxima": "Próxima factura", "ultima_cuota": "Última cuota hecha", "cargo": "Cargo", "recibe": "Recibe los documentos", "bytes": "Tamaño", "huella": "Huella del archivo", "servidor": "Servidor",
     "puerto": "Puerto", "usuario": "Usuario", "clave_cifrada": "Contraseña", "campos": "Campos propios", "vies_nif": "NIF comprobado", "vies_valido": "Está en VIES", "vies_nombre": "Nombre en VIES",
-    "vies_en": "Fecha de la comprobación", "direccion_id": "Dirección de entrega", "entrega": "Se entrega en"
+    "vies_en": "Fecha de la comprobación", "direccion_id": "Dirección de entrega", "entrega": "Se entrega en", "vence": "Fecha límite de pago", "regimen": "Cómo va el IVA",
+    "con_datos": "Lleva los datos de la empresa", "pagado_medio": "Cómo se pagó", "pagado_fecha": "Cuándo se pagó", "no_duplicado": "Comprobado que no está repetido",
+    "no_deducible": "IVA que no se descuenta", "cuenta": "Cuenta", "cuota": "IVA en euros", "deducible_pct": "IVA que se descuenta (%)", "confirmado_en": "Confirmado", "creado_por": "Apuntado por",
+    "proveedor": "Datos del proveedor", "cuenta_proveedor": "Cuenta contable como proveedor", "cuenta_inmovilizado": "Cuenta como proveedor de inmovilizado"
   },
   "copias": {
     "texto": "Cada copia guarda todas las empresas en un archivo cifrado. Se hace una al día, en cuanto el ordenador está encendido.", "hacer": "Hacer una copia ahora",
@@ -286,7 +293,8 @@
     "sinMovimientos": "Esta cuenta no tiene movimientos en esas fechas.", "sinCuentas": "Todavía no hay cuentas con movimientos.",
     "ayudaDiario": "Un asiento apunta la misma operación dos veces: a dónde va el dinero (Debe) y de dónde viene (Haber). Por eso las dos columnas suman lo mismo. Pulsa «¿Por qué?» para que te lo explique. Ejemplo: al cobrar 121,00 €, el banco sube y la deuda del cliente baja.",
     "ayudaMayor": "El mayor junta todos los movimientos de una sola cuenta y dice cuánto queda. Ejemplo: en la cuenta de un cliente, un saldo de 121,00 € es lo que te debe, y 0,00 € es que está todo pagado.",
-    "ayudaPlan": "Cada cuenta es un cajón con un número. Los primeros números los fija el plan oficial y el resto distingue a cada cliente o banco. Ejemplo: 430 son los clientes y 43000001 es el primero de los tuyos."
+    "ayudaPlan": "Cada cuenta es un cajón con un número. Los primeros números los fija el plan oficial y el resto distingue a cada cliente o banco. Ejemplo: 430 son los clientes y 43000001 es el primero de los tuyos.",
+    "verGasto": "Ver gasto"
   },
   "cuentas": {
     "propias": "Cuentas de tu empresa", "oficial": "Cuadro oficial", "codigo": "Número", "nombre": "Nombre", "anadir": "Añadir una cuenta", "guardar": "Añadir la cuenta",
@@ -581,5 +589,94 @@
     "quitarTexto": "Desaparecerá de todas las fichas, con lo que hubiera escrito en él. Queda apuntado en el historial.", "repetido": "Ya hay un campo con ese nombre.",
     "muchos": "Se pueden crear 20 campos como mucho."
   },
-  "tiposCampo": { "texto": "Texto", "numero": "Número", "fecha": "Fecha" }
+  "tiposCampo": { "texto": "Texto", "numero": "Número", "fecha": "Fecha" },
+  "clasesCompra": { "factura": "Factura", "tique": "Tique" },
+  "regimenes": { "nacional": "Normal: el IVA viene en la factura", "intracomunitaria": "Compra a otro país de la Unión Europea", "inversion": "Inversión del sujeto pasivo: el IVA lo declaras tú" },
+  "regimenesAyuda": {
+    "intracomunitaria": "La factura llega sin IVA. Elige el IVA que llevaría en España: el programa lo apunta como cobrado y como pagado a la vez, así que no cambia lo que pagas al proveedor.",
+    "inversion": "La factura llega sin IVA y suele decir «inversión del sujeto pasivo». Es lo normal en algunas obras y en servicios de empresas de fuera de la Unión Europea. Elige el IVA que llevaría en España."
+  },
+  "deducibles": { "d100": "Todo", "d50": "La mitad", "d0": "Nada", "otro": "Otra parte" },
+  "situacionesCompra": { "borrador": "Por confirmar", "pendiente": "Por pagar", "parcial": "Pagado en parte", "vencida": "Vencido", "pagada": "Pagado", "a_favor": "A tu favor" },
+  "compras": {
+    "gastos": "Gastos", "texto": "Lo que compras y las facturas y tiques que recibes.", "nuevo": "Nuevo gasto", "nuevoTique": "Nuevo tique", "otro": "Otro gasto", "gasto": "Gasto {codigo}",
+    "abono": "Abono {codigo}", "borrador": "Gasto por confirmar", "corrigiendo": "Corregir el gasto {codigo}",
+    "borradorTexto": "Se guarda solo mientras escribes. No llega a la contabilidad hasta que lo confirmas.", "vacio": "Aún no hay gastos",
+    "vacioTexto": "Apunta aquí las facturas y los tiques que recibes. El programa prepara el asiento y te avisa de lo que toca pagar.",
+    "ayuda": "Aquí apuntas lo que pagas a otros. Mientras no pulses «Confirmar», el gasto es un borrador y no cuenta. Ejemplo: el alquiler de 800,00 € con IVA del 21 % y retención del 19 % suma 168,00 € y resta 152,00 €: pagas 816,00 € al casero y los 152,00 € los ingresas tú en Hacienda. Si te equivocas, pulsa «Corregir» en el gasto ya confirmado.",
+    "clase": "Qué documento es", "proveedor": "Proveedor", "proveedorTique": "Proveedor (opcional si no descuentas el IVA)", "buscarProveedor": "Escribe el nombre o el NIF",
+    "crearProveedor": "Crear proveedor nuevo", "nuevoProveedor": "Nuevo proveedor", "crearProveedorBoton": "Crear el proveedor", "sinProveedor": "Sin proveedor",
+    "sinContacto": "Ese proveedor ya no existe.", "numero": "Número de la factura", "numeroTique": "Número del tique", "registro": "Registro", "fecha": "Fecha del documento",
+    "vence": "Hay que pagarlo antes del", "total": "Total del documento", "totalAyuda": "Lo último que pone, con el IVA. En un abono, con el signo menos.",
+    "conDatos": "Lleva el NIF y la dirección de tu empresa",
+    "avisoTique": "Sin los datos fiscales de tu empresa, puede que Hacienda no te deje descontar el IVA de este tique. Pide una factura o cuéntalo todo como gasto.", "noDeducir": "No descontar el IVA",
+    "enQue": "En qué se ha gastado", "linea": "Parte {n} del gasto", "cuenta": "Tipo de gasto", "cuentaAyuda": "Escribe alquiler, luz, gasolina…", "concepto": "Concepto (opcional)",
+    "base": "Importe sin IVA", "cuota": "IVA en euros", "deducible": "IVA que descuentas", "deducibleCorto": "Descuentas", "deducibleParte": "Parte del IVA que descuentas", "etiquetas": "Etiquetas",
+    "etiquetasEjemplo": "Separadas por comas. Ejemplo: tienda, proyecto norte", "otraLinea": "Repartir en otra parte",
+    "mitadAyuda": "En coches y motos la ley presume que la mitad del uso es para la empresa. También vale para su gasolina y sus reparaciones.",
+    "cuotaRara": "Con ese importe y ese porcentaje, el IVA sería {esperada}. Comprueba que está bien copiado.", "pagado": "¿Está pagado?", "sinPagar": "Todavía no",
+    "pagado_banco": "Sí, por el banco o con tarjeta", "pagado_caja": "Sí, en efectivo", "pagadoFecha": "Cuándo se pagó", "retencion": "Retención de IRPF", "cuotaRetencion": "Retención en euros",
+    "regimen": "Cómo va el IVA", "notas": "Notas internas", "suma": "Suma de las partes", "ivaPropio": "IVA que declaras tú", "ivaNoDeducible": "IVA que no descuentas",
+    "noDeducibleNota": "{importe} de IVA no se descuentan y se suman al gasto.", "faltaTotal": "Escribe el total del documento para comprobarlo.", "ponerTotal": "Son {importe}",
+    "cuadra": "Cuadra con el total", "faltan": "Faltan {diferencia} para llegar al total de {total}.", "sobran": "Sobran {diferencia}: el documento suma {total}.",
+    "ajustar": "Ajustar el IVA a lo que pone el papel", "aPagar": "A pagar", "aFavor": "A tu favor", "confirmar": "Confirmar", "confirmando": "Confirmando…", "faltaTitulo": "Antes de confirmarlo",
+    "entendido": "Entendido", "confirmado": "Gasto {codigo} confirmado. Su asiento ya está hecho.", "confirmadoPagado": "Gasto {codigo} confirmado y pagado. Sus asientos ya están hechos.",
+    "duplicado_archivo": "Este archivo ya lo has subido antes", "duplicado_numero": "Ya tienes una factura de este proveedor con ese número",
+    "duplicado_importe": "Ya tienes otro gasto igual: mismo proveedor, fecha e importe", "duplicadoDetalle": "{cual}{numero}, del {fecha}, {total}", "porConfirmar": "Por confirmar",
+    "noDuplicado": "Lo he mirado y no es el mismo gasto", "eliminarTitulo": "¿Enviar este gasto a la papelera?", "eliminarTexto": "Podrás recuperarlo desde la lista de gastos.", "corregir": "Corregir",
+    "corregirTitulo": "¿Corregir este gasto?",
+    "corregirTexto": "Vuelve a quedar por confirmar, con el mismo número de registro. Su asiento no se borra: se hace el contrario y, cuando lo confirmes otra vez, uno nuevo.", "sinIva": "Sin IVA",
+    "noExiste": "Este gasto ya no existe.", "yaConfirmado": "Este gasto ya está confirmado. Para cambiarlo, ábrelo y pulsa «Corregir».", "noConfirmado": "Este gasto todavía no está confirmado.",
+    "antesPagos": "Este gasto tiene pagos. Anúlalos antes de corregirlo.", "autor": "Apuntado por", "sumaTotal": "Total confirmado", "sumaPendiente": "Pendiente de pago", "contacto": "Gastos",
+    "aProveedor": "Le debes", "nuevoDe": "Apuntar un gasto", "cuentaDe": "Cuenta contable como proveedor"
+  },
+  "faltasGasto": {
+    "proveedor": "Falta elegir el proveedor.", "proveedorNif": "Falta el NIF del proveedor. Sin él no se puede descontar el IVA ni declarar la retención.", "numero": "Falta el número de la factura.",
+    "lineas": "Falta decir en qué se ha gastado.", "cuenta": "Falta elegir el tipo de gasto en alguna parte.", "total": "Falta el total del documento.",
+    "noCuadra": "No cuadra: faltan {diferencia} para llegar al total del documento.", "noCuadraMas": "No cuadra: las partes suman {diferencia} más que el total del documento.",
+    "duplicado": "Parece repetido. Si no lo es, marca la casilla del aviso.", "fechaFutura": "La fecha del documento no puede ser futura.",
+    "impuesto": "Ese IVA o esa retención no existían en la fecha del documento.",
+    "regimenUe": "Has puesto que es una compra a otro país de la Unión Europea, pero el proveedor no es de allí. Cámbialo en su ficha o en «Cómo va el IVA».",
+    "regimenEspana": "El proveedor es de otro país, así que su factura no lleva IVA español. Cámbialo en «Cómo va el IVA» o elige «Sin IVA».", "pagoFuturo": "La fecha del pago no puede ser futura."
+  },
+  "pagos": {
+    "titulo": "Pagos", "registrar": "Registrar un pago", "recibir": "Registrar la devolución", "guardar": "Guardar", "guardando": "Guardando…",
+    "importeAyuda": "Quedan por pagar {pendiente}. Si solo has pagado una parte, escribe esa parte.", "recibirAyuda": "El proveedor te debe {pendiente}.", "medio": "De dónde ha salido el dinero",
+    "pendiente": "Pendiente", "ninguno": "Todavía no hay pagos.", "hecho": "Guardado. Ya no queda nada pendiente.", "quedan": "Guardado. Quedan {pendiente}.", "anularDe": "Anular el pago de {importe}",
+    "anularTitulo": "¿Anular el pago de {importe}?", "anularTexto": "El gasto volverá a tener ese importe pendiente. El asiento del pago se conserva y se añade el contrario.",
+    "sinConfirmar": "Primero hay que confirmar el gasto.", "yaPagado": "Este gasto ya no tiene nada pendiente.", "demasiado": "Es más de lo que queda pendiente: {pendiente}.",
+    "fechaFutura": "La fecha no puede ser futura.", "noExiste": "Ese pago no existe.", "yaAnulado": "Ese pago ya estaba anulado."
+  },
+  "porqueGasto": {
+    "que": "El {fecha} has recibido la factura o el tique {codigo} de {proveedor}: {base} más {iva} de IVA.",
+    "que_ret": "El {fecha} has recibido la factura {codigo} de {proveedor}: {base} más {iva} de IVA, y le retienes {retencion} de IRPF.",
+    "que_sin_iva": "El {fecha} has recibido la factura o el tique {codigo} de {proveedor}: {base}, sin IVA.",
+    "despues": "Cuando pagues a {proveedor}, se hará otro asiento: el dinero saldrá del banco o de la caja y esta deuda quedará a cero.",
+    "abono_que": "El {fecha} has recibido el abono {codigo} de {proveedor}: te devuelve o te rebaja {base}.",
+    "abono_despues": "Cuando {proveedor} te devuelva el dinero, regístralo en este mismo abono.",
+    "abono_proveedor": "Son {importe} que le debes de menos a {proveedor}. Va al Debe porque reduce tu deuda.",
+    "abono_iva": "Es la parte del IVA que ya no puedes descontar. Va al Haber, al revés que en la compra.",
+    "abono_gasto": "Es lo que te devuelven o te rebajan. Va al Haber porque resta de tus gastos.", "proveedor": "Es lo que debes a {proveedor}. Va al Haber porque es una deuda: {importe}.",
+    "soportado": "Es el IVA que has pagado y que Hacienda te deja descontar del que cobras a tus clientes. Va al Debe porque es dinero a tu favor.",
+    "repercutido": "Es el mismo IVA, como si te lo cobraras a ti. Va al Haber porque lo tienes que declarar. Al estar en los dos lados, no te cuesta nada.",
+    "retencion": "Es el {pct} % de {base}. No se lo pagas a {proveedor}: lo ingresas tú en Hacienda a su nombre. Va al Haber porque ahora es una deuda con Hacienda.",
+    "activo": "Es algo que vas a usar varios años, no un gasto de una vez. Va al Debe porque aumenta lo que tiene la empresa.",
+    "gasto": "Es lo que te ha costado, sin el IVA que descuentas. Va al Debe porque es un gasto.", "pago_que": "El {fecha} has pagado {importe} a {proveedor}, del gasto {codigo}.",
+    "pago_queda": "Todavía quedan {pendiente} del gasto {codigo}. Cada pago hará un asiento como este.", "pago_cero": "El gasto {codigo} no tiene nada pendiente.",
+    "pago_proveedor": "Debes {importe} menos a {proveedor}. Va al Debe porque así se reduce la deuda que se apuntó en el Haber.",
+    "pago_banco": "El dinero ha salido del banco. Va al Haber porque lo que tienes ha disminuido.", "pago_caja": "El dinero ha salido de la caja. Va al Haber porque lo que tienes ha disminuido.",
+    "devolucion_que": "El {fecha} {proveedor} te ha devuelto {importe}, del abono {codigo}.",
+    "devolucion_proveedor": "{proveedor} ya no te debe {importe}. Va al Haber porque se cierra lo que tenías a tu favor.",
+    "devolucion_banco": "El dinero ha entrado en el banco. Va al Debe porque lo que tienes ha aumentado.",
+    "devolucion_caja": "El dinero ha entrado en la caja. Va al Debe porque lo que tienes ha aumentado.", "anulacionPago_que": "Se ha anulado un pago de {importe} a {proveedor}, del gasto {codigo}.",
+    "anulacionPago_proveedor": "Vuelve a estar pendiente con {proveedor}: se pone al revés que en el pago.",
+    "anulacionPago_tesoreria": "Se deshace el movimiento de dinero: se pone al revés que en el pago.", "anulacion_que": "Se ha deshecho el asiento del gasto {codigo}, de {proveedor}, para corregirlo.",
+    "anulacion_cuenta": "Es lo contrario de lo que se apuntó. Así esta cuenta vuelve a estar como antes.",
+    "anulacion_despues": "El asiento original no se borra: los dos se compensan y queda constancia de lo ocurrido.",
+    "nota_no_deducible": "De los {iva} de IVA, {noDeducible} no se descuentan. Por eso no aparecen en la cuenta de IVA: están sumados al gasto.",
+    "nota_ue": "Es una compra a otro país de la Unión Europea: el proveedor no te cobra IVA y lo declaras tú, apuntándolo a la vez como pagado y como cobrado.",
+    "nota_inversion": "Hay inversión del sujeto pasivo: el proveedor no te cobra IVA y lo declaras tú, apuntándolo a la vez como pagado y como cobrado.",
+    "nota_pago": "Pagar no es un gasto nuevo. El gasto ya se apuntó al confirmar la factura.", "conceptoAnulacion": "Para corregir {codigo} · {proveedor}",
+    "conceptoPago": "Pago de {codigo} · {proveedor}", "conceptoDevolucion": "Dinero devuelto de {codigo} · {proveedor}", "conceptoAnulacionPago": "Anulación del pago de {codigo} · {proveedor}"
+  }
 }
