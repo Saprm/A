@@ -28,7 +28,7 @@
 | Verifactu y factura electrónica: el RDL 43/2026 une la fecha de Verifactu a la de la factura electrónica de las empresas pequeñas, el 6 de octubre de 2028. Convalidado el 24/12/2026 en el BOE | fase 12 | [RDL 43/2026](https://www.boe.es/buscar/act.php?id=BOE-A-2026-24701), [convalidación](https://www.boe.es/buscar/act.php?id=BOE-A-2026-27040) | 31/12/2026 |
 | IVA de vehículos: se presume la mitad en turismos y motos (art. 95.Tres.2.ª) y se extiende a su combustible, recambios y reparaciones (95.Cuatro) | `modulos/compras` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 01/01/2027 |
 | Para deducir hace falta la factura completa, y nunca más IVA del que figura en ella (art. 97). Cuotas que no se deducen (art. 96) | `modulos/compras/servicio.ts` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 01/01/2027 |
-| Un tique solo sirve para deducir si lleva el NIF y el domicilio de quien compra y la cuota separada (art. 7.2) | aviso del tique | RD 1619/2012, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696) | 01/01/2027 |
+| Un ticket solo sirve para deducir si lleva el NIF y el domicilio de quien compra y la cuota separada (art. 7.2) | aviso del ticket | RD 1619/2012, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696) | 01/01/2027 |
 | Compras a la Unión Europea (arts. 13 y 71) e inversión del sujeto pasivo (art. 84.Uno.2.º): el IVA lo declara quien compra | `modulos/compras`, `modulos/contabilidad` | Ley 37/1992, [BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740) | 01/01/2027 |
 | Cuentas 400, 410, 472, 477, 4751, 523 y 173: qué se apunta en cada una (quinta parte) | `modulos/contabilidad/calculo.ts` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 01/01/2027 |
 | Lectura de Facturae 3.2, 3.2.1 y 3.2.2: nombres de los campos y su orden | `modulos/escaner/xml.ts` | [Estructura del formato, facturae.gob.es](https://www.facturae.gob.es/content/dam/facturae/formato/versiones/Esquema_castellano_v3_2_x_06_06_2017_unificado.pdf); versiones publicadas en [BOE-A-2014-3330](https://www.boe.es/buscar/doc.php?id=BOE-A-2014-3330) y [BOE-A-2017-9982](https://www.boe.es/buscar/doc.php?id=BOE-A-2017-9982) | 01/01/2027 |
@@ -44,7 +44,7 @@
 - **VIES.** Se usa el servicio de la Comisión Europea (`ec.europa.eu/taxation_customs/vies`). El formato de su respuesta se ha visto en un paquete de uso general, no en su documentación, y desde aquí no se ha podido preguntar de verdad. Probado solo con respuestas inventadas.
 - **Registros de anulación y de eventos de Verifactu.** Sin comprobar. El de eventos es un formato propio del programa.
 
-- **Tique con los datos del cliente en Verifactu.** El registro lo guarda como F2 con destinatario. Falta comprobar en las validaciones de la Agencia Tributaria si pide otra forma. No se envía nada hasta la fase 12.
+- **Ticket con los datos del cliente en Verifactu.** El registro lo guarda como F2 con destinatario. Falta comprobar en las validaciones de la Agencia Tributaria si pide otra forma. No se envía nada hasta la fase 12.
 
 - **Suplidos en Verifactu.** Ahora quedan fuera del importe total del registro. Falta comprobarlo en la documentación de la Agencia Tributaria. No se envía nada hasta la fase 12.
 

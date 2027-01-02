@@ -141,7 +141,7 @@ describe('suplidos', () => {
   })
   it('no valen solos ni en un tique', async () => {
     await expect(emitirFactura(c, await factura([suplido('10')]))).rejects.toThrow('algo más que suplidos')
-    await expect(emitirFactura(c, await factura([linea({ precio: '10' }), suplido('10')], { clase: 'simplificada' }))).rejects.toThrow('en un tique no')
+    await expect(emitirFactura(c, await factura([linea({ precio: '10' }), suplido('10')], { clase: 'simplificada' }))).rejects.toThrow('en un ticket no')
   })
 })
 

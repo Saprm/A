@@ -46,9 +46,9 @@
 | 31/12/2026 | El saldo lo lleva la factura original. Si ya estaba cobrada, se registra el dinero devuelto | Un solo sitio donde mirar lo que debe el cliente, igual que la cuenta 430 | Sí |
 | 31/12/2026 | Devolución y descuento posterior van a la 708, pronto pago a la 706 y rappel a la 709. Un error se corrige en la 700 o 705 | Plan General de Contabilidad, quinta parte. Un error no es una devolución | Sí |
 | 31/12/2026 | Las rectificativas por impago o concurso no están | Tienen plazos y avisos a Hacienda propios (art. 80 Tres y Cuatro). Encajan con los impuestos, en la fase 5 | Sí |
-| 31/12/2026 | Cambiar un tique por una factura completa no está. Se corrige el tique entero y se hace la factura | Poco frecuente, y ya hay una forma correcta de hacerlo | Sí |
-| 31/12/2026 | Los tiques sin cliente van a la subcuenta general de clientes, 43000000 | No hay a quién abrirle una propia | Sí |
-| 31/12/2026 | El límite de los tiques empieza en 400 € y se cambia a 3.000 € en Ajustes | Depende de la actividad, y 400 € siempre es correcto | Sí |
+| 31/12/2026 | Cambiar un ticket por una factura completa no está. Se corrige el ticket entero y se hace la factura | Poco frecuente, y ya hay una forma correcta de hacerlo | Sí |
+| 31/12/2026 | Los tickets sin cliente van a la subcuenta general de clientes, 43000000 | No hay a quién abrirle una propia | Sí |
+| 31/12/2026 | El límite de los tickets empieza en 400 € y se cambia a 3.000 € en Ajustes | Depende de la actividad, y 400 € siempre es correcto | Sí |
 | 31/12/2026 | El recargo de equivalencia se marca en la ficha del cliente y se aplica solo en líneas de producto | Artículos 156 y 161 de la Ley 37/1992. El 1,75 % del tabaco no se ofrece | Sí |
 | 31/12/2026 | El programa avisa si vendes fuera con IVA español, pero no lo cambia solo | Puede ser correcto, por ejemplo con un particular | Sí |
 | 31/12/2026 | PostgreSQL sin compilación de consultas (JIT) | Con 20.000 facturas tardaba más en compilar que en buscar | Sí |
@@ -64,7 +64,7 @@
 | 31/12/2026 | La tarifa solo propone el precio al elegir un producto: no cambia líneas ya puestas ni documentos hechos | Un precio no debe cambiar sin que la persona lo vea | Sí |
 | 31/12/2026 | Los portes son líneas con el IVA de los productos. Si hay varios tipos, se reparten según lo que vale cada uno, y van a la cuenta 700 | Artículo 78.Dos.1.º de la Ley 37/1992: forman parte de lo que se cobra por la mercancía | Sí |
 | 31/12/2026 | Un suplido es un tipo de línea: suma al total, pero queda fuera de la base, el IVA, la retención y los descuentos. Se apunta en la 440, Deudores. **Cuenta elegida por el usuario el 31/12/2026** | Artículo 78.Tres.3.º de la Ley 37/1992. El Plan no dice qué cuenta usar | Sí |
-| 31/12/2026 | Un tique no admite suplidos, y una factura no puede llevar solo suplidos | El suplido exige que el recibo esté a nombre del cliente, y sin una venta propia no hay nada que facturar | Sí |
+| 31/12/2026 | Un ticket no admite suplidos, y una factura no puede llevar solo suplidos | El suplido exige que el recibo esté a nombre del cliente, y sin una venta propia no hay nada que facturar | Sí |
 | 31/12/2026 | Los contratos y las cuotas son lo mismo: un documento que hace una factura cada 1, 2, 3, 6 o 12 meses | Una sola cosa que aprender | Sí |
 | 31/12/2026 | Las facturas de un contrato se preparan en borrador al abrir Inicio, las facturas o los contratos. No las hace una tarea nocturna | El programa puede estar apagado, y así todo pasa por los permisos de una persona. Si se retrasa, se hacen todas las que falten con su fecha | Sí |
 | 31/12/2026 | Al dar de alta un contrato con fecha pasada, las cuotas anteriores no se facturan | Lo más probable es que ya se cobraran de otra manera | Sí |
@@ -72,7 +72,7 @@
 | 31/12/2026 | Renovar un contrato puede subir los precios en un porcentaje. Los suplidos no suben | Se cobran por lo que costaron | Sí |
 | 31/12/2026 | La factura electrónica se descarga como UBL con la norma europea EN 16931, sin las extensiones españolas (anexo I de la Orden HAC/1028/2026) | El anexo es de octubre de 2026 y no hay validador disponible para él. Se añade en la fase 12, antes de que sea obligatorio | Sí |
 | 31/12/2026 | Antes de entregarla se comprueba con los esquemas de OASIS y las reglas oficiales europeas (paquete `beleglint`). Si falla, no se descarga y se dice por qué | Nadie se lleva un archivo que otro programa vaya a rechazar | Sí |
-| 31/12/2026 | Los tiques y los borradores no tienen factura electrónica | Artículo 4 del RD 238/2026 | Sí |
+| 31/12/2026 | Los tickets y los borradores no tienen factura electrónica | Artículo 4 del RD 238/2026 | Sí |
 | 31/12/2026 | En el UBL, el recargo de equivalencia va sumado al tipo (26,2 %), la retención como importe ya pagado y el suplido como línea exenta por el artículo 79.c de la Directiva, siempre con una nota que lo explica | La norma europea no tiene sitio propio para ellos, y así los totales cuadran. Con el anexo español irán en su campo | Sí |
 | 31/12/2026 | El email sale desde el correo del propio usuario: Gmail u otro servidor, siempre con conexión cifrada | No cuesta nada y el cliente ve y responde a su dirección | Sí |
 | 31/12/2026 | Antes de guardar la cuenta de correo se comprueba que se puede entrar en ella. La contraseña se guarda cifrada, atada a su empresa, y no aparece ni en el historial | Apartado de claves de la especificación. La llave está fuera de la base de datos y viaja en las copias cifradas | Sí |
@@ -95,8 +95,8 @@
 | 01/01/2027 | Compras a la Unión Europea y con inversión del sujeto pasivo: el IVA se calcula y va a la 472 y a la 477, sin sumar al total | Artículos 13, 71 y 84 de la Ley 37/1992 y apartado 7.3 | Sí |
 | 01/01/2027 | El IVA se puede descontar entero, la mitad, nada u otra parte. Lo que no se descuenta se suma al gasto | Artículo 95 de la Ley 37/1992 para los vehículos, y apartado 7.3 | Sí |
 | 01/01/2027 | La parte mayor del gasto decide la cuenta del proveedor: 400 si es mercancía, 523 o 173 si dura años, 410 lo demás | Definiciones del Plan General de Contabilidad | Sí |
-| 01/01/2027 | Sin los datos fiscales de la empresa, el tique avisa de que su IVA puede no ser deducible, pero deja decidir | Lo pide el apartado 6.6. Artículos 97 de la Ley 37/1992 y 7 del RD 1619/2012 | Sí |
-| 01/01/2027 | Un tique sin proveedor solo se confirma si no se descuenta su IVA | Para descontarlo hay que saber de quién es la factura | Sí |
+| 01/01/2027 | Sin los datos fiscales de la empresa, el ticket avisa de que su IVA puede no ser deducible, pero deja decidir | Lo pide el apartado 6.6. Artículos 97 de la Ley 37/1992 y 7 del RD 1619/2012 | Sí |
+| 01/01/2027 | Un ticket sin proveedor solo se confirma si no se descuenta su IVA | Para descontarlo hay que saber de quién es la factura | Sí |
 | 01/01/2027 | Si parece repetido, no deja confirmar hasta marcar que no lo es. El número se compara sin guiones, espacios ni mayúsculas | Pagar dos veces es el error más caro, y a veces sí hay dos compras iguales | Sí |
 | 01/01/2027 | La cuenta habitual de un proveedor es la de su último gasto confirmado | Basta con corregirla una vez para que la aprenda | Sí |
 | 01/01/2027 | Con el total y el tipo de IVA, el programa saca la base y la retención | Es lo que menos hay que escribir. En cuanto se cambia una cifra a mano, manda la escrita | Sí |
@@ -107,7 +107,7 @@
 | 01/01/2027 | El tipo de gasto se copia del último gasto de ese proveedor. Si es nuevo, se adivina por palabras del documento y queda marcado para comprobar | Apartado 6.6 | Sí |
 | 01/01/2027 | Un archivo repetido se reconoce por su contenido, aunque cambie de nombre. Se guarda igualmente, marcado, y no deja confirmarlo sin decir que no está repetido | A veces se sube dos veces a propósito, por ejemplo tras enviar el primero a la papelera | Sí |
 | 01/01/2027 | El PDF se dibuja en la pantalla, no se abre. Si se pide el archivo, se descarga | Un archivo ajeno puede traer trampas | Sí |
-| 01/01/2027 | Un NIF mal leído en una foto solo se corrige si el resultado cumple su dígito de control, y queda marcado | Confundir un 8 con una B es lo más normal en un tique | Sí |
+| 01/01/2027 | Un NIF mal leído en una foto solo se corrige si el resultado cumple su dígito de control, y queda marcado | Confundir un 8 con una B es lo más normal en un ticket | Sí |
 | 01/01/2027 | Las facturas electrónicas en XML se leen enteras en el servidor. Se rechazan las que traen varias facturas, otra moneda o instrucciones incrustadas | Apartado 8.2. Son los casos que no se pueden apuntar como un solo gasto en euros | Sí |
 | 01/01/2027 | Un empleado que sube un documento que ya subió otra persona recibe el aviso, pero no puede abrir el gasto ajeno | Apartado 10 | Sí |
 | 02/01/2027 | Lo que paga un empleado de su bolsillo se le debe en la cuenta 465, con una subcuenta para cada persona | Lo eligió el usuario el 01/01/2027, antes que la 410 | Sí |
@@ -116,8 +116,8 @@
 | 02/01/2027 | El kilometraje y las dietas son un gasto sin proveedor ni IVA, en la cuenta 629, y no salen como pendientes de pago: se ven en «Por devolver» | La 629 incluye los gastos de viaje del personal. Se deben a una persona, no a un proveedor | Sí |
 | 02/01/2027 | El programa propone el límite que no tributa y avisa de lo que pasa de ahí, pero deja pagarlo | Pagar más es legal. El exceso tiene que ir en la nómina, y eso lo hace la gestoría hasta la fase 13 | Sí |
 | 02/01/2027 | No se confirma un desplazamiento sin día, lugar y motivo | Artículo 9 del Reglamento del IRPF: es la empresa quien tiene que demostrarlo | Sí |
-| 02/01/2027 | El hotel, los peajes y el aparcamiento se apuntan aparte, con su tique, como pagados por la persona | Hace falta su justificante, y pueden llevar IVA | Sí |
-| 02/01/2027 | La devolución de dinero es de la persona, no de cada gasto: se devuelve todo o una parte de lo que se le debe | Es lo que se hace: una transferencia por varios tiques | Sí |
+| 02/01/2027 | El hotel, los peajes y el aparcamiento se apuntan aparte, con su ticket, como pagados por la persona | Hace falta su justificante, y pueden llevar IVA | Sí |
+| 02/01/2027 | La devolución de dinero es de la persona, no de cada gasto: se devuelve todo o una parte de lo que se le debe | Es lo que se hace: una transferencia por varios tickets | Sí |
 | 02/01/2027 | Un empleado solo puede apuntar a su nombre, ve lo que se le debe y no puede apuntar que se le ha devuelto. Si ya se le ha devuelto, tampoco puede reabrir el gasto | Apartado 10 de la especificación | Sí |
 | 02/01/2027 | Un gasto que se repite se prepara en borrador al entrar en el programa, con el importe del último confirmado y sin número | Apartado 6.6: nada se contabiliza sin confirmar. Si sube la cuota, basta con corregirla una vez | Sí |
 | 02/01/2027 | Al reanudar un gasto en pausa no se preparan los que tocaban durante la pausa | Se pausó porque no llegaban | Sí |

@@ -45,7 +45,7 @@
     "ventas": "Ventas", "contactos": "Contactos", "productos": "Productos", "contabilidad": "Contabilidad", "nuevo": "Nuevo", "nuevaFactura": "Factura", "nuevoContacto": "Contacto",
     "nuevoProducto": "Producto o servicio", "principal": "Menú principal", "inicio": "Inicio", "ajustes": "Ajustes", "plegar": "Plegar el menú", "desplegar": "Desplegar el menú",
     "empresa": "Cambiar de empresa", "misEmpresas": "Ver todas las empresas", "nuevaEmpresa": "Crear una empresa", "cuenta": "Mi cuenta", "salir": "Cerrar sesión", "temaClaro": "Usar el tema claro",
-    "temaOscuro": "Usar el tema oscuro", "usuario": "Menú de {nombre}", "nuevoTique": "Tique", "nuevoPresupuesto": "Presupuesto", "nuevoPedido": "Pedido", "nuevoAlbaran": "Albarán",
+    "temaOscuro": "Usar el tema oscuro", "usuario": "Menú de {nombre}", "nuevoTique": "Ticket", "nuevoPresupuesto": "Presupuesto", "nuevoPedido": "Pedido", "nuevoAlbaran": "Albarán",
     "nuevoContrato": "Contrato", "compras": "Compras", "nuevoGasto": "Gasto", "escanear": "Escanear gastos", "nuevoDesplazamiento": "Kilometraje o dieta"
   },
   "buscador": {
@@ -156,7 +156,7 @@
     "concepto": "Concepto", "cantidad": "Cantidad", "iva_pct": "IVA (%)", "importe": "Importe", "medio": "Dónde entró", "anulado_en": "Anulado", "contacto_id": "Contacto", "serie_id": "Serie",
     "documento_id": "Documento", "producto_id": "Producto", "asiento_id": "Asiento", "asiento_anulacion_id": "Asiento de anulación", "pais": "País", "recargo": "Recargo de equivalencia",
     "clase": "Tipo de documento", "rectifica_id": "Factura que corrige", "motivo": "Motivo de la corrección", "tipo_factura": "Clave de factura", "con_recargo": "Con recargo de equivalencia",
-    "cuota_recargo": "Recargo", "tique_amplio": "Tiques de hasta 3.000 €", "fecha_limite": "Válido hasta o entrega prevista", "origen_id": "Sale de", "tomado": "Pasado a otro documento",
+    "cuota_recargo": "Recargo", "tique_amplio": "Tickets de hasta 3.000 €", "fecha_limite": "Válido hasta o entrega prevista", "origen_id": "Sale de", "tomado": "Pasado a otro documento",
     "servido": "Entregado", "facturado": "Facturado", "tarifa_id": "Tarifa", "suplidos": "Suplidos", "contrato_id": "Contrato", "cada_meses": "Cada cuántos meses", "aviso_dias": "Días de aviso",
     "proxima": "Próxima factura", "ultima_cuota": "Última cuota hecha", "cargo": "Cargo", "recibe": "Recibe los documentos", "bytes": "Tamaño", "huella": "Huella del archivo", "servidor": "Servidor",
     "puerto": "Puerto", "usuario": "Usuario", "clave_cifrada": "Contraseña", "campos": "Campos propios", "vies_nif": "NIF comprobado", "vies_valido": "Está en VIES", "vies_nombre": "Nombre en VIES",
@@ -235,7 +235,7 @@
     "ayuda": "Cada producto o servicio guarda su nombre, su precio y su IVA. Los productos se apuntan en la cuenta 700 y los servicios en la 705. Ejemplo: guarda «Hora de taller» a 40,00 € y no tendrás que escribirlo más."
   },
   "ventas": {
-    "titulo": "Facturas", "texto": "Las facturas y los tiques que haces a tus clientes.", "nueva": "Nueva factura", "vacio": "Aún no hay facturas",
+    "titulo": "Facturas", "texto": "Las facturas y los tickets que haces a tus clientes.", "nueva": "Nueva factura", "vacio": "Aún no hay facturas",
     "vacioTexto": "Cuando emitas una factura, su asiento contable se hará solo y aquí verás si está cobrada.", "codigo": "Número", "fecha": "Fecha", "cliente": "Cliente", "total": "Total",
     "pendiente": "Pendiente", "estado": "Estado", "vence": "Vence", "situacion": "Estado", "sinCliente": "Sin cliente", "sinNumero": "Borrador", "sumaTotal": "Total emitido",
     "sumaPendiente": "Pendiente de cobro", "borrador": "Borrador de factura", "borradorTexto": "Se guarda solo mientras escribes. El número se asigna al emitirla.", "factura": "Factura {codigo}",
@@ -254,8 +254,8 @@
     "eliminarTexto": "Podrás recuperarlo desde la lista de facturas.", "papelera": "Borradores en la papelera", "fija": "Emitida el {fecha}. No se puede modificar.", "asientos": "Contabilidad",
     "verAsientos": "Ver en contabilidad", "cobradoDe": "Cobrado {cobrado} de {total}", "datosCliente": "Cliente", "resumen": "Importe", "cobrada": "Cobrada del todo",
     "ayuda": "Una factura empieza como borrador y puedes cambiarla cuanto quieras. Al emitirla recibe su número, se hace su asiento contable y ya no se puede modificar. Ejemplo: haces una factura de 100,00 € con IVA del 21 %, tu cliente debe 121,00 € y, al cobrarlos, queda a cero. Si hay un error o te devuelven algo, pulsa «Corregir»: se hace una factura rectificativa que resta lo que toca.",
-    "nuevoTique": "Nuevo tique", "borradorTique": "Borrador de tique", "clase": "Tipo", "sinIdentificar": "Cliente sin identificar", "clienteTique": "Cliente (opcional)",
-    "recargo": "Recargo de equivalencia {pct} %", "emitirTituloTique": "¿Emitir el tique?", "emitirBotonTique": "Emitir el tique", "emitidaTique": "Tique {codigo} emitido.",
+    "nuevoTique": "Nuevo ticket", "borradorTique": "Borrador de ticket", "clase": "Tipo", "sinIdentificar": "Cliente sin identificar", "clienteTique": "Cliente (opcional)",
+    "recargo": "Recargo de equivalencia {pct} %", "emitirTituloTique": "¿Emitir el ticket?", "emitirBotonTique": "Emitir el ticket", "emitidaTique": "Ticket {codigo} emitido.",
     "avisoUe": "Este cliente es de otro país de la Unión Europea. Si es una empresa, lo normal es elegir en cada línea «Entrega a la UE» para productos o «Servicio a la UE» para servicios.",
     "avisoFuera": "Este cliente está fuera del territorio del IVA. Lo normal es elegir en cada línea «Exportación» para productos o «Servicio fuera de la UE» para servicios a empresas.",
     "avisoRecargo": "Este cliente está en recargo de equivalencia: se añade solo a las líneas de tipo producto.", "totalCorregido": "Total de la corrección", "portes": "Portes",
@@ -272,13 +272,13 @@
     "nifIva": "Para usar un IVA de la Unión Europea, el cliente tiene que ser una empresa o autónomo de otro país de la Unión, con su NIF-IVA. Revisa su ficha o cambia el IVA.",
     "fueraUe": "Ese IVA es para clientes de fuera de la Unión Europea, o de Canarias, Ceuta o Melilla. Revisa su ficha o cambia el IVA.",
     "soloProductos": "«Entrega a la UE» y «Exportación» solo valen en líneas de tipo producto.",
-    "soloServicios": "«Servicio a la UE» y «Servicio fuera de la UE» solo valen en líneas de tipo servicio.", "limiteTique": "Un tique no puede pasar de {limite} con IVA. Haz una factura completa.",
-    "ivaTique": "En un tique solo se puede usar el IVA normal o el exento. Para lo demás hace falta una factura completa.", "totalCero": "Que la corrección cambie algo: ahora suma cero.",
+    "soloServicios": "«Servicio a la UE» y «Servicio fuera de la UE» solo valen en líneas de tipo servicio.", "limiteTique": "Un ticket no puede pasar de {limite} con IVA. Haz una factura completa.",
+    "ivaTique": "En un ticket solo se puede usar el IVA normal o el exento. Para lo demás hace falta una factura completa.", "totalCero": "Que la corrección cambie algo: ahora suma cero.",
     "rectificaDemasiado": "Restar como mucho lo que facturaste. Con algún IVA estás quitando más de lo que queda en la factura.",
     "rectificaFecha": "Poner una fecha igual o posterior al {original}, que es la de la factura que corriges.",
     "rectificaTarde": "La factura es del {original} y solo se puede corregir durante cuatro años.", "fechaLimite": "Que la fecha límite no sea anterior a la del documento.",
     "cadaMeses": "Elegir cada cuánto se factura.", "soloSuplidos": "Añadir algo más que suplidos: una factura recoge ventas o servicios tuyos.",
-    "suplidosTique": "Quitar los suplidos: en un tique no se pueden poner. Haz una factura."
+    "suplidosTique": "Quitar los suplidos: en un ticket no se pueden poner. Haz una factura."
   },
   "descuentos": { "comercial": "Descuento comercial", "pronto_pago": "Descuento por pronto pago", "rappel": "Rappel por volumen", "promocion": "Descuento por promoción", "otro": "Otro descuento" },
   "cobros": {
@@ -368,7 +368,7 @@
     "comprobar": "Comprobar el registro", "comprobando": "Comprobando…", "bien": "Todo correcto. Facturas comprobadas: {n}.",
     "mal": "El registro no coincide a partir de la factura {codigo}. No emitas más y cuéntaselo a Claude.", "registros": "Facturas registradas: {n}", "ultima": "Última comprobación: {fecha}",
     "ayuda": "Aquí pones el logo, el color y el IBAN que salen en tus facturas, y las series con las que se numeran. Los cambios valen para las facturas nuevas: las ya emitidas no cambian. Ejemplo: añade una serie «T» para numerar aparte las ventas de la tienda.",
-    "tique": "Hasta cuánto puede llegar un tique", "tiqueNormal": "400 €, la norma general",
+    "tique": "Hasta cuánto puede llegar un ticket", "tiqueNormal": "400 €, la norma general",
     "tiqueAmplio": "3.000 €: venta al público, bares y restaurantes, transporte de personas, peluquerías, aparcamientos y otros casos del artículo 4.2 del reglamento",
     "tiqueAyuda": "Siempre con el IVA incluido. Si dudas, deja 400 €."
   },
@@ -397,7 +397,7 @@
   "noEncontrado": { "titulo": "Esta pantalla no existe o no tienes acceso", "texto": "Puede que la dirección esté mal escrita o que la empresa esté en la papelera.", "boton": "Ir al inicio" },
   "fallo": { "titulo": "Esta pantalla ha fallado", "texto": "Tus datos guardados no se han perdido. Vuelve a intentarlo. Si sigue igual, cuéntaselo a Claude.", "boton": "Volver a intentarlo" },
   "clases": {
-    "factura": "Factura", "simplificada": "Tique", "rectificativa": "Rectificativa", "presupuesto": "Presupuesto", "proforma": "Proforma", "pedido": "Pedido", "albaran": "Albarán",
+    "factura": "Factura", "simplificada": "Ticket", "rectificativa": "Rectificativa", "presupuesto": "Presupuesto", "proforma": "Proforma", "pedido": "Pedido", "albaran": "Albarán",
     "contrato": "Contrato"
   },
   "motivos": {
@@ -425,7 +425,7 @@
     "anularTexto": "El cliente volverá a tener ese importe a su favor. El asiento se conserva y se añade el contrario."
   },
   "clasesSerie": {
-    "factura": "Facturas", "simplificada": "Tiques", "rectificativa": "Rectificativas", "presupuesto": "Presupuestos", "proforma": "Proformas", "pedido": "Pedidos", "albaran": "Albaranes",
+    "factura": "Facturas", "simplificada": "Tickets", "rectificativa": "Rectificativas", "presupuesto": "Presupuestos", "proforma": "Proformas", "pedido": "Pedidos", "albaran": "Albaranes",
     "contrato": "Contratos"
   },
   "previos": {
@@ -595,7 +595,7 @@
     "muchos": "Se pueden crear 20 campos como mucho."
   },
   "tiposCampo": { "texto": "Texto", "numero": "Número", "fecha": "Fecha" },
-  "clasesCompra": { "factura": "Factura", "tique": "Tique", "desplazamiento": "Kilometraje y dietas" },
+  "clasesCompra": { "factura": "Factura", "tique": "Ticket", "desplazamiento": "Kilometraje y dietas" },
   "regimenes": { "nacional": "Normal: el IVA viene en la factura", "intracomunitaria": "Compra a otro país de la Unión Europea", "inversion": "Inversión del sujeto pasivo: el IVA lo declaras tú" },
   "regimenesAyuda": {
     "intracomunitaria": "La factura llega sin IVA. Elige el IVA que llevaría en España: el programa lo apunta como cobrado y como pagado a la vez, así que no cambia lo que pagas al proveedor.",
@@ -606,17 +606,17 @@
     "borrador": "Por confirmar", "pendiente": "Por pagar", "parcial": "Pagado en parte", "vencida": "Vencido", "pagada": "Pagado", "a_favor": "A tu favor", "en_cuenta": "Apuntado a la persona"
   },
   "compras": {
-    "gastos": "Gastos", "texto": "Lo que compras y las facturas y tiques que recibes.", "nuevo": "Nuevo gasto", "nuevoTique": "Nuevo tique", "otro": "Otro gasto", "gasto": "Gasto {codigo}",
+    "gastos": "Gastos", "texto": "Lo que compras y las facturas y tickets que recibes.", "nuevo": "Nuevo gasto", "nuevoTique": "Nuevo ticket", "otro": "Otro gasto", "gasto": "Gasto {codigo}",
     "abono": "Abono {codigo}", "borrador": "Gasto por confirmar", "corrigiendo": "Corregir el gasto {codigo}",
     "borradorTexto": "Se guarda solo mientras escribes. No llega a la contabilidad hasta que lo confirmas.", "vacio": "Aún no hay gastos",
-    "vacioTexto": "Apunta aquí las facturas y los tiques que recibes. El programa prepara el asiento y te avisa de lo que toca pagar.",
+    "vacioTexto": "Apunta aquí las facturas y los tickets que recibes. El programa prepara el asiento y te avisa de lo que toca pagar.",
     "ayuda": "Aquí apuntas lo que pagas a otros. Mientras no pulses «Confirmar», el gasto es un borrador y no cuenta. Ejemplo: el alquiler de 800,00 € con IVA del 21 % y retención del 19 % suma 168,00 € y resta 152,00 €: pagas 816,00 € al casero y los 152,00 € los ingresas tú en Hacienda. Si te equivocas, pulsa «Corregir» en el gasto ya confirmado.",
     "clase": "Qué documento es", "proveedor": "Proveedor", "proveedorTique": "Proveedor (opcional si no descuentas el IVA)", "buscarProveedor": "Escribe el nombre o el NIF",
     "crearProveedor": "Crear proveedor nuevo", "nuevoProveedor": "Nuevo proveedor", "crearProveedorBoton": "Crear el proveedor", "sinProveedor": "Sin proveedor",
-    "sinContacto": "Ese proveedor ya no existe.", "numero": "Número de la factura", "numeroTique": "Número del tique", "registro": "Registro", "fecha": "Fecha del documento",
+    "sinContacto": "Ese proveedor ya no existe.", "numero": "Número de la factura", "numeroTique": "Número del ticket", "registro": "Registro", "fecha": "Fecha del documento",
     "vence": "Hay que pagarlo antes del", "total": "Total del documento", "totalAyuda": "Lo último que pone, con el IVA. En un abono, con el signo menos.",
     "conDatos": "Lleva el NIF y la dirección de tu empresa",
-    "avisoTique": "Sin los datos fiscales de tu empresa, puede que Hacienda no te deje descontar el IVA de este tique. Pide una factura o cuéntalo todo como gasto.", "noDeducir": "No descontar el IVA",
+    "avisoTique": "Sin los datos fiscales de tu empresa, puede que Hacienda no te deje descontar el IVA de este ticket. Pide una factura o cuéntalo todo como gasto.", "noDeducir": "No descontar el IVA",
     "enQue": "En qué se ha gastado", "linea": "Parte {n} del gasto", "cuenta": "Tipo de gasto", "cuentaAyuda": "Escribe alquiler, luz, gasolina…", "concepto": "Concepto (opcional)",
     "base": "Importe sin IVA", "cuota": "IVA en euros", "deducible": "IVA que descuentas", "deducibleCorto": "Descuentas", "deducibleParte": "Parte del IVA que descuentas", "etiquetas": "Etiquetas",
     "etiquetasEjemplo": "Separadas por comas. Ejemplo: tienda, proyecto norte", "otraLinea": "Repartir en otra parte",
@@ -665,9 +665,9 @@
     "fechaFutura": "La fecha no puede ser futura.", "noExiste": "Ese pago no existe.", "yaAnulado": "Ese pago ya estaba anulado."
   },
   "porqueGasto": {
-    "que": "El {fecha} has recibido la factura o el tique {codigo} de {proveedor}: {base} más {iva} de IVA.",
+    "que": "El {fecha} has recibido la factura o el ticket {codigo} de {proveedor}: {base} más {iva} de IVA.",
     "que_ret": "El {fecha} has recibido la factura {codigo} de {proveedor}: {base} más {iva} de IVA, y le retienes {retencion} de IRPF.",
-    "que_sin_iva": "El {fecha} has recibido la factura o el tique {codigo} de {proveedor}: {base}, sin IVA.",
+    "que_sin_iva": "El {fecha} has recibido la factura o el ticket {codigo} de {proveedor}: {base}, sin IVA.",
     "despues": "Cuando pagues a {proveedor}, se hará otro asiento: el dinero saldrá del banco o de la caja y esta deuda quedará a cero.",
     "abono_que": "El {fecha} has recibido el abono {codigo} de {proveedor}: te devuelve o te rebaja {base}.",
     "abono_despues": "Cuando {proveedor} te devuelva el dinero, regístralo en este mismo abono.",
@@ -707,8 +707,8 @@
   },
   "escaner": {
     "titulo": "Escáner", "texto": "Sube fotos o archivos y el programa rellena los gastos. Tú los revisas y los confirmas.",
-    "ayuda": "Sube varias facturas o tiques a la vez. El programa lee cada uno y prepara el gasto: proveedor, número, fecha, importes e IVA. Ejemplo: haces una foto al tique de la gasolina y solo tienes que comprobarlo y pulsar «Confirmar». Lo que no ve claro lo marca en amarillo. La lectura se hace en tu propio dispositivo y nada llega a la contabilidad sin que lo confirmes.",
-    "soltar": "Suelta aquí tus facturas y tiques", "soltarTexto": "PDF, fotos o facturas electrónicas. Hasta 30 a la vez, de 8 MB cada uno.", "foto": "Hacer una foto", "elegir": "Elegir archivos",
+    "ayuda": "Sube varias facturas o tickets a la vez. El programa lee cada uno y prepara el gasto: proveedor, número, fecha, importes e IVA. Ejemplo: haces una foto al ticket de la gasolina y solo tienes que comprobarlo y pulsar «Confirmar». Lo que no ve claro lo marca en amarillo. La lectura se hace en tu propio dispositivo y nada llega a la contabilidad sin que lo confirmes.",
+    "soltar": "Suelta aquí tus facturas y tickets", "soltarTexto": "PDF, fotos o facturas electrónicas. Hasta 30 a la vez, de 8 MB cada uno.", "foto": "Hacer una foto", "elegir": "Elegir archivos",
     "elegirFotos": "Elegir fotos o archivos", "leyendo": "Leyendo", "enCurso": "Leyendo tus documentos", "subiendo": "Subiendo…", "esperando": "En espera", "leyendoPct": "Leyendo, {pct} %",
     "cerrar": "Puedes seguir usando el programa mientras tanto, pero no cierres esta ventana hasta que termine.", "quitar": "Quitar {nombre} de la lista", "reintentar": "Volver a intentar",
     "porRevisar": "Por revisar", "nadaPorRevisar": "Nada por revisar", "nadaPorRevisarTexto": "Lo que subas aparecerá aquí hasta que lo confirmes.", "revisar": "Revisar",
@@ -731,7 +731,7 @@
   "viajes": {
     "nuevo": "Kilometraje y dietas", "otro": "Otro desplazamiento", "texto": "Se guarda solo mientras escribes. No llega a la contabilidad hasta que lo confirmas.",
     "corrigiendo": "Corregir el desplazamiento {codigo}", "codigo": "Desplazamiento {codigo}",
-    "ayuda": "Apunta aquí lo que la empresa debe a una persona por usar su coche o por comer fuera en un viaje de trabajo. Ejemplo: 100 km a 0,26 € son 26,00 €. Hasta 0,26 € por kilómetro y hasta los límites de las dietas no tributa. Lo que pase de ahí sí, y el programa te avisa. Los peajes, el aparcamiento y el hotel van aparte, cada uno con su tique o su factura.",
+    "ayuda": "Apunta aquí lo que la empresa debe a una persona por usar su coche o por comer fuera en un viaje de trabajo. Ejemplo: 100 km a 0,26 € son 26,00 €. Hasta 0,26 € por kilómetro y hasta los límites de las dietas no tributa. Lo que pase de ahí sí, y el programa te avisa. Los peajes, el aparcamiento y el hotel van aparte, cada uno con su ticket o su factura.",
     "persona": "Quién ha viajado", "yo": "Lo que apuntes aquí te lo debe la empresa. Cuando se confirme lo verás en «Por devolver».", "fila": "Fila {n}", "quitar": "Quitar la fila {n}",
     "que": "Qué es", "km": "Kilómetros", "dieta": "Dieta de comida", "fecha": "Día", "fechaDieta": "Primer día", "ruta": "Recorrido", "lugar": "Lugar", "rutaEjemplo": "Madrid a Toledo, ida y vuelta",
     "lugarEjemplo": "Toledo", "motivo": "Motivo", "motivoEjemplo": "Visita a un cliente", "cuantosKm": "Kilómetros", "cuantosDias": "Días", "precioKm": "Euros por km", "precioDia": "Euros por día",
@@ -744,7 +744,7 @@
   },
   "devolver": {
     "titulo": "Por devolver", "texto": "Lo que la empresa debe a las personas que han puesto dinero o han viajado.",
-    "ayuda": "Cuando una persona paga algo de la empresa con su dinero, o hace kilómetros con su coche, la empresa se lo debe. Aquí ves cuánto y apuntas cuándo se lo devuelves. Ejemplo: Ana paga un tique de 18,40 € y hace 100 km, que son 26,00 €. Se le deben 44,40 €.",
+    "ayuda": "Cuando una persona paga algo de la empresa con su dinero, o hace kilómetros con su coche, la empresa se lo debe. Aquí ves cuánto y apuntas cuándo se lo devuelves. Ejemplo: Ana paga un ticket de 18,40 € y hace 100 km, que son 26,00 €. Se le deben 44,40 €.",
     "textoYo": "Lo que la empresa te debe por lo que has pagado y por tus viajes.", "vacio": "No se debe nada a nadie",
     "vacioTexto": "En un gasto ya pagado, elige «del bolsillo de una persona», o apunta un kilometraje. Lo que se le deba saldrá aquí.", "persona": "Persona", "tipo": "Qué es en la empresa",
     "debe": "Se le debe", "deMas": "Ha recibido de más", "total": "En total se deben {importe}", "nada": "A esta persona no se le debe nada.", "boton": "Devolver",

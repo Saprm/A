@@ -2,7 +2,7 @@
 
 Programa web de gestión y contabilidad para empresas españolas. Todo lo decidido está en `docs/ESPECIFICACION.md`: **léelo entero antes de escribir código**.
 
-**Fase actual: 3 (gastos y escáner), construida; falta que el usuario la pruebe. Ver `docs/PROGRESO.md`.** La 2 la aprobó el usuario el 01/01/2027. No empieces la 4 hasta que pruebe la 3 y diga que está bien. De la 0 falta instalar en sufian-HP.
+**Fase actual: 4 (contabilidad completa), en los bocetos y las preguntas del apartado 7.0. Ver `docs/PROGRESO.md`.** La 3 la dio por buena el usuario el 02/01/2027. No construyas las pantallas de la 4 hasta que elija, ni empieces la 5 hasta que pruebe la 4 y diga que está bien. De la 0 falta instalar en sufian-HP.
 
 ## Reglas cortas
 
@@ -22,7 +22,7 @@ Programa web de gestión y contabilidad para empresas españolas. Todo lo decidi
 - El programa se conecta como `cuadra_app`, que no puede saltarse esa seguridad. `cuadra_dueno` solo se usa para migraciones y copias.
 - Cada tabla de negocio nueva necesita: `empresa_id`, política de filas y disparador de historial (salvo las que solo admiten añadir, como asientos y apuntes). Copia el patrón de `src/db/migraciones/0003_ventas_seguridad.sql`. Una prueba falla si se olvida.
 - Dinero: `bigint` en céntimos y `decimal.js`. Nunca `number`.
-- Textos en `src/textos/es.json`. Nombre, logo y color en `src/config/marca.ts`.
+- Textos en `src/textos/es.json`. Al usuario se le dice «ticket», nunca «tique». Nombre, logo y color en `src/config/marca.ts`.
 
 ## Comandos
 

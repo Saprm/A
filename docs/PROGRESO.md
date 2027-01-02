@@ -34,23 +34,29 @@ Queda para después: asientos a mano, modo simplificado y bloqueo de meses (fase
 
 ## Fase 2. Ventas completas ✅
 
-- ✅ Parte 1: rectificativas, dinero devuelto, tiques, clientes de otros países, recargo de equivalencia y resto de tipos de IVA. Probada en Linux, también el paso desde la fase 1 con datos
+- ✅ Parte 1: rectificativas, dinero devuelto, tickets, clientes de otros países, recargo de equivalencia y resto de tipos de IVA. Probada en Linux, también el paso desde la fase 1 con datos
 - ✅ Parte 2: presupuestos, proformas, pedidos y albaranes que acaban en factura, con entregas parciales y varios albaranes en una factura. Probada en Linux, también el paso desde la parte 1 con datos
 - ✅ Parte 3: tarifas por cliente, portes, suplidos, y contratos que preparan sus facturas. Probada en Linux, también el paso desde la parte 2 con datos.
 - ✅ Parte 4: email, WhatsApp, recordatorios, factura electrónica UBL, VIES, y varias personas y direcciones, campos propios y adjuntos en contactos. Probada en Linux, también el paso desde la parte 3 y la copia restaurada
 - 🔄 Sin probar de verdad: el email con una cuenta real (solo con un servidor de mentira; la web de prueba no lo permite) y la consulta a VIES
 - ✅ Aprobación del usuario, sobre la versión de prueba (01/01/2027)
 
-## Fase 3. Gastos y escáner 🔄
+## Fase 3. Gastos y escáner ✅ (falta probar con documentos reales)
 
-- ✅ Parte 1: gastos y tiques a mano, comprobación del total, duplicados, IVA no deducible, retención, compras a otros países, bienes de varios años, abonos, reparto entre cuentas, asiento con «¿Por qué?», pagos, corregir y papelera. Probada en Linux, también el paso desde la fase 2 con datos
+- ✅ Parte 1: gastos y tickets a mano, comprobación del total, duplicados, IVA no deducible, retención, compras a otros países, bienes de varios años, abonos, reparto entre cuentas, asiento con «¿Por qué?», pagos, corregir y papelera. Probada en Linux, también el paso desde la fase 2 con datos
 - ✅ Parte 2: escáner de fotos y PDF, y facturas electrónicas recibidas. Probada en Linux con 10 documentos inventados (2 PDF, 1 PDF escaneado, 5 fotos torcidas y con sombra, 1 UBL y 1 Facturae), uno repetido y uno ilegible
 - 🔄 Sin probar de verdad: fotos hechas con un iPhone y facturas reales de proveedores
 - ✅ Parte 3: gastos que se repiten, kilometraje y dietas con sus límites, gastos pagados por una persona y su devolución, y reparto por porcentajes. Probada en Linux, también el paso desde la parte 2 con datos
 - ✅ Copia restaurada con gastos, personas y documentos; 20.000 gastos en menos de 1 segundo; manual al día
 - 🔄 Detalle visto en las pruebas: con un servidor muy lento, al confirmar un gasto el nombre de la pestaña del navegador a veces queda vacío. No afecta a los datos
+- ✅ El usuario pidió seguir con lo siguiente el 02/01/2027, sin confirmar si había probado el escáner con fotos de su iPhone
+- ✅ «Ticket» en lugar de «tique» en todo el programa, a petición del usuario
+
+## Fase 4. Contabilidad completa 🔄
+
+- 🔄 Bocetos navegables y preguntas del apartado 7.0, más la cuenta de las tarjetas de crédito. Nada se construye hasta que el usuario elija
 - ⬜ Aprobación del usuario
 
 ## Fases siguientes ⬜
 
-4 Contabilidad completa · 5 Impuestos · 6 Bancos e informes · 7 Almacén, compras y fabricación · 8 Equipo y documentos · 9 Proyectos y CRM · 10 IA · 11 Internet y portales · 12 Conexión normativa · 13 Nóminas propias
+5 Impuestos · 6 Bancos e informes · 7 Almacén, compras y fabricación · 8 Equipo y documentos · 9 Proyectos y CRM · 10 IA · 11 Internet y portales · 12 Conexión normativa · 13 Nóminas propias

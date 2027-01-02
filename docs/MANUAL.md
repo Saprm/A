@@ -57,9 +57,9 @@ Una factura emitida no se cambia: se hace otra que la corrige.
 
 Si el cliente ya había pagado, en la factura aparece **Devolver el dinero**.
 
-## Tiques
+## Tickets
 
-En **Nuevo, Tique**. No hace falta cliente y los precios ya llevan el IVA. Puede llegar a 400 €, o a 3.000 € en tiendas, bares y otras actividades: se cambia en **Ajustes, Facturas**.
+En **Nuevo, Ticket**. No hace falta cliente y los precios ya llevan el IVA. Puede llegar a 400 €, o a 3.000 € en tiendas, bares y otras actividades: se cambia en **Ajustes, Facturas**.
 
 ## Vender a otros países
 
@@ -129,12 +129,12 @@ Si una factura vence sin cobrarse, **Inicio** te lo dice. Al pulsarlo se abre un
 
 ## Factura electrónica
 
-En la factura, **Descargar el archivo XML**. Es la misma factura en un formato que leen otros programas. Se comprueba con las reglas europeas antes de dártela. Los tiques no la tienen. Todavía no se envía a ninguna plataforma.
+En la factura, **Descargar el archivo XML**. Es la misma factura en un formato que leen otros programas. Se comprueba con las reglas europeas antes de dártela. Los tickets no la tienen. Todavía no se envía a ninguna plataforma.
 
 ## Apuntar un gasto
 
 1. Pulsa **Nuevo** y elige **Gasto**, o entra en **Compras**.
-2. Elige si es una factura o un tique, y el proveedor. Si no existe, pulsa **Crear proveedor nuevo**.
+2. Elige si es una factura o un ticket, y el proveedor. Si no existe, pulsa **Crear proveedor nuevo**.
 3. Escribe el número y el total que pone el papel.
 4. En **Tipo de gasto** escribe con tus palabras: alquiler, luz, gasolina. Elige la propuesta que encaje.
 5. Comprueba que pone **Cuadra con el total** y pulsa **Confirmar**.
@@ -147,13 +147,13 @@ La próxima vez que elijas a ese proveedor, el tipo de gasto y la retención sal
 - **Ya está pagado.** En **¿Está pagado?** elige el banco o el efectivo, y el pago se apunta solo. Si lo ha pagado una persona con su dinero, mira **Cuando paga una persona**.
 - **Varios tipos de gasto en una factura.** Pulsa **Repartir en otra parte**. Cada parte puede llevar sus etiquetas. Si lo que quieres es repartirlo a porcentajes, por ejemplo 60 % para la tienda y 40 % para la oficina, pulsa **Repartir por porcentaje**.
 - **El IVA no se descuenta entero.** En **IVA que descuentas** elige todo, la mitad, nada u otra parte. La mitad es lo que la ley presume en coches y motos. Lo que no se descuenta se suma al gasto.
-- **Tiques.** Si el tique no lleva el NIF y la dirección de tu empresa, el programa avisa de que su IVA puede no ser descontable. Pide una factura siempre que puedas.
+- **Tickets.** Si el ticket no lleva el NIF y la dirección de tu empresa, el programa avisa de que su IVA puede no ser descontable. Pide una factura siempre que puedas.
 - **No cuadra por un céntimo.** Algunos proveedores redondean distinto. Pulsa **Ajustar el IVA a lo que pone el papel**.
 - **Parece repetido.** Si ya tienes otro con el mismo número, o con la misma fecha e importe, sale un aviso con un enlace para compararlos. Si de verdad son dos, marca la casilla.
 - **Te devuelven dinero.** Apunta el abono del proveedor con el total en negativo. Ejemplo: -121,00.
 - **Compras a otro país.** En **Cómo va el IVA** elige la Unión Europea o la inversión del sujeto pasivo. Pagas el total sin IVA, y el programa lo apunta en los dos lados. El IVA de una importación, que pagas en la aduana, todavía no tiene su sitio: apunta la factura como **Sin IVA** y pregunta a tu asesor.
 
-## Escanear facturas y tiques
+## Escanear facturas y tickets
 
 1. Entra en **Compras** y pulsa **Escáner**, o pulsa **Nuevo** y **Escanear gastos**.
 2. En el ordenador, arrastra los archivos a la pantalla. En el móvil, pulsa **Hacer una foto** o **Elegir fotos o archivos**. Valen PDF, fotos y facturas electrónicas, hasta 30 a la vez.
@@ -164,7 +164,7 @@ La próxima vez que elijas a ese proveedor, el tipo de gasto y la retención sal
 
 Nada llega a la contabilidad hasta que lo confirmas.
 
-Para que una foto se lea bien: papel estirado, buena luz y el tique entero dentro de la foto.
+Para que una foto se lea bien: papel estirado, buena luz y el ticket entero dentro de la foto.
 
 - **Ya lo subiste.** Has subido el mismo archivo dos veces. Tíralo con la papelera de su fila, o ábrelo y marca que no está repetido.
 - **Rellénalo a mano.** No se ha podido leer. Ábrelo y escribe los datos mirando la imagen.
@@ -172,7 +172,7 @@ Para que una foto se lea bien: papel estirado, buena luz y el tique entero dentr
 
 ## Cuando paga una persona
 
-Sirve para el tique que un empleado paga de su bolsillo.
+Sirve para el ticket que un empleado paga de su bolsillo.
 
 1. Apunta el gasto. En **¿Está pagado?** elige **Sí, del bolsillo de una persona**.
 2. Elige a la persona, o pulsa **Añadir otra persona**.
@@ -193,7 +193,7 @@ Quien entra en el programa como empleado o comercial apunta lo suyo y ve lo que 
 
 El programa propone lo máximo que no tributa. Si pones más, te dice cuánto pasa: esa parte tiene que ir en su nómina, así que díselo a tu gestoría.
 
-El hotel, los peajes y el aparcamiento van aparte, cada uno con su tique.
+El hotel, los peajes y el aparcamiento van aparte, cada uno con su ticket.
 
 ## Gastos que se repiten
 

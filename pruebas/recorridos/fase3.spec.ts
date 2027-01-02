@@ -95,7 +95,7 @@ test('fase 3, parte 1: gastos a mano, su asiento y los pagos', async ({ page: p 
   })
 
   await test.step('un tique, repartido en dos, sin descontar el IVA', async () => {
-    await p.getByRole('link', { name: 'Nuevo tique' }).click()
+    await p.getByRole('link', { name: 'Nuevo ticket' }).click()
     await p.getByLabel('Total del documento').fill('36,30')
     await cuenta('comida', /Otros servicios/)
     await expect(p.getByText('Sin los datos fiscales de tu empresa')).toBeVisible()

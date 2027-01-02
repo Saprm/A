@@ -156,7 +156,7 @@ test('con el móvil: una foto, un toque y a revisar, aunque el servidor tarde', 
   // Se abre antes de que termine de leerse
   const fila = p.getByRole('listitem').filter({ hasText: 'image.jpg' }).getByRole('link')
   await fila.tap()
-  await expect(p.getByLabel('Número del tique')).toHaveValue('T-004512', { timeout: 30_000 })
+  await expect(p.getByLabel('Número del ticket')).toHaveValue('T-004512', { timeout: 30_000 })
   await expect(p.getByText('Cuadra con el total')).toBeVisible()
   await expect(p.getByText('Este archivo ya lo has subido antes')).toBeVisible()
   await p.close()
