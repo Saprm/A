@@ -14,7 +14,7 @@ export async function Marco({ children, empresaId }: { children: ReactNode; empr
   const empresas = (await listarEmpresas(await contextoUsuario())).map((e) => ({ id: e.id, nombre: nombre(e) }))
   return (
     <Armazon usuario={{ nombre: usuario.name, copias: !!usuario.esPropietario && !entorno.demostracion }} demostracion={entorno.demostracion} empresas={empresas}
-      empresa={abierta && { id: abierta.empresa.id, nombre: nombre(abierta.empresa), administra: puedeTodo(abierta.rol, 'ajustes'), ejemplo: abierta.empresa.esEjemplo, ve: { ventas: puedeVer(abierta.rol, 'ventas'), productos: puedeVer(abierta.rol, 'productos'), contabilidad: puedeVer(abierta.rol, 'contabilidad'), gastos: puedeGastos(abierta.rol, 'ver') }, crea: { ventas: puedeTodo(abierta.rol, 'ventas'), productos: puedeTodo(abierta.rol, 'productos'), gastos: puedeGastos(abierta.rol, 'cambiar') } }}
+      empresa={abierta && { id: abierta.empresa.id, nombre: nombre(abierta.empresa), administra: puedeTodo(abierta.rol, 'ajustes'), ejemplo: abierta.empresa.esEjemplo, ve: { ventas: puedeVer(abierta.rol, 'ventas'), productos: puedeVer(abierta.rol, 'productos'), contabilidad: puedeVer(abierta.rol, 'contabilidad'), gastos: puedeGastos(abierta.rol, 'ver') }, crea: { ventas: puedeTodo(abierta.rol, 'ventas'), productos: puedeTodo(abierta.rol, 'productos'), gastos: puedeGastos(abierta.rol, 'cambiar'), contabilidad: puedeTodo(abierta.rol, 'contabilidad') } }}
       plegado={(await cookies()).get('menu')?.value === 'plegado'}>
       {children}
     </Armazon>

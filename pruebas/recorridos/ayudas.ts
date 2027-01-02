@@ -6,7 +6,10 @@ export async function accesible(p: Page) {
   await expect(p).toHaveTitle(/./)
   await p.waitForTimeout(50)
   await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))))
-  const r = await new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  const mirar = () => new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  let r = await mirar()
+  // Mientras la pantalla se pone al día, la pestaña late y pierde color un instante. Un contraste malo de verdad sigue ahí después
+  for (let i = 0; i < 3 && r.violations.length && r.violations.every((v) => v.id === 'color-contrast'); i++) { await p.waitForTimeout(700); r = await mirar() }
   expect.soft(r.violations.map((v) => `${p.url()} ${v.id}: ${v.nodes[0]!.html}`)).toEqual([])
 }
 

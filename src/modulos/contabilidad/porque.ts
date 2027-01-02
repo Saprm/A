@@ -3,6 +3,7 @@ import { fecha } from '@/modulos/dinero/fechas'
 import type { ClaseCompra, Regimen } from '@/modulos/compras/tipos'
 import type { GrupoIva, Motivo } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
+import { lado, significado } from './significados'
 import { NUMERO_RECARGO, RAIZ, raizMotivo, subcuenta } from './calculo'
 import type { ApunteLista, AsientoLista } from './servicio'
 
@@ -24,6 +25,8 @@ export function explicar(a: AsientoLista, d: DocumentoPorque): Porque {
       if (es(x, RAIZ.ventas)) return t('asientos.factura_ventas')
       if (es(x, RAIZ.servicios)) return t('asientos.factura_servicios')
       if (es(x, RAIZ.suplidos)) return t('asientos.factura_suplidos')
+      // La persona ha elegido otra cuenta de ingreso
+      if (es(x, '7')) return t('asientos.factura_otro_ingreso', { significado: significado(x.cuenta) })
       if (esRecargo(x)) return t('asientos.factura_recargo', { detalle: d.desglose.filter((g) => g.recargo).map((g) => `${numero(g.recargoPct!)} % de ${euros(BigInt(g.base))} = ${euros(BigInt(g.recargo!))}`).join(' y ') })
       return t('asientos.factura_iva', { detalle: detalleIva() })
     }
@@ -96,5 +99,17 @@ export function explicarReembolso(a: AsientoLista): Porque {
     que: t(anulado ? 'porqueGasto.reembolso_anulado' : 'porqueGasto.reembolso_que', v), despues: t(anulado ? 'porqueGasto.anulacion_despues' : 'porqueGasto.reembolso_despues', v),
     cuentas: a.apuntes.map((x) => ({ ...x, texto: t(anulado ? 'porqueGasto.anulacion_cuenta' : dePersona(x.cuenta) ? 'porqueGasto.reembolso_persona' : x.cuenta.startsWith(RAIZ.caja) ? 'porqueGasto.pago_caja' : 'porqueGasto.pago_banco', { ...v, importe: euros(x.debe || x.haber) }) })),
     notas: [t('asientos.cuadra', { total: euros(a.total) })],
+  }
+}
+
+/** Un asiento escrito a mano: qué es cada cuenta y qué quiere decir su lado. */
+export function explicarManual(a: AsientoLista): Porque {
+  const v = { importe: euros(a.total), fecha: fecha(a.fecha), concepto: a.concepto }
+  const nombres = (debe: boolean) => a.apuntes.filter((x) => !!x.debe === debe).map((x) => `«${x.nombre}»`), unir = (x: string[]) => (x.length > 3 ? t('asientos.manual_varias', { n: x.length }) : x.join(', ').replace(/, ([^,]*)$/, ' y $1'))
+  return {
+    que: t(a.anula ? 'asientos.manual_deshace' : 'asientos.manual_que', { ...v, debe: unir(nombres(true)), haber: unir(nombres(false)) }),
+    cuentas: a.apuntes.map((x) => ({ ...x, texto: `${significado(x.cuenta)} ${lado(x.cuenta, !!x.debe)}`.trim() })),
+    notas: [t('asientos.cuadra', { total: euros(a.total) })],
+    despues: t(a.anula ? 'asientos.manual_deshace_despues' : a.anulado ? 'asientos.manual_deshecho' : a.cerrado ? 'asientos.manual_cerrado' : 'asientos.manual_despues'),
   }
 }

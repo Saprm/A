@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm
 import type { Contexto, Tx } from '@/db/conexion'
 import { cobros, contactos, documentosVenta, empresas, lineasVenta, series, vencimientos } from '@/db/esquema'
 import { asientoCobro, asientoFactura, RAIZ, raizMedio, raizMotivo } from '@/modulos/contabilidad/calculo'
-import { crearAsiento, cuentaDeCliente, cuentaGeneral, cuentaRecargo } from '@/modulos/contabilidad/servicio'
+import { crearAsiento, cuentaDeCliente, cuentaGeneral, cuentaRecargo, exigirMesAbierto } from '@/modulos/contabilidad/servicio'
 import { aCentimos, aEuros, D, euros, numero, sumar } from '@/modulos/dinero/calculo'
 import { fecha as verFecha, hoy, inicioMes, mesAnterior } from '@/modulos/dinero/fechas'
 import { registrarAlta } from '@/modulos/facturacion/servicio'
@@ -308,6 +308,7 @@ export const anularCobro = (c: Contexto, cobroId: string) => conPermiso(c, 'vent
   // Sin el cobro, la devolución que se hizo con él se quedaría sin sentido
   const { rows: [resto] } = await tx.execute<{ s: string }>(sql`select coalesce(sum(importe), 0) as s from cobros where documento_id = ${k.documentoId} and anulado_en is null and id <> ${cobroId}`)
   if (BigInt(resto!.s) < 0n) throw new NoSePuede(t('devoluciones.antes'))
+  await exigirMesAbierto(tx, c.empresaId, k.fecha)
   const { rows } = await tx.execute<{ cuenta: string; debe: string; haber: string }>(sql`select cuenta, debe, haber from apuntes where asiento_id = ${k.asientoId} order by orden desc`)
   const asientoAnulacionId = await crearAsiento(tx, c.empresaId, {
     fecha: hoy(), tipo: 'anulacion_cobro', concepto: t('asientos.conceptoAnulacion', { codigo: d.codigo!, cliente: d.cliente?.razonSocial ?? t('ventas.sinIdentificar') }), documentoId: k.documentoId,

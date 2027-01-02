@@ -1,14 +1,15 @@
-import { and, asc, eq, inArray, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { Contexto, Tx } from '@/db/conexion'
-import { apuntes, asientos, contactos, contadores, cuentas, empleados, empresas, lineasVenta, planCuentas, type TipoAsiento } from '@/db/esquema'
+import { apuntes, asientos, bloqueos, contactos, contadores, cuentas, empleados, empresas, lineasVenta, planCuentas, type TipoAsiento } from '@/db/esquema'
 import { sumar } from '@/modulos/dinero/calculo'
+import { inicioMes } from '@/modulos/dinero/fechas'
 import type { TipoEmpleado } from '@/modulos/compras/tipos'
 import { conPermiso } from '@/modulos/permisos/servicio'
 import { NoSePuede } from '@/modulos/permisos/calculo'
 import type { Motivo } from '@/modulos/ventas/tipos'
 import { importeLinea } from '@/modulos/ventas/calculo'
-import { t } from '@/textos'
-import { explicar, explicarGasto, explicarReembolso, type DocumentoPorque, type GastoPorque, type Porque } from './porque'
+import { nombreMes, t } from '@/textos'
+import { explicar, explicarGasto, explicarManual, explicarReembolso, type DocumentoPorque, type GastoPorque, type Porque } from './porque'
 import { NUMERO_RECARGO, RAIZ, raizEmpleado, subcuenta, type ApunteNuevo } from './calculo'
 
 export const POR_PAGINA = 25
@@ -84,12 +85,19 @@ export async function nombresDeCuentas(tx: Tx, e: EmpresaPlan, codigos: string[]
 /** Da de alta las que aún no se habían usado. */
 export async function asegurarCuentas(tx: Tx, e: EmpresaPlan, nombres: Map<string, string>) { for (const [codigo, nombre] of nombres) await crearCuenta(tx, e.id, codigo, nombre) }
 
-type Origen = { documentoId: string } | { compraId: string } | { reembolsoId: string }
+/** En un mes cerrado no se crea, cambia ni anula nada. La base de datos lo vuelve a comprobar. */
+export async function exigirMesAbierto(tx: Tx, empresaId: string, dia: string) {
+  const [b] = await tx.select({ id: bloqueos.id }).from(bloqueos).where(and(eq(bloqueos.empresaId, empresaId), eq(bloqueos.mes, inicioMes(dia)), isNull(bloqueos.reabiertoEn)))
+  if (b) throw new NoSePuede(t('meses.cerrado', { mes: nombreMes(dia) }))
+}
+
+type Origen = { documentoId: string } | { compraId: string } | { reembolsoId: string } | { detalle: string; anulaId?: string }
 /** Guarda un asiento. La base de datos comprueba además que cuadra. */
 export async function crearAsiento(tx: Tx, empresaId: string, a: { fecha: string; tipo: TipoAsiento; concepto: string; apuntes: ApunteNuevo[] } & Origen) {
+  await exigirMesAbierto(tx, empresaId, a.fecha)
   const ejercicio = Number(a.fecha.slice(0, 4))
   const numero = await siguiente(tx, empresaId, 'asiento', ejercicio)
-  const [f] = await tx.insert(asientos).values({ empresaId, ejercicio, numero, fecha: a.fecha, tipo: a.tipo, concepto: a.concepto, ...('compraId' in a ? { compraId: a.compraId } : 'reembolsoId' in a ? { reembolsoId: a.reembolsoId } : { documentoId: a.documentoId }) }).returning({ id: asientos.id })
+  const [f] = await tx.insert(asientos).values({ empresaId, ejercicio, numero, fecha: a.fecha, tipo: a.tipo, concepto: a.concepto, ...('compraId' in a ? { compraId: a.compraId } : 'reembolsoId' in a ? { reembolsoId: a.reembolsoId } : 'detalle' in a ? { detalle: a.detalle, anulaId: a.anulaId } : { documentoId: a.documentoId }) }).returning({ id: asientos.id })
   await tx.insert(apuntes).values(a.apuntes.map((x, orden) => ({ ...x, empresaId, asientoId: f!.id, orden })))
   return f!.id
 }
@@ -98,7 +106,7 @@ type Fechas = { desde?: string; hasta?: string }
 const entre = (f: Fechas) => sql`${f.desde ? sql`and s.fecha >= ${f.desde}` : sql``} ${f.hasta ? sql`and s.fecha <= ${f.hasta}` : sql``}`
 
 export type ApunteLista = { cuenta: string; nombre: string; debe: bigint; haber: bigint }
-export type AsientoLista = { id: string; ejercicio: number; numero: number; fecha: string; tipo: TipoAsiento; concepto: string; documentoId: string | null; compraId: string | null; reembolsoId: string | null; codigo: string; apuntes: ApunteLista[]; total: bigint }
+export type AsientoLista = { id: string; ejercicio: number; numero: number; fecha: string; tipo: TipoAsiento; concepto: string; documentoId: string | null; compraId: string | null; reembolsoId: string | null; /** El que deshace, y el que lo ha deshecho: solo en los escritos a mano. */ anula: string | null; anulado: string | null; /** Su mes está cerrado. */ cerrado: boolean; /** Vacío en los escritos a mano. */ codigo: string; apuntes: ApunteLista[]; total: bigint }
 
 async function conApuntes(tx: Tx, filas: Omit<AsientoLista, 'apuntes' | 'total'>[]): Promise<AsientoLista[]> {
   if (!filas.length) return []
@@ -113,7 +121,8 @@ async function conApuntes(tx: Tx, filas: Omit<AsientoLista, 'apuntes' | 'total'>
   })
 }
 
-const COLUMNAS = sql`s.id, s.ejercicio, s.numero, s.fecha, s.tipo, s.concepto, s.documento_id as "documentoId", s.compra_id as "compraId", s.reembolso_id as "reembolsoId", coalesce(d.codigo, k.codigo, p.nombre) as codigo`
+const COLUMNAS = sql`s.id, s.ejercicio, s.numero, s.fecha, s.tipo, s.concepto, s.documento_id as "documentoId", s.compra_id as "compraId", s.reembolso_id as "reembolsoId", coalesce(d.codigo, k.codigo, p.nombre, '') as codigo, s.anula_id as anula, (select x.id from asientos x where x.anula_id = s.id) as anulado,
+  exists (select 1 from bloqueos b where b.empresa_id = s.empresa_id and b.mes = date_trunc('month', s.fecha::timestamp)::date and b.reabierto_en is null) as cerrado`
 const ORIGEN = sql`left join documentos_venta d on d.id = s.documento_id left join documentos_compra k on k.id = s.compra_id left join reembolsos r on r.id = s.reembolso_id left join empleados p on p.id = r.empleado_id`
 
 /** Diario, del más reciente al más antiguo. */
@@ -200,6 +209,12 @@ export const anadirCuenta = (c: Contexto, d: { codigo: string; nombre: string })
   if (!r.length) throw new NoSePuede(t('cuentas.repetida'), 'codigo')
 })
 
+/** Una cuenta no se borra: se cambia su nombre o deja de ofrecerse. Sus movimientos siguen ahí. */
+export const cambiarCuenta = (c: Contexto, codigo: string, d: { nombre?: string; activa?: boolean }) => conPermiso(c, 'contabilidad', 'cambiar', async (tx) => {
+  const r = await tx.update(cuentas).set({ ...d, actualizadoEn: new Date() }).where(and(eq(cuentas.empresaId, c.empresaId), eq(cuentas.codigo, codigo))).returning({ codigo: cuentas.codigo })
+  if (!r.length) throw new NoSePuede(t('cuentas.noExiste'))
+})
+
 /** Datos de las facturas que hacen falta para explicar sus asientos. */
 export const datosPorque = (c: Contexto, documentos: string[]) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
   if (!documentos.length) return new Map<string, DocumentoPorque>()
@@ -223,5 +238,5 @@ const datosPorqueGasto = (c: Contexto, compras: string[]) => conPermiso(c, 'cont
 /** «¿Por qué?» de cada asiento, venga de una venta o de una compra. */
 export async function explicaciones(c: Contexto, lista: AsientoLista[]): Promise<Map<string, Porque>> {
   const [ventas, compras] = await Promise.all([datosPorque(c, lista.flatMap((a) => a.documentoId ?? [])), datosPorqueGasto(c, lista.flatMap((a) => a.compraId ?? []))])
-  return new Map(lista.map((a) => [a.id, a.reembolsoId ? explicarReembolso(a) : a.compraId ? explicarGasto(a, compras.get(a.compraId)!) : explicar(a, ventas.get(a.documentoId!)!)]))
+  return new Map(lista.map((a) => [a.id, a.tipo === 'manual' ? explicarManual(a) : a.reembolsoId ? explicarReembolso(a) : a.compraId ? explicarGasto(a, compras.get(a.compraId)!) : explicar(a, ventas.get(a.documentoId!)!)]))
 }

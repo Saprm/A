@@ -5,9 +5,9 @@ import { Confirmar } from '@/componentes/confirmar'
 import { Dialogo } from '@/componentes/dialogo'
 import { Formulario } from '@/componentes/formulario'
 import { Aviso, Boton, Campo } from '@/componentes/ui'
-import { MEDIOS_COBRO } from '@/modulos/ventas/tipos'
 import { t } from '@/textos'
 import { anular, pagar, papelera, reabrir } from './acciones'
+import type { TarjetaPago } from './persona'
 
 export function RecuperarGasto({ empresaId, id }: { empresaId: string; id: string }) {
   const [pendiente, empezar] = useTransition()
@@ -15,7 +15,7 @@ export function RecuperarGasto({ empresaId, id }: { empresaId: string; id: strin
 }
 
 /** Sigue en pantalla cuando ya no queda nada por pagar, para poder decir que ha ido bien. */
-export function Pagar({ empresaId, id, pendiente, sugerido, hoy, abono }: { /** El dinero viene del proveedor. */ abono: boolean; empresaId: string; id: string; pendiente: string; /** Vacío si ya está pagado. */ sugerido: string; hoy: string }) {
+export function Pagar({ empresaId, id, pendiente, sugerido, hoy, abono, tarjetas }: { tarjetas: TarjetaPago[]; /** El dinero viene del proveedor. */ abono: boolean; empresaId: string; id: string; pendiente: string; /** Vacío si ya está pagado. */ sugerido: string; hoy: string }) {
   const [abierto, setAbierto] = useState(false), [hecho, setHecho] = useState('')
   const boton = t(abono ? 'pagos.recibir' : 'pagos.registrar')
   return (
@@ -28,7 +28,7 @@ export function Pagar({ empresaId, id, pendiente, sugerido, hoy, abono }: { /** 
             return <>
               <Campo {...campo('importe')} etiqueta={t('cobros.importe')} ayuda={t(abono ? 'pagos.recibirAyuda' : 'pagos.importeAyuda', { pendiente })} inputMode="decimal" autoComplete="off" />
               <Campo {...campo('fecha')} etiqueta={t('cobros.fecha')} type="date" max={hoy} />
-              <Campo {...campo('medio')} etiqueta={t(abono ? 'cobros.medio' : 'pagos.medio')}>{MEDIOS_COBRO.map((m) => <option key={m} value={m}>{t(`medios.${m}`)}</option>)}</Campo>
+              <Campo {...campo('medio')} etiqueta={t(abono ? 'cobros.medio' : 'pagos.medio')}>{(['banco', 'caja'] as const).map((m) => <option key={m} value={m}>{t(`medios.${m}`)}</option>)}{tarjetas.filter((x) => x.activa).map((x) => <option key={x.id} value={`tarjeta:${x.id}`}>{t('tarjetas.pago', { nombre: x.nombre })}</option>)}</Campo>
             </>
           }}
         </Formulario>

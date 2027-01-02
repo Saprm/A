@@ -2,7 +2,7 @@
 
 Programa web de gestión y contabilidad para empresas españolas. Todo lo decidido está en `docs/ESPECIFICACION.md`: **léelo entero antes de escribir código**.
 
-**Fase actual: 4 (contabilidad completa), en los bocetos y las preguntas del apartado 7.0. Ver `docs/PROGRESO.md`.** La 3 la dio por buena el usuario el 02/01/2027. No construyas las pantallas de la 4 hasta que elija, ni empieces la 5 hasta que pruebe la 4 y diga que está bien. De la 0 falta instalar en sufian-HP.
+**Fase actual: 4 (contabilidad completa), en construcción por partes. Ver `docs/PROGRESO.md`.** La 3 la dio por buena el usuario el 02/01/2027. Los bocetos de la 4 ya están elegidos (`docs/DECISIONES.md`, 02/01/2027): no vuelvas a preguntarlos. No empieces la 5 hasta que pruebe la 4 y diga que está bien. De la 0 falta instalar en sufian-HP.
 
 ## Reglas cortas
 

@@ -16,8 +16,8 @@ export const DEDUCIBLES = ['100', '50', '0'] as const
 export const MOTIVOS_DUPLICADO = ['archivo', 'numero', 'importe', 'repetido'] as const
 export type MotivoDuplicado = (typeof MOTIVOS_DUPLICADO)[number]
 
-/** Cómo se paga un gasto: con dinero de la empresa o del bolsillo de una persona, a la que después se le devuelve. */
-export const MEDIOS_PAGO = ['banco', 'caja', 'empleado'] as const
+/** Cómo se paga un gasto: con dinero de la empresa, con una tarjeta de crédito que el banco cobra después o del bolsillo de una persona, a la que después se le devuelve. */
+export const MEDIOS_PAGO = ['banco', 'caja', 'tarjeta', 'empleado'] as const
 export type MedioPago = (typeof MEDIOS_PAGO)[number]
 /** Quién adelanta el dinero. Decide la cuenta donde queda lo que se le debe. */
 export const TIPOS_EMPLEADO = ['empleado', 'socio', 'titular'] as const

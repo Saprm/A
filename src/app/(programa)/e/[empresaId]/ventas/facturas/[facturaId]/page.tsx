@@ -1,6 +1,7 @@
 import { Copy, Download, Lock } from 'lucide-react'
 import Link from '@/componentes/enlace'
 import { notFound } from 'next/navigation'
+import { ConAsiento } from '@/componentes/con-asiento'
 import { Desglose, Persona, TablaLineas } from '@/componentes/documento'
 import { AsientoTabla } from '@/componentes/asiento'
 import { Dato } from '@/componentes/listado'
@@ -45,10 +46,10 @@ export default async function PaginaFactura({ params, searchParams }: { params: 
       </div>
     )
   }
-  return <Ficha f={f} empresaId={empresaId} contexto={contexto} cambia={cambia} contable={puedeVer(rol, 'contabilidad')} recien={(await searchParams).emitida === 'si'} recordando={(await searchParams).recordar === 'si'} administra={puedeTodo(rol, 'ajustes')} />
+  return <Ficha f={f} empresaId={empresaId} contexto={contexto} cambia={cambia} contable={puedeVer(rol, 'contabilidad')} apunta={puedeTodo(rol, 'contabilidad')} recien={(await searchParams).emitida === 'si'} recordando={(await searchParams).recordar === 'si'} administra={puedeTodo(rol, 'ajustes')} />
 }
 
-async function Ficha({ f, empresaId, contexto, cambia, contable, recien, recordando, administra }: { f: Factura; recordando: boolean; administra: boolean; empresaId: string; contexto: Contexto; cambia: boolean; contable: boolean; recien: boolean }) {
+async function Ficha({ f, empresaId, contexto, cambia, contable, apunta, recien, recordando, administra }: { /** Puede cambiar la contabilidad. */ apunta: boolean; f: Factura; recordando: boolean; administra: boolean; empresaId: string; contexto: Contexto; cambia: boolean; contable: boolean; recien: boolean }) {
   const dia = hoy(), s = situacion(f, dia)
   const [asientos, datos] = contable && f.estado === 'emitida' ? await Promise.all([asientosDeDocumento(contexto, f.id), datosPorque(contexto, [f.id])]) : [[], null]
   const base = `/e/${empresaId}/ventas/facturas`, corrige = f.clase === 'rectificativa', debe = f.pendiente < 0n ? -f.pendiente : f.pendiente
@@ -64,8 +65,7 @@ async function Ficha({ f, empresaId, contexto, cambia, contable, recien, recorda
       </Titulo>
       {recien && !f.cobros.length && <Aviso tono="correcto">{f.original ? t('rectificar.emitida', { codigo: f.codigo!, original: f.original.codigo }) : t(f.clase === 'simplificada' ? 'ventas.emitidaTique' : 'ventas.emitida', { codigo: f.codigo! })}</Aviso>}
       {f.pendiente < 0n && <Aviso tono="aviso">{t('devoluciones.aviso', { importe: euros(debe) })}</Aviso>}
-      <div className="grid items-start gap-5 lg:grid-cols-3">
-        <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
+      <ConAsiento asiento={asientos.length > 0 && asientos.map((a) => <AsientoTabla key={a.id} a={a} empresaId={empresaId} porque={explicar(a, datos!.get(f.id)!)} cambia={apunta} />)} principal={<>
           <Panel>
             <dl className="grid gap-4 sm:grid-cols-3">
               <Dato nombre={t('ventas.cliente')}>{f.cliente ? <Persona p={f.cliente} /> : t('ventas.sinIdentificar')}</Dato><Dato nombre={t('ventas.fecha')}>{fecha(f.fecha)}</Dato><Dato nombre={t('ventas.formaPago')}>{t(`formasPago.${f.formaPago}`)}</Dato>
@@ -75,14 +75,7 @@ async function Ficha({ f, empresaId, contexto, cambia, contable, recien, recorda
             </dl>
             <TablaLineas lineas={f.lineas} />
           </Panel>
-          {asientos.length > 0 && (
-            <section aria-labelledby="titulo-asientos" className="flex flex-col gap-3">
-              <h2 id="titulo-asientos" className="text-lg font-semibold">{t('ventas.asientos')}</h2>
-              {asientos.map((a) => <AsientoTabla key={a.id} a={a} empresaId={empresaId} porque={explicar(a, datos!.get(f.id)!)} />)}
-            </section>
-          )}
-        </div>
-        <div className="flex min-w-0 flex-col gap-5">
+        </>}>
           <section className="rounded-panel bg-principal p-5 text-sobre-principal">
             <div className="flex items-center justify-between gap-3"><h2>{t(corrige ? 'ventas.totalCorregido' : 'ventas.totalPagar')}</h2><Estado s={s} /></div>
             <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{euros(f.total)}</p>
@@ -110,8 +103,7 @@ async function Ficha({ f, empresaId, contexto, cambia, contable, recien, recorda
           {envio && <ListaEnvios hechos={envio.hechos} />}
           {admiteUbl(f) && <Electronica url={`${base}/${f.id}/electronica`} codigo={f.codigo!} />}
           {f.emitidaEn && <p className="flex items-start gap-2 text-sm text-suave"><Lock size={15} className="mt-0.5 shrink-0" aria-hidden />{t('ventas.fija', { fecha: fechaHora(f.emitidaEn) })}</p>}
-        </div>
-      </div>
+      </ConAsiento>
     </div>
   )
 }

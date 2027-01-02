@@ -23,7 +23,7 @@ test('recorrido de la fase 1', async ({ page: p, browser }) => {
     base = p.url().replace(/\/inicio.*/, '')
     await expect(p.getByText('Haz tu primera factura')).toBeVisible()
     await foto(p, '01-inicio-vacio')
-    for (const [m, titulo] of [['Ventas', 'Aún no hay facturas'], ['Contactos', 'Aún no hay contactos'], ['Productos', 'Aún no hay productos ni servicios'], ['Contabilidad', 'Aún no hay asientos']] as const) {
+    for (const [m, titulo] of [['Ventas', 'Aún no hay facturas'], ['Contactos', 'Aún no hay contactos'], ['Productos', 'Aún no hay productos ni servicios'], ['Contabilidad', 'Pendiente']] as const) {
       await menu(m).click()
       await expect(p.getByRole('heading', { name: titulo })).toBeVisible()
       await accesible(p)
@@ -160,8 +160,10 @@ test('recorrido de la fase 1', async ({ page: p, browser }) => {
 
   await test.step('«¿Por qué?», diario y mayor', async () => {
     await menu('Contabilidad').click()
+    await p.getByRole('link', { name: 'Asientos' }).click()
     await expect(p.getByRole('heading', { name: 'Asiento 3' })).toBeVisible()
     await boton(/¿Por qué\? Asiento 1/).click()
+    await boton('Explícamelo entero').click()
     await expect(p.getByText('63,07 € + 12,24 € = 75,31 €')).toBeVisible()
     await expect(p.getByText('21 % de 53,97 € = 11,33 € y 10 % de 9,10 € = 0,91 €')).toBeVisible()
     await foto(p, '09-porque')
@@ -176,10 +178,11 @@ test('recorrido de la fase 1', async ({ page: p, browser }) => {
     await foto(p, '11-mayor')
     await accesible(p)
     await p.getByRole('link', { name: 'Plan de cuentas' }).click()
-    await expect(p.getByRole('heading', { name: /Cuadro oficial/ })).toBeVisible()
     await expect(p.getByText('Hacienda Pública, IVA repercutido').last()).toBeHidden()
-    await p.locator('summary', { hasText: 'Acreedores y deudores' }).click()
+    await p.locator('summary', { hasText: '47 Administraciones públicas' }).click()
     await expect(p.getByText('Hacienda Pública, IVA repercutido').last()).toBeVisible()
+    await p.getByRole('link', { name: 'Todo el plan' }).click()
+    await expect(p.locator('summary', { hasText: '8 Gastos imputados' }).or(p.locator('summary', { hasText: '3 Existencias' })).first()).toBeVisible()
     await foto(p, '12-plan')
     await accesible(p)
   })

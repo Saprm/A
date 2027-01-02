@@ -35,6 +35,9 @@
 | Dietas y kilometraje que no tributan: 53,34 € y 91,35 € al día si se duerme fuera (España y extranjero), 26,67 € y 48,08 € si no. Día, lugar y motivo. Solo en un municipio distinto del trabajo habitual y del domicilio | `modulos/compras/dietas.ts` | [Artículo 9 del RD 439/2007, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820) | 02/01/2027 |
 | 0,26 € por kilómetro, más peaje y aparcamiento justificados, desde el 17/07/2023 | `modulos/compras/dietas.ts` | [Orden HFP/792/2023, BOE](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-16461) | 02/01/2027 |
 | Cuentas 465, 550, 551 y 629: qué se apunta en cada una (quinta parte). La 465 habla de las remuneraciones del personal; usarla para lo que adelanta un empleado lo eligió el usuario | `modulos/contabilidad/calculo.ts` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
+| Modelos de balance y de pérdidas y ganancias de pymes, y qué cuentas van en cada línea (RD 1515/2007, tercera parte). Los gastos e ingresos excepcionales van en «Otros resultados» (norma 6.ª, punto 6) | `modulos/contabilidad/modelos.ts` | [BOE, texto consolidado](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
+| Modelos abreviados, para las cuentas que el de pymes no nombra (RD 1514/2007, tercera parte) | `modulos/contabilidad/modelos.ts` | [BOE, texto consolidado](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19884-consolidado.pdf) | 02/01/2027 |
+| Qué es cada cuenta: 5200 préstamos y 5201 crédito dispuesto. Las tarjetas no se nombran: llevarlas a la 5201 es una interpretación (quinta parte) | `modulos/compras/tarjetas.ts`, `significados.ts` | [BOE, texto consolidado](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
 
 ## Sin fuente oficial
 

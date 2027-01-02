@@ -26,7 +26,10 @@
     "servidor": "Escribe el servidor de salida. Ejemplo: smtp.miproveedor.es", "paraVacio": "Escribe al menos una dirección de correo.", "paraMuchos": "Se puede enviar a 10 direcciones como mucho.",
     "para": "Alguna dirección no está completa. Ejemplo: ana@empresa.es", "mensaje": "Escribe el mensaje.", "asunto": "Escribe el asunto.",
     "recibeSinEmail": "Para recibir los documentos hace falta su email.", "nombreDireccion": "Ponle un nombre para reconocerla.", "direccion": "Escribe la dirección.",
-    "municipio": "Escribe el municipio.", "importeGasto": "Escribe un importe con dos decimales como mucho. Ejemplo: 121,00", "cadencia": "Elige cada cuánto se repite."
+    "municipio": "Escribe el municipio.", "importeGasto": "Escribe un importe con dos decimales como mucho. Ejemplo: 121,00", "cadencia": "Elige cada cuánto se repite.",
+    "importeAsiento": "Escribe un importe, por ejemplo 120,50.", "importeNegativo": "Escríbelo en positivo. Para restar, ponlo en la otra columna.", "eligeCuenta": "Elige una cuenta de la lista.",
+    "conceptoAsiento": "Escribe qué ha pasado.", "dosLados": "Una línea va al Debe o al Haber, no a los dos.", "sinImporte": "Falta el importe.",
+    "dosCuentas": "Un asiento necesita al menos dos cuentas.", "motivo": "Escribe el motivo.", "medio": "Elige cómo se ha pagado."
   },
   "nif": {
     "forma_mal_entidad": "El NIF de una empresa es una letra, 7 cifras y una cifra o letra final. Ejemplo: B12345674", "forma_mal": "El NIF de una sociedad es una letra y 8 cifras. Ejemplo: B12345674",
@@ -46,7 +49,7 @@
     "nuevoProducto": "Producto o servicio", "principal": "Menú principal", "inicio": "Inicio", "ajustes": "Ajustes", "plegar": "Plegar el menú", "desplegar": "Desplegar el menú",
     "empresa": "Cambiar de empresa", "misEmpresas": "Ver todas las empresas", "nuevaEmpresa": "Crear una empresa", "cuenta": "Mi cuenta", "salir": "Cerrar sesión", "temaClaro": "Usar el tema claro",
     "temaOscuro": "Usar el tema oscuro", "usuario": "Menú de {nombre}", "nuevoTique": "Ticket", "nuevoPresupuesto": "Presupuesto", "nuevoPedido": "Pedido", "nuevoAlbaran": "Albarán",
-    "nuevoContrato": "Contrato", "compras": "Compras", "nuevoGasto": "Gasto", "escanear": "Escanear gastos", "nuevoDesplazamiento": "Kilometraje o dieta"
+    "nuevoContrato": "Contrato", "compras": "Compras", "nuevoGasto": "Gasto", "escanear": "Escanear gastos", "nuevoDesplazamiento": "Kilometraje o dieta", "nuevoAsiento": "Asiento a mano"
   },
   "buscador": {
     "abrir": "Buscar", "titulo": "Buscar en todo el programa", "campo": "Documento, contacto, NIF, producto, cuenta o pantalla", "facturas": "Factura", "contactos": "Contacto", "productos": "Producto",
@@ -140,7 +143,10 @@
     "pagos_cambiar": "ha anulado el pago del", "lecturas_ocr_crear": "ha subido el documento", "lecturas_ocr_cambiar": "ha leído el documento", "empleados_crear": "ha añadido a la persona",
     "empleados_cambiar": "ha cambiado los datos de", "gastos_recurrentes_crear": "ha empezado a repetir un gasto desde el", "gastos_recurrentes_cambiar": "ha cambiado el gasto que se repite desde el",
     "tramos_crear": "ha añadido a un desplazamiento", "tramos_cambiar": "ha cambiado en un desplazamiento", "tramos_borrar": "ha quitado de un desplazamiento",
-    "reembolsos_crear": "ha devuelto dinero a una persona el", "reembolsos_cambiar": "ha anulado la devolución del"
+    "reembolsos_crear": "ha devuelto dinero a una persona el", "reembolsos_cambiar": "ha anulado la devolución del", "asientos_crear": "ha escrito el asiento",
+    "asientos_cambiar": "ha cambiado el asiento", "apuntes_cambiar": "ha cambiado la cuenta de ingreso de una factura a la", "plantillas_asiento_crear": "ha guardado la plantilla",
+    "plantillas_asiento_cambiar": "ha cambiado la plantilla", "plantillas_asiento_borrar": "ha borrado la plantilla", "bloqueos_crear": "ha cerrado el mes de",
+    "bloqueos_cambiar": "ha reabierto el mes de", "tarjetas_crear": "ha añadido la tarjeta", "tarjetas_cambiar": "ha cambiado la tarjeta", "apuntes_crear": "ha apuntado en la cuenta"
   },
   "origenes": { "web": "Web", "movil": "Móvil", "tarea": "Tarea automática", "ia": "IA", "mcp": "MCP", "sistema": "Programa" },
   "campos": {
@@ -165,7 +171,9 @@
     "no_deducible": "IVA que no se descuenta", "cuenta": "Cuenta", "cuota": "IVA en euros", "deducible_pct": "IVA que se descuenta (%)", "confirmado_en": "Confirmado", "creado_por": "Apuntado por",
     "proveedor": "Datos del proveedor", "cuenta_proveedor": "Cuenta contable como proveedor", "cuenta_inmovilizado": "Cuenta como proveedor de inmovilizado", "modo": "Cómo se ha leído",
     "dudas": "Datos por comprobar", "leido_en": "Leído", "empleado_id": "Persona", "recurrente_id": "Gasto que se repite", "modelo_id": "Gasto que se copia", "reembolso_id": "Devolución",
-    "inicio": "Primera fecha", "hasta": "Hasta", "pausado": "En pausa", "lugar": "Lugar", "noche": "Durmió fuera", "extranjero": "En otro país", "exceso": "Parte que tributa"
+    "inicio": "Primera fecha", "hasta": "Hasta", "pausado": "En pausa", "lugar": "Lugar", "noche": "Durmió fuera", "extranjero": "En otro país", "exceso": "Parte que tributa",
+    "anula_id": "Asiento que deshace", "detalle": "Cuentas e importes", "mes": "Mes", "cerrado_por": "Cerrado por", "cerrado_en": "Cerrado", "reabierto_por": "Reabierto por",
+    "reabierto_en": "Reabierto", "tarjeta_id": "Tarjeta", "apuntes": "Cuentas e importes", "debe": "Debe", "haber": "Haber", "ejercicio": "Año"
   },
   "copias": {
     "texto": "Cada copia guarda todas las empresas en un archivo cifrado. Se hace una al día, en cuanto el ordenador está encendido.", "hacer": "Hacer una copia ahora",
@@ -206,7 +214,7 @@
   "tiposContacto": { "empresa": "Empresa", "autonomo": "Autónomo", "particular": "Particular" },
   "tiposProducto": { "producto": "Producto", "servicio": "Servicio" },
   "formasPago": { "transferencia": "Transferencia", "efectivo": "Efectivo", "tarjeta": "Tarjeta", "domiciliacion": "Domiciliación" },
-  "medios": { "banco": "Banco", "caja": "Caja (efectivo)", "empleado": "Lo ha pagado una persona" },
+  "medios": { "banco": "Banco", "caja": "Caja (efectivo)", "empleado": "Lo ha pagado una persona", "tarjeta": "Tarjeta de crédito" },
   "situaciones": {
     "borrador": "Borrador", "pendiente": "Pendiente", "parcial": "Cobrada en parte", "vencida": "Vencida", "cobrada": "Cobrada", "devolver": "Por devolver", "rectificada": "Rectificada",
     "corrige": "Corrige otra"
@@ -294,19 +302,24 @@
     "secciones": "Secciones de contabilidad", "diario": "Asientos", "mayor": "Mayor", "plan": "Plan de cuentas", "diarioTexto": "Todo lo apuntado, del más reciente al más antiguo.",
     "mayorTexto": "Los movimientos de cada cuenta y su saldo.", "planTexto": "Las cuentas que usa tu empresa y el cuadro oficial.", "asiento": "Asiento {n}", "cuenta": "Cuenta", "debe": "Debe",
     "haber": "Haber", "saldo": "Saldo", "saldoAnterior": "Saldo anterior", "concepto": "Concepto", "fecha": "Fecha", "porque": "¿Por qué?", "verFactura": "Ver la factura", "total": "Total",
-    "sumas": "Sumas", "vacio": "Aún no hay asientos", "vacioTexto": "Los asientos se hacen solos cuando emites una factura o registras un cobro.",
+    "sumas": "Sumas", "vacio": "Aún no hay asientos", "vacioTexto": "Los asientos se hacen solos cuando emites una factura, apuntas un gasto o registras un cobro. También puedes escribir uno a mano.",
     "sinMovimientos": "Esta cuenta no tiene movimientos en esas fechas.", "sinCuentas": "Todavía no hay cuentas con movimientos.",
     "ayudaDiario": "Un asiento apunta la misma operación dos veces: a dónde va el dinero (Debe) y de dónde viene (Haber). Por eso las dos columnas suman lo mismo. Pulsa «¿Por qué?» para que te lo explique. Ejemplo: al cobrar 121,00 €, el banco sube y la deuda del cliente baja.",
     "ayudaMayor": "El mayor junta todos los movimientos de una sola cuenta y dice cuánto queda. Ejemplo: en la cuenta de un cliente, un saldo de 121,00 € es lo que te debe, y 0,00 € es que está todo pagado.",
     "ayudaPlan": "Cada cuenta es un cajón con un número. Los primeros números los fija el plan oficial y el resto distingue a cada cliente o banco. Ejemplo: 430 son los clientes y 43000001 es el primero de los tuyos.",
-    "verGasto": "Ver gasto", "verReembolso": "Ver lo que se debe a las personas"
+    "verGasto": "Ver gasto", "verReembolso": "Ver lo que se debe a las personas", "resumen": "Resumen", "balances": "Balances", "aMano": "A mano", "deshecho": "Deshecho", "cambiar": "Cambiar",
+    "duplicar": "Duplicar", "deshacer": "Deshacer", "verT": "Ver en T", "verTabla": "Ver la tabla", "asientoDel": "Asiento {n} del {fecha}",
+    "saldoDebe": "El Debe suma {importe} más que el Haber: ese es el saldo.", "saldoHaber": "El Haber suma {importe} más que el Debe: ese es el saldo.",
+    "saldoCero": "Los dos lados suman lo mismo: la cuenta está a cero."
   },
   "cuentas": {
-    "propias": "Cuentas de tu empresa", "oficial": "Cuadro oficial", "codigo": "Número", "nombre": "Nombre", "anadir": "Añadir una cuenta", "guardar": "Añadir la cuenta",
-    "codigoAyuda": "Con {n} cifras. Las primeras son las de una cuenta del cuadro oficial.", "desactivar": "Desactivar", "activar": "Activar", "inactiva": "Desactivada", "hecho": "Cuenta añadida.",
-    "longitud": "Las cuentas de esta empresa tienen {n} cifras.", "sinRaiz": "Tiene que empezar como una cuenta del cuadro oficial. Ejemplo: 62900001",
-    "deCliente": "Las cuentas de clientes se crean solas al facturarles.", "repetida": "Ya existe una cuenta con ese número.", "pymes": "Plan de pymes", "normal": "Plan normal",
-    "buscar": "Número o nombre", "vacio": "Se irán abriendo solas al emitir facturas y cobrarlas."
+    "codigo": "Número", "nombre": "Nombre", "anadir": "Añadir una cuenta", "guardar": "Añadir la cuenta", "codigoAyuda": "Con {n} cifras. Las primeras son las de una cuenta del cuadro oficial.",
+    "desactivar": "Desactivar", "activar": "Activar", "inactiva": "Desactivada", "hecho": "Cuenta añadida.", "longitud": "Las cuentas de esta empresa tienen {n} cifras.",
+    "sinRaiz": "Tiene que empezar como una cuenta del cuadro oficial. Ejemplo: 62900001", "deCliente": "Las cuentas de clientes se crean solas al facturarles.",
+    "repetida": "Ya existe una cuenta con ese número.", "pymes": "Plan de pymes", "normal": "Plan normal", "buscar": "Número o nombre",
+    "vacio": "Se irán abriendo solas al emitir facturas y cobrarlas.", "noExiste": "Esa cuenta ya no existe.", "cambiar": "Cambiar la cuenta {codigo}",
+    "desactivarTexto": "Si la desactivas, dejará de salir al elegir una cuenta. Sus movimientos siguen ahí.", "activarTexto": "Si la activas, volverá a salir al elegir una cuenta.",
+    "cuales": "Qué cuentas se ven", "uso": "Las que uso", "todas": "Todo el plan"
   },
   "asientos": {
     "conceptoCobro": "Cobro de {codigo} · {cliente}", "conceptoAnulacion": "Anulación del cobro de {codigo} · {cliente}", "titulo": "Por qué se ha hecho este asiento", "que": "Qué ha ocurrido",
@@ -351,7 +364,12 @@
     "devolucion_despues": "No es un gasto: el ingreso ya se redujo al hacer la rectificativa.",
     "factura_suplidos": "Lo que pagaste en nombre de tu cliente. No es una venta: al ponerlo en la factura, recuperas ese dinero.",
     "rect_suplidos": "Los suplidos que se quitan de la factura vuelven a quedar pendientes de recuperar.", "conSuplidos": " y los suplidos", "sumaNormal": "la base y el IVA",
-    "sumaSuplidos": "la base, el IVA y los suplidos"
+    "sumaSuplidos": "la base, el IVA y los suplidos", "factura_otro_ingreso": "{significado} Va al Haber porque es un ingreso. Esta cuenta la has elegido tú.",
+    "manual_que": "El {fecha} se apuntó a mano «{concepto}», por {importe}. El dinero o su valor sale de {haber} y va a {debe}.", "manual_varias": "{n} cuentas",
+    "manual_deshace": "El {fecha} se apuntó lo contrario de un asiento escrito a mano, por {importe}. Así queda como si no se hubiera hecho.",
+    "manual_deshace_despues": "Nada más. El asiento anterior y este se compensan, y los dos quedan a la vista.",
+    "manual_deshecho": "Este asiento se deshizo después con el contrario. Ya no cuenta en los saldos.", "manual_cerrado": "Su mes está cerrado. Para cambiarlo, un administrador tiene que reabrirlo.",
+    "manual_despues": "Mientras su mes siga abierto, puedes cambiarlo o deshacerlo. El historial guarda cómo era antes.", "entero": "Explícamelo entero", "corto": "Dejarlo corto"
   },
   "series": {
     "titulo": "Series", "texto": "Cada serie lleva su propia numeración, que vuelve a empezar cada año.", "nueva": "Añadir una serie", "nombre": "Nombre", "prefijo": "Prefijo",
@@ -616,10 +634,10 @@
     "sinContacto": "Ese proveedor ya no existe.", "numero": "Número de la factura", "numeroTique": "Número del ticket", "registro": "Registro", "fecha": "Fecha del documento",
     "vence": "Hay que pagarlo antes del", "total": "Total del documento", "totalAyuda": "Lo último que pone, con el IVA. En un abono, con el signo menos.",
     "conDatos": "Lleva el NIF y la dirección de tu empresa",
-    "avisoTique": "Sin los datos fiscales de tu empresa, puede que Hacienda no te deje descontar el IVA de este ticket. Pide una factura o cuéntalo todo como gasto.", "noDeducir": "No descontar el IVA",
-    "enQue": "En qué se ha gastado", "linea": "Parte {n} del gasto", "cuenta": "Tipo de gasto", "cuentaAyuda": "Escribe alquiler, luz, gasolina…", "concepto": "Concepto (opcional)",
-    "base": "Importe sin IVA", "cuota": "IVA en euros", "deducible": "IVA que descuentas", "deducibleCorto": "Descuentas", "deducibleParte": "Parte del IVA que descuentas", "etiquetas": "Etiquetas",
-    "etiquetasEjemplo": "Separadas por comas. Ejemplo: tienda, proyecto norte", "otraLinea": "Repartir en otra parte",
+    "avisoTique": "Sin los datos fiscales de tu empresa, puede que Hacienda no te deje descontar el IVA de este ticket. Pide una factura o cuéntalo todo como gasto.",
+    "noDeducir": "No descontar el IVA", "enQue": "En qué se ha gastado", "linea": "Parte {n} del gasto", "cuenta": "Tipo de gasto", "cuentaAyuda": "Escribe alquiler, luz, gasolina…",
+    "concepto": "Concepto (opcional)", "base": "Importe sin IVA", "cuota": "IVA en euros", "deducible": "IVA que descuentas", "deducibleCorto": "Descuentas",
+    "deducibleParte": "Parte del IVA que descuentas", "etiquetas": "Etiquetas", "etiquetasEjemplo": "Separadas por comas. Ejemplo: tienda, proyecto norte", "otraLinea": "Repartir en otra parte",
     "mitadAyuda": "En coches y motos la ley presume que la mitad del uso es para la empresa. También vale para su gasolina y sus reparaciones.",
     "cuotaRara": "Con ese importe y ese porcentaje, el IVA sería {esperada}. Comprueba que está bien copiado.", "pagado": "¿Está pagado?", "sinPagar": "Todavía no",
     "pagado_banco": "Sí, por el banco o con tarjeta", "pagado_caja": "Sí, en efectivo", "pagadoFecha": "Cuándo se pagó", "retencion": "Retención de IRPF", "cuotaRetencion": "Retención en euros",
@@ -643,7 +661,7 @@
     "delPrograma": "Lo ha preparado el programa porque se repite. Comprueba el importe con la factura que te ha llegado, escribe su número y confírmalo.", "porcentaje": "Repartir por porcentaje",
     "porcentajeTexto": "Cada parte se lleva su porcentaje del importe y del IVA. Ejemplo: 60 % para la tienda y 40 % para la oficina.", "porcentajeParte": "Porcentaje de la parte {n}",
     "porcentajeEtiqueta": "Etiqueta de la parte {n}", "porcentajeQuitar": "Quitar la parte {n}", "porcentajeMas": "Otra parte", "porcentajeSuma": "Suman {suma} %. Tienen que sumar 100 %.",
-    "porcentajeHacer": "Repartir", "porcentajePct": "Porcentaje", "porcentajePara": "Para qué (etiqueta)", "totalViaje": "Total"
+    "porcentajeHacer": "Repartir", "porcentajePct": "Porcentaje", "porcentajePara": "Para qué (etiqueta)", "totalViaje": "Total", "pagado_tarjeta": "Sí, con la tarjeta {nombre}"
   },
   "faltasGasto": {
     "proveedor": "Falta elegir el proveedor.", "proveedorNif": "Falta el NIF del proveedor. Sin él no se puede descontar el IVA ni declarar la retención.", "numero": "Falta el número de la factura.",
@@ -654,7 +672,7 @@
     "regimenUe": "Has puesto que es una compra a otro país de la Unión Europea, pero el proveedor no es de allí. Cámbialo en su ficha o en «Cómo va el IVA».",
     "regimenEspana": "El proveedor es de otro país, así que su factura no lleva IVA español. Cámbialo en «Cómo va el IVA» o elige «Sin IVA».", "pagoFuturo": "La fecha del pago no puede ser futura.",
     "empleado": "Falta elegir a la persona.", "tramos": "Falta apuntar los kilómetros o las dietas.",
-    "tramoDatos": "A alguna fila le falta el lugar, el motivo o la cantidad. Hacienda los pide para que no tribute."
+    "tramoDatos": "A alguna fila le falta el lugar, el motivo o la cantidad. Hacienda los pide para que no tribute.", "tarjeta": "Falta elegir con qué tarjeta se ha pagado."
   },
   "pagos": {
     "titulo": "Pagos", "registrar": "Registrar un pago", "recibir": "Registrar la devolución", "guardar": "Guardar", "guardando": "Guardando…",
@@ -768,5 +786,134 @@
     "yaSeRepite": "Este gasto ya se repite.", "noExiste": "Ese gasto recurrente ya no existe.", "seRepite": "Este gasto se repite.", "ver": "Ver los recurrentes", "gasto": "Gasto", "pausar": "Pausar",
     "reanudar": "Reanudar", "pausado": "En pausa", "terminado": "Terminado", "quitar": "Dejar de repetir", "quitarDe": "Dejar de repetir {que}", "quitarTitulo": "¿Dejar de repetir este gasto?",
     "quitarTexto": "No se prepararán más. Los que ya están apuntados se quedan como están.", "ultimo": "Hasta el {fecha}"
+  },
+  "significados": {
+    "c10": "Lo que los dueños pusieron para empezar. Solo cambia con una ampliación o una reducción de capital.",
+    "c11": "Beneficios de otros años que se quedaron en la empresa, o dinero que aportan los socios sin ampliar capital.",
+    "c112": "Parte del beneficio que la ley obliga a guardar cada año hasta llegar al 20 % del capital.", "c118": "Dinero que ponen los socios sin que se lo tengas que devolver y sin ampliar capital.",
+    "c12": "Lo que la empresa ha ganado o perdido.", "c129": "Lo que la empresa ha ganado o perdido este año. Se llena al cerrarlo.",
+    "c13": "Ayudas y donaciones que se van convirtiendo en ingreso poco a poco.", "c14": "Dinero reservado para un gasto que seguramente llegará dentro de más de un año.",
+    "c15": "Deudas a más de un año nacidas de acciones especiales.", "c16": "Deudas a más de un año con empresas o personas vinculadas.",
+    "c17": "Deudas que se pagan dentro de más de un año, como un préstamo del banco.", "c170": "Préstamos del banco: la parte que se paga dentro de más de un año.",
+    "c18": "Fianzas y anticipos recibidos que se quedarán más de un año.", "c19": "Pasos intermedios al emitir acciones.",
+    "c20": "Bienes que no se tocan pero duran años, como un programa o una marca.", "c21": "Bienes que duran años y usas para trabajar, como máquinas, muebles u ordenadores.",
+    "c22": "Inmuebles que tienes para alquilar o vender, no para trabajar en ellos.", "c23": "Bienes que todavía se están construyendo o montando.",
+    "c24": "Dinero invertido a más de un año en empresas vinculadas.", "c25": "Dinero invertido o prestado a más de un año.",
+    "c26": "Fianzas que has entregado y te devolverán dentro de más de un año.", "c28": "Lo que han ido perdiendo de valor tus bienes por el uso. Resta del valor de los bienes.",
+    "c29": "Pérdidas de valor de los bienes que no son por el uso.", "c3": "Lo que tienes en el almacén para vender o para fabricar.", "c40": "Lo que debes a quien te vende mercancía.",
+    "c407": "Dinero adelantado a un proveedor por algo que aún no te ha entregado.", "c41": "Lo que debes a quien te presta servicios, como la luz o la gestoría.",
+    "c43": "Lo que te deben tus clientes.", "c436": "Lo que te deben clientes que quizá no paguen.", "c438": "Dinero que te adelanta un cliente antes de entregarle nada.",
+    "c44": "Lo que te debe alguien que no es un cliente habitual.", "c46": "Cuentas con el personal.", "c460": "Dinero adelantado a una persona a cuenta de su sueldo.",
+    "c465": "Lo que debes al personal: sueldos pendientes o lo que alguien pagó de su bolsillo.", "c47": "Cuentas con Hacienda y la Seguridad Social.",
+    "c470": "Dinero que Hacienda te tiene que devolver.", "c472": "El IVA que has pagado en tus compras y podrás descontar.",
+    "c473": "Lo que te han retenido y has adelantado a cuenta de tus impuestos.", "c474": "Impuestos que pagarás de menos en el futuro.", "c475": "Lo que debes a Hacienda.",
+    "c4751": "Retenciones que has descontado a otros y tienes que ingresar en Hacienda.", "c476": "Lo que debes a la Seguridad Social.",
+    "c477": "El IVA que has cobrado a tus clientes y no es tuyo: se lo debes a Hacienda.", "c479": "Impuestos que pagarás de más en el futuro.",
+    "c480": "Gastos ya pagados que corresponden al año que viene.", "c485": "Ingresos ya cobrados que corresponden al año que viene.", "c49": "Lo que crees que no vas a cobrar de tus clientes.",
+    "c499": "Dinero reservado para posibles gastos de tus ventas, como garantías o devoluciones.", "c50": "Deudas nacidas de bonos u otros títulos, a menos de un año.",
+    "c51": "Deudas a menos de un año con empresas o personas vinculadas.", "c52": "Deudas que se pagan en menos de un año.",
+    "c520": "Lo que debes al banco a menos de un año: préstamos, pólizas y tarjetas de crédito.", "c523": "Lo que debes por bienes que duran años, a menos de un año.",
+    "c529": "Dinero reservado para un gasto que llegará en menos de un año.", "c53": "Dinero invertido a menos de un año en empresas vinculadas.",
+    "c54": "Dinero invertido o prestado a menos de un año.", "c550": "Dinero que mueves entre tu negocio y tu vida personal.",
+    "c551": "Cuentas pendientes con los socios: lo que les debes o lo que te deben.", "c55": "Cuentas pendientes con otras personas.",
+    "c555": "Dinero que ha entrado o salido y aún no sabes a qué corresponde. Tiene que quedar a cero.", "c557": "Beneficio repartido por adelantado a los socios.",
+    "c56": "Fianzas y depósitos a menos de un año.", "c570": "El dinero en efectivo.", "c57": "El dinero de tus cuentas del banco.", "c58": "Bienes que vas a vender enseguida y sus deudas.",
+    "c59": "Pérdidas de valor de inversiones a menos de un año.", "c60": "Lo que compras para vender o fabricar.", "c608": "Mercancía que devuelves a un proveedor: resta de tus compras.",
+    "c609": "Descuentos por comprar mucho: restan de tus compras.", "c61": "Diferencia entre lo que había en el almacén al empezar el año y lo que hay al acabar.",
+    "c62": "Servicios que pagas para trabajar.", "c621": "Alquileres.", "c622": "Reparaciones y mantenimiento.", "c623": "Trabajos de profesionales, como la gestoría o un abogado.",
+    "c624": "Transporte y mensajería.", "c625": "Seguros.", "c626": "Comisiones del banco.", "c627": "Publicidad.", "c628": "Luz, agua, gas, teléfono y combustible.",
+    "c629": "Otros gastos, como viajes, material de oficina o limpieza.", "c63": "Impuestos.", "c630": "El impuesto sobre el beneficio de la empresa.",
+    "c631": "Tasas e impuestos locales, como el IBI o la basura.", "c64": "Lo que cuesta el personal.", "c640": "Sueldos, antes de quitar retenciones.",
+    "c642": "La Seguridad Social que paga la empresa por su personal.", "c65": "Pérdidas del día a día, como un cliente que no paga.",
+    "c66": "Lo que cuesta el dinero prestado: intereses y pérdidas financieras.", "c662": "Intereses de préstamos y deudas.", "c67": "Pérdidas al vender bienes y gastos fuera de lo normal.",
+    "c678": "Gastos que no se esperan, como una multa.", "c68": "Lo que pierden de valor tus bienes este año por usarlos. No sale dinero.", "c69": "Pérdidas de valor por deterioro.",
+    "c70": "Lo que facturas por tu actividad.", "c705": "Lo que facturas por servicios.", "c706": "Descuentos por pagar pronto: restan de tus ventas.",
+    "c708": "Devoluciones y descuentos a clientes: restan de tus ventas.", "c709": "Descuentos por comprar mucho: restan de tus ventas.", "c71": "Cambio en lo que tienes fabricado en el almacén.",
+    "c73": "Lo que la empresa ha fabricado o construido para ella misma.", "c74": "Ayudas y subvenciones del año.", "c75": "Otros ingresos, como el alquiler de un local tuyo.",
+    "c76": "Lo que ganas por tener dinero invertido.", "c77": "Ganancias al vender bienes e ingresos fuera de lo normal.", "c79": "Recuperación de pérdidas que se habían apuntado antes.",
+    "c8": "Gastos que van directos al patrimonio, sin pasar por el resultado del año.", "c9": "Ingresos que van directos al patrimonio, sin pasar por el resultado del año."
+  },
+  "modelos": {
+    "activo": "Activo", "anc": "Activo no corriente", "anc1": "Inmovilizado intangible", "anc2": "Inmovilizado material", "anc3": "Inversiones inmobiliarias",
+    "anc4": "Inversiones en empresas del grupo y asociadas a largo plazo", "anc5": "Inversiones financieras a largo plazo", "anc6": "Activos por impuesto diferido", "ac": "Activo corriente",
+    "ac0": "Activos no corrientes mantenidos para la venta", "ac1": "Existencias", "ac2": "Deudores comerciales y otras cuentas a cobrar", "ac21": "Clientes por ventas y prestaciones de servicios",
+    "ac22": "Accionistas (socios) por desembolsos exigidos", "ac23": "Otros deudores", "ac3": "Inversiones en empresas del grupo y asociadas a corto plazo",
+    "ac4": "Inversiones financieras a corto plazo", "ac5": "Periodificaciones a corto plazo", "ac6": "Efectivo y otros activos líquidos equivalentes", "pasivo": "Patrimonio neto y pasivo",
+    "pn": "Patrimonio neto", "pn1": "Fondos propios", "pn11": "Capital escriturado", "pn12": "Capital no exigido", "pn13": "Prima de emisión", "pn14": "Reservas",
+    "pn15": "Acciones y participaciones en patrimonio propias", "pn16": "Resultados de ejercicios anteriores", "pn17": "Otras aportaciones de socios", "pn18": "Resultado del ejercicio",
+    "pn19": "Dividendo a cuenta", "pn1a": "Otros instrumentos de patrimonio neto", "pn2": "Ajustes por cambios de valor", "pn3": "Subvenciones, donaciones y legados recibidos",
+    "pnc": "Pasivo no corriente", "pnc1": "Provisiones a largo plazo", "pnc2": "Deudas a largo plazo", "pnc21": "Deudas con entidades de crédito", "pnc22": "Acreedores por arrendamiento financiero",
+    "pnc23": "Otras deudas a largo plazo", "pnc3": "Deudas con empresas del grupo y asociadas a largo plazo", "pnc4": "Pasivos por impuesto diferido", "pnc5": "Periodificaciones a largo plazo",
+    "pc": "Pasivo corriente", "pc0": "Pasivos vinculados con activos no corrientes mantenidos para la venta", "pc1": "Provisiones a corto plazo", "pc2": "Deudas a corto plazo",
+    "pc21": "Deudas con entidades de crédito", "pc22": "Acreedores por arrendamiento financiero", "pc23": "Otras deudas a corto plazo", "pc3": "Deudas con empresas del grupo y asociadas a corto plazo",
+    "pc4": "Acreedores comerciales y otras cuentas a pagar", "pc41": "Proveedores", "pc42": "Otros acreedores", "pc5": "Periodificaciones a corto plazo", "r1": "Importe neto de la cifra de negocios",
+    "r2": "Variación de existencias de productos terminados y en curso de fabricación", "r3": "Trabajos realizados por la empresa para su activo", "r4": "Aprovisionamientos",
+    "r5": "Otros ingresos de explotación", "r6": "Gastos de personal", "r7": "Otros gastos de explotación", "r8": "Amortización del inmovilizado",
+    "r9": "Imputación de subvenciones de inmovilizado no financiero y otras", "r10": "Excesos de provisiones", "r11": "Deterioro y resultado por enajenaciones del inmovilizado",
+    "r11b": "Otros resultados", "explotacion": "Resultado de explotación", "r12": "Ingresos financieros", "r13": "Gastos financieros", "r14": "Variación de valor razonable en instrumentos financieros",
+    "r15": "Diferencias de cambio", "r16": "Deterioro y resultado por enajenaciones de instrumentos financieros", "financiero": "Resultado financiero", "antes": "Resultado antes de impuestos",
+    "r17": "Impuestos sobre beneficios", "resultado": "Resultado del ejercicio"
+  },
+  "meses": {
+    "cerrado": "El mes de {mes} está cerrado. Para cambiar algo, un administrador tiene que reabrirlo.", "sinTerminar": "Este mes aún no ha terminado.",
+    "yaCerrado": "El mes de {mes} ya estaba cerrado.", "yaAbierto": "El mes de {mes} ya estaba abierto.", "texto": "Cómo va el mes y qué queda por hacer.",
+    "ayuda": "El resultado es lo que has vendido menos lo que has gastado, sin IVA y aunque aún no lo hayas cobrado o pagado. Cuando un mes esté repasado, ciérralo para que nadie lo cambie sin querer. Ejemplo: cierra enero cuando ya estén dentro todos sus gastos.",
+    "elegir": "Elegir el mes", "ano": "Ver {anio}", "esCerrado": "{mes}, cerrado", "cerradoPor": "Cerrado por {nombre}, {fecha}.", "resultado": "Resultado de {mes}",
+    "ganas": "Ganas más de lo que gastas", "pierdes": "Gastas más de lo que ganas", "niLoUno": "Ni ganas ni pierdes", "ingresos": "Ingresos", "gastosMes": "Gastos", "iva": "IVA a pagar, de momento",
+    "ivaFavor": "IVA a tu favor, de momento", "ivaDesde": "Desde el {fecha}", "enQue": "En qué has gastado en {mes}", "sinGastos": "No hay gastos este mes.", "otrosGastos": "Otros",
+    "pendiente": "Pendiente", "unGasto": "1 gasto por confirmar", "gastos": "{n} gastos por confirmar", "unaFactura": "1 factura sin emitir", "facturas": "{n} facturas sin emitir",
+    "unSinDocumento": "1 gasto sin foto ni archivo", "sinDocumento": "{n} gastos sin foto ni archivo", "rara": "{cuenta} tiene un saldo que no es normal: {saldo}",
+    "pendientes": "Quedan {importe} sin aclarar en la cuenta 555", "ivaVentas": "El IVA de las ventas no coincide con las facturas: {importe} de diferencia",
+    "ivaCompras": "El IVA de los gastos no coincide con sus facturas: {importe} de diferencia", "sinBorradores": "No hay facturas ni gastos a medias", "sinRaras": "Ninguna cuenta tiene un saldo raro",
+    "ivaBien": "El IVA coincide con las facturas", "nada": "Mientras esté cerrado, no se puede crear, cambiar ni anular nada de este mes.", "aunNo": "Podrás cerrarlo cuando termine el mes.",
+    "cerrar": "Cerrar el mes", "cerrarIgual": "Cerrar de todos modos", "cerrarTitulo": "¿Cerrar {mes}?",
+    "cerrarTexto": "No se podrá crear, cambiar ni anular nada de ese mes. Un administrador puede reabrirlo escribiendo el motivo.", "quedan": "Aún queda esto pendiente", "reabrir": "Reabrir el mes",
+    "reabrirTitulo": "Reabrir {mes}", "reabrirTexto": "Se podrá volver a cambiar todo lo de ese mes. El motivo queda en el historial.", "motivo": "Por qué lo reabres",
+    "motivoEjemplo": "Ejemplo: ha llegado un gasto tarde"
+  },
+  "manuales": {
+    "noCuadra": "No cuadra: faltan {importe} € en el {lado}.", "otroAnio": "La fecha tiene que seguir en {anio}. Para otro año, deshaz este asiento y haz uno nuevo.",
+    "automatico": "Este asiento lo ha hecho el programa. Se corrige desde su factura, su gasto o su cobro.", "yaDeshecho": "Este asiento ya está deshecho.",
+    "conceptoDeshacer": "Se deshace el asiento {n}: {concepto}", "nuevo": "Nuevo asiento", "texto": "Para lo que no sale de una factura, un gasto o un cobro.",
+    "ayuda": "Di primero qué ha pasado y después en qué cuentas: lo que entra va al Debe y de dónde viene va al Haber. Las dos columnas tienen que sumar lo mismo. Ejemplo: si el banco cobra 12,00 € de comisión, 626 Servicios bancarios al Debe y 572 Bancos al Haber.",
+    "cambiando": "Cambiar el asiento {n}", "cambiandoTexto": "Lo que cambies queda en el historial.", "guardado": "Asiento guardado. Ya puedes escribir el siguiente.", "deLinea": "de la línea {n}",
+    "deCero": "Empezar de cero", "concepto": "Qué ha pasado", "conceptoEjemplo": "Ejemplo: comisión del banco", "usar": "Empezar con una plantilla:", "borrarPlantilla": "Borrar la plantilla",
+    "borrarTitulo": "¿Borrar la plantilla «{nombre}»?", "borrarTexto": "Los asientos que hiciste con ella no cambian.", "cuentaEjemplo": "Número o nombre", "quitar": "Quitar la línea {n}",
+    "regla": "El Debe y el Haber tienen que sumar lo mismo.", "faltan": "Faltan {importe} en el {lado}.", "cuadra": "Cuadra: {total} en cada lado.", "ponerFalta": "Poner lo que falta",
+    "guardar": "Guardar el asiento", "guardarCambios": "Guardar los cambios", "otro": "Guardar y empezar otro", "comoPlantilla": "Guardar como plantilla", "teclaIntro": "siguiente casilla",
+    "teclaIgual": "pone lo que falta", "teclaCtrl": "guarda y empieza otro", "plantillaTexto": "La próxima vez empezarás con estas cuentas e importes ya puestos.",
+    "guardarPlantilla": "Guardar la plantilla", "plantillaHecha": "Plantilla guardada.", "plantillaNombre": "Nombre de la plantilla", "deshacerTitulo": "¿Deshacer el {nombre}?",
+    "deshacerTexto": "No se borra: se añade otro igual con el Debe y el Haber cambiados, y los dos se compensan.", "ingresoTitulo": "Cambiar la cuenta de ingreso",
+    "ingresoTexto": "Ahora está en {cuenta}. La factura no cambia, solo dónde se cuenta esta venta.", "ingresoDe": "Cambiar la cuenta {cuenta}", "ingresoNueva": "Cuenta nueva",
+    "ingresoEjemplo": "Ejemplo: 705 o servicios"
+  },
+  "tarjetas": {
+    "noExiste": "Esa tarjeta ya no existe.", "yaExiste": "Ya tienes una tarjeta con ese nombre.", "cuenta": "Tarjeta de crédito {nombre}", "concepto": "El banco cobra la tarjeta {nombre}",
+    "titulo": "Tarjetas", "texto": "Tus tarjetas de crédito y lo que debes al banco por cada una.",
+    "ayuda": "Cuando pagas con una tarjeta de crédito, el proveedor ya ha cobrado y el dinero se lo debes al banco hasta que pasa el recibo. Ejemplo: si en un mes pagas 300,00 € con la tarjeta, aquí verás 300,00 €. Al pulsar «El banco la ha cobrado», sale el dinero del banco y la deuda baja. Las tarjetas de débito no van aquí: lo que pagas con ellas sale del banco en el momento.",
+    "vacio": "Aún no hay tarjetas", "vacioTexto": "Añade aquí las de crédito. Las de débito no hacen falta: con ellas, elige «Banco» al pagar.", "nueva": "Nueva tarjeta",
+    "nuevaTexto": "Solo el nombre con el que la reconoces. No escribas su número.", "crear": "Añadir la tarjeta", "nombre": "Nombre", "nombreEjemplo": "Ejemplo: Visa de la tienda",
+    "cambiar": "Cambiar {nombre}", "desactivarTexto": "Si la desactivas, no saldrá al registrar un pago. Lo que ya está apuntado no cambia.",
+    "activarTexto": "Si la activas, volverá a salir al registrar un pago.", "enCuenta": "Cuenta {cuenta}", "debes": "Debes al banco", "cobrar": "El banco la ha cobrado",
+    "cobrarTitulo": "El banco ha cobrado {nombre}", "cobrarTexto": "Debes {importe}. Si el recibo es de otro importe, cámbialo.", "fecha": "Cuándo ha salido del banco", "cobrada": "Apuntado.",
+    "pago": "Tarjeta {nombre}"
+  },
+  "lados": {
+    "gasto_debe": "Está en el Debe porque es gasto.", "gasto_haber": "Está en el Haber porque resta gasto.", "ingreso_debe": "Está en el Debe porque resta ingresos.",
+    "ingreso_haber": "Está en el Haber porque es ingreso.", "rebaja_debe": "Está en el Debe porque se quita una pérdida de valor.",
+    "rebaja_haber": "Está en el Haber porque aumenta la pérdida de valor.", "dinero_debe": "Está en el Debe porque entra dinero.", "dinero_haber": "Está en el Haber porque sale dinero.",
+    "deuda_debe": "Está en el Debe porque debes menos.", "deuda_haber": "Está en el Haber porque debes más.", "activo_debe": "Está en el Debe porque aumenta lo que tienes o lo que te deben.",
+    "activo_haber": "Está en el Haber porque baja lo que tienes o lo que te deben.", "patrimonio_debe": "Está en el Debe porque baja el patrimonio de la empresa.",
+    "patrimonio_haber": "Está en el Haber porque sube el patrimonio de la empresa.", "doble_debe": "Está en el Debe porque te deben más, o debes menos.",
+    "doble_haber": "Está en el Haber porque debes más, o te deben menos."
+  },
+  "balances": {
+    "elegir": "Qué balance ver", "dia": "A día de", "situacion": "Balance", "resultado": "Pérdidas y ganancias", "sumas": "Sumas y saldos",
+    "situacionTexto": "Lo que tiene y lo que debe la empresa en un día.", "resultadoTexto": "Lo que se ha ganado o perdido desde el 1 de enero.",
+    "sumasTexto": "Todas las cuentas con movimientos, para comprobarlas.",
+    "situacionAyuda": "A un lado está lo que tienes (activo) y al otro de dónde ha salido: lo tuyo (patrimonio neto) y lo que debes (pasivo). Siempre suman lo mismo. Pulsa una línea para ver sus cuentas. Ejemplo: si pones 3.000 € tuyos en el banco, el activo sube 3.000 € y el patrimonio neto también.",
+    "resultadoAyuda": "Parte de lo que has vendido y va restando los gastos hasta llegar al resultado. Los gastos salen en negativo. Pulsa una línea para ver sus cuentas. Ejemplo: ventas de 10.000 € y gastos de 8.000 € dan un resultado de 2.000 €.",
+    "sumasAyuda": "De cada cuenta, lo que suma su Debe, lo que suma su Haber y la diferencia. Abajo, el total del Debe y el del Haber tienen que ser iguales. Sirve para repasar que no haya nada raro.",
+    "cuadra": "Cuadra: lo que tienes es igual a lo tuyo más lo que debes."
   }
 }

@@ -27,7 +27,7 @@ export default async function NuevoGasto({ params, searchParams }: { params: Pro
   const tique = tipo === 'tique', dia = hoy(), h = k?.habitual
   const inicial: EstadoEditor = {
     clase: tique ? 'tique' : 'factura', contactoId: k?.id ?? null, numero: '', fecha: dia, vence: tique ? null : sumarDias(dia, k?.dias ?? 0), regimen: k?.regimen ?? 'nacional', conDatos: !tique, retencion: k?.retencion ?? null, cuotaRetencion: '', total: '',
-    pagadoMedio: tique ? 'banco' : null, empleadoId: null, pagadoFecha: tique ? dia : null, noDuplicado: false, notas: '',
+    pagadoMedio: tique ? 'banco' : null, empleadoId: null, tarjetaId: null, pagadoFecha: tique ? dia : null, noDuplicado: false, notas: '',
     lineas: h ? [{ concepto: '', cuenta: h.cuenta, nombreCuenta: h.nombreCuenta, base: '', iva: h.iva, cuota: '', deduciblePct: paraEditar(h.deduciblePct), etiquetas: '' }] : [],
   }
   return (

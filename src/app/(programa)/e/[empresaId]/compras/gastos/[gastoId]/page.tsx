@@ -2,6 +2,7 @@ import { Car, HandCoins, Plus, Repeat, ScanLine, Utensils } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { AsientoTabla } from '@/componentes/asiento'
+import { ConAsiento } from '@/componentes/con-asiento'
 import { Persona } from '@/componentes/documento'
 import Link from '@/componentes/enlace'
 import { Dato } from '@/componentes/listado'
@@ -11,6 +12,7 @@ import { EstadoCompra } from '@/componentes/situacion'
 import { Aviso, cx, estiloBoton, Panel, Pildora } from '@/componentes/ui'
 import { entorno } from '@/config/entorno'
 import type { Contexto } from '@/db/conexion'
+import { tarjetasParaPagar } from '@/modulos/compras/tarjetas'
 import { situacionCompra } from '@/modulos/compras/calculo'
 import { limiteDe } from '@/modulos/compras/dietas'
 import { impuestosCompra, obtenerGasto, type Gasto } from '@/modulos/compras/servicio'
@@ -19,7 +21,7 @@ import { aEuros, euros, importe, numero, paraEditar } from '@/modulos/dinero/cal
 import { fecha, hoy, sumarDias } from '@/modulos/dinero/fechas'
 import { porRevisar } from '@/modulos/escaner/servicio'
 import { cuotaDesde } from '@/modulos/previos/tipos'
-import { puedeVer } from '@/modulos/permisos/calculo'
+import { puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
 import { exigirGastos, exigirId } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
 import { AnularPago, Pagar, Reabrir } from '../controles'
@@ -54,10 +56,11 @@ export default async function PaginaGasto({ params, searchParams }: { params: Pr
       </div>
     )
   }
-  return <Ficha g={g} documento={documento} empresaId={empresaId} contexto={contexto} cambia={cambia} paga={todo} contable={puedeVer(rol, 'contabilidad')} recien={(await searchParams).confirmado === 'si'} />
+  return <Ficha g={g} documento={documento} empresaId={empresaId} contexto={contexto} cambia={cambia} paga={todo} contable={puedeVer(rol, 'contabilidad')} apunta={puedeTodo(rol, 'contabilidad')} recien={(await searchParams).confirmado === 'si'} />
 }
 
-async function Ficha({ g, documento, empresaId, contexto, cambia, paga, contable, recien }: { g: Gasto; documento: ReactNode; empresaId: string; contexto: Contexto; cambia: boolean; paga: boolean; contable: boolean; recien: boolean }) {
+async function Ficha({ g, documento, empresaId, contexto, cambia, paga, contable, apunta, recien }: { apunta: boolean; g: Gasto; documento: ReactNode; empresaId: string; contexto: Contexto; cambia: boolean; paga: boolean; contable: boolean; recien: boolean }) {
+  const tarjetas = g.clase === 'desplazamiento' ? [] : await tarjetasParaPagar(contexto)
   const siguientes = recien && g.lectura && cambia ? await porRevisar(contexto) : null
   const viaje = g.clase === 'desplazamiento', dia = hoy(), abono = g.total < 0n, debe = g.pendiente < 0n ? -g.pendiente : g.pendiente, positivo = (x: bigint) => euros(x < 0n ? -x : x)
   const asientos = contable && g.codigo ? await asientosDeDocumento(contexto, g.id) : [], porques = asientos.length ? await explicaciones(contexto, asientos) : null
@@ -68,12 +71,11 @@ async function Ficha({ g, documento, empresaId, contexto, cambia, paga, contable
         {cambia && <Link href={`/e/${empresaId}/compras/gastos/nuevo${viaje ? '?tipo=desplazamiento' : g.contactoId ? `?proveedor=${g.contactoId}` : ''}`} className={estiloBoton()}><Plus size={16} aria-hidden />{t(viaje ? 'viajes.otro' : 'compras.otro')}</Link>}
         {cambia && g.estado === 'confirmado' && <Reabrir empresaId={empresaId} id={g.id} />}
         {paga && !viaje && !abono && g.estado === 'confirmado' && <Repetir empresaId={empresaId} id={g.id} yaSeRepite={g.seRepite} proxima={cuotaDesde(g.fecha, 1, sumarDias(g.fecha > dia ? g.fecha : dia, 1))} />}
-        {paga && !viaje && g.estado === 'confirmado' && <Pagar empresaId={empresaId} id={g.id} hoy={dia} abono={abono} pendiente={euros(debe)} sugerido={debe ? paraEditar(aEuros(debe), 2) : ''} />}
+        {paga && !viaje && g.estado === 'confirmado' && <Pagar tarjetas={tarjetas} empresaId={empresaId} id={g.id} hoy={dia} abono={abono} pendiente={euros(debe)} sugerido={debe ? paraEditar(aEuros(debe), 2) : ''} />}
       </Titulo>
       {recien && <Aviso tono="correcto">{t(viaje ? 'viajes.confirmado' : g.pendiente ? 'compras.confirmado' : 'compras.confirmadoPagado', { codigo: g.codigo! })}{siguientes && !siguientes.length && ` ${t('escaner.terminado')}`}</Aviso>}
       {siguientes?.[0] && <p><Link href={`/e/${empresaId}/compras/gastos/${siguientes[0].id}`} className={estiloBoton({ tono: 'principal' })}><ScanLine size={16} aria-hidden />{t('escaner.siguiente', { n: siguientes.length })}</Link></p>}
-      <div className="grid items-start gap-5 lg:grid-cols-3">
-        <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
+      <ConAsiento asiento={asientos.length > 0 && asientos.map((a) => <AsientoTabla key={a.id} a={a} empresaId={empresaId} porque={porques!.get(a.id)!} cambia={apunta} />)} principal={<>
           <Panel>
             <dl className="grid gap-4 sm:grid-cols-3">
               {viaje ? <Dato nombre={t('devolver.persona')}>{g.empleado?.nombre}</Dato> : <><Dato nombre={t('compras.proveedor')}>{g.proveedor ? <Persona p={g.proveedor} /> : t('compras.sinProveedor')}</Dato><Dato nombre={t(g.clase === 'tique' ? 'compras.numeroTique' : 'compras.numero')}>{g.numero}</Dato></>}<Dato nombre={t(viaje ? 'ventas.fecha' : 'compras.fecha')}>{fecha(g.fecha)}</Dato>
@@ -90,12 +92,7 @@ async function Ficha({ g, documento, empresaId, contexto, cambia, paga, contable
                 <tbody className="divide-y divide-linea tabular-nums">{g.lineas.map((l) => <tr key={l.id}><td className={cx(celda, 'break-words')}>{l.nombreCuenta}{l.concepto && <span className="block text-sm text-suave">{l.concepto}</span>}{l.etiquetas.length > 0 && <span className="mt-1 flex flex-wrap gap-1.5">{l.etiquetas.map((x) => <Pildora key={x} tono="neutro">{x}</Pildora>)}</span>}</td><td className={celda}>{importe(l.base)}</td><td className={cx(celda, 'whitespace-nowrap')}>{importe(l.cuota)}<span className="block text-sm text-suave">{numero(l.ivaPct)} %</span></td><td className={cx(celda, 'max-sm:hidden')}>{Number(l.ivaPct) ? `${numero(l.deduciblePct)} %` : ''}</td></tr>)}</tbody></table>
             </div>}
           </Panel>
-          {asientos.length > 0 && <section aria-labelledby="titulo-asientos" className="flex flex-col gap-3">
-            <h2 id="titulo-asientos" className="text-lg font-semibold">{t('ventas.asientos')}</h2>
-            {asientos.map((a) => <AsientoTabla key={a.id} a={a} empresaId={empresaId} porque={porques!.get(a.id)!} />)}
-          </section>}
-        </div>
-        <div className="flex min-w-0 flex-col gap-5">
+        </>}>
           <section className="rounded-panel bg-principal p-5 text-sobre-principal">
             <div className="flex items-center justify-between gap-3"><h2>{t(viaje ? 'compras.totalViaje' : abono ? 'compras.aFavor' : 'compras.aPagar')}</h2><EstadoCompra s={situacionCompra(g, dia)} /></div>
             <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{positivo(g.total)}</p>
@@ -110,13 +107,12 @@ async function Ficha({ g, documento, empresaId, contexto, cambia, paga, contable
             <h2 className="mb-1 text-lg font-semibold">{t('pagos.titulo')}</h2>
             {!g.pagos.length && <p className="text-suave">{t('pagos.ninguno')}</p>}
             <ul className="divide-y divide-linea">{g.pagos.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center gap-3 py-2.5"><span className="min-w-0 flex-1"><span className={cx('block font-medium tabular-nums', p.anuladoEn && 'text-suave line-through')}>{positivo(p.importe)}</span><span className="text-sm text-suave">{fecha(p.fecha)}, {p.medio === 'empleado' && g.empleado ? g.empleado.nombre : t(`medios.${p.medio}`)}</span></span>
+              <li key={p.id} className="flex flex-wrap items-center gap-3 py-2.5"><span className="min-w-0 flex-1"><span className={cx('block font-medium tabular-nums', p.anuladoEn && 'text-suave line-through')}>{positivo(p.importe)}</span><span className="text-sm text-suave">{fecha(p.fecha)}, {p.medio === 'empleado' && g.empleado ? g.empleado.nombre : tarjetas.find((x) => x.id === p.tarjetaId)?.nombre ?? t(`medios.${p.medio}`)}</span></span>
                 {p.anuladoEn ? <Pildora tono="aviso">{t('cobros.anulado')}</Pildora> : paga && g.estado === 'confirmado' && <AnularPago empresaId={empresaId} id={p.id} importe={positivo(p.importe)} />}</li>
             ))}</ul>
           </Panel>}
           {documento}
-        </div>
-      </div>
+      </ConAsiento>
     </div>
   )
 }

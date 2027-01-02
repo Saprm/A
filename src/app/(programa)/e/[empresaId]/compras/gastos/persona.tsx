@@ -7,7 +7,8 @@ import type { TipoEmpleado } from '@/modulos/compras/tipos'
 import { t } from '@/textos'
 import { guardarPersona } from '../devolver/acciones'
 
-export type Personas = { /** Solo accede a lo suyo: es siempre él. */ propio: boolean; tipos: TipoEmpleado[]; lista: { id: string; nombre: string }[] }
+export type Personas = { /** Solo accede a lo suyo: es siempre él. */ propio: boolean; tipos: TipoEmpleado[]; lista: { id: string; nombre: string }[]; /** Tarjetas de crédito con las que se puede haber pagado. */ tarjetas: TarjetaPago[] }
+export type TarjetaPago = { id: string; nombre: string; activa: boolean }
 
 export function CamposPersona({ r, tipos, inicial }: { r: { valores?: Record<string, string>; errores?: Record<string, string> }; tipos: TipoEmpleado[]; inicial?: { nombre: string; tipo: string } }) {
   const v: Record<string, string | undefined> = r.valores ?? inicial ?? {}

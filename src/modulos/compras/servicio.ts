@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or, sql, type SQL }
 import type { Contexto, Tx } from '@/db/conexion'
 import { contactos, cuentas, documentosCompra, empleados, empresas, gastosRecurrentes, lecturasOcr, lineasCompra, pagos, planCuentas, tiposImpuesto, tramos, type TipoAsiento } from '@/db/esquema'
 import { asientoGasto, asientoPago, RAIZ, raizMedio, raizProveedor, subcuenta } from '@/modulos/contabilidad/calculo'
-import { alReves, asegurarCuentas, crearAsiento, cuentaDeEmpleado, cuentaDeProveedor, cuentaGeneral, nombresDeCuentas, siguiente } from '@/modulos/contabilidad/servicio'
+import { alReves, asegurarCuentas, crearAsiento, cuentaDeEmpleado, cuentaDeProveedor, cuentaGeneral, exigirMesAbierto, nombresDeCuentas, siguiente } from '@/modulos/contabilidad/servicio'
 import type { DatosContacto } from '@/modulos/contactos/esquema'
 import { D, euros, sumar } from '@/modulos/dinero/calculo'
 import { hoy, sumarMeses } from '@/modulos/dinero/fechas'
@@ -17,6 +17,7 @@ import { cuotaDe, principal, resumir } from './calculo'
 import { ADMITIDA, buscarCuentas, type OpcionCuenta } from './cuentas'
 import type { DatosGasto } from './esquema'
 import { textoFaltaGasto, type FaltaGasto } from './faltas'
+import { tarjetaDe } from './tarjetas'
 import { IVAS_COMPRA, type ClaseCompra, type MedioPago, type MotivoDuplicado, type Regimen, type SituacionCompra } from './tipos'
 
 export const POR_PAGINA = 25
@@ -51,6 +52,7 @@ export async function escribirGasto(tx: Tx, c: Contexto, id: string | null, d: D
   if (d.contactoId && !await contactoDe(tx, c, d.contactoId)) throw new NoSePuede(t('compras.sinContacto'))
   // Quien solo accede a los suyos no elige persona: es él
   const empleadoId = d.pagadoMedio !== 'empleado' ? null : soloMios ? (await miEmpleado(tx, c)).id : d.empleadoId && (await empleadoDe(tx, c, d.empleadoId)).id
+  const tarjetaId = d.pagadoMedio === 'tarjeta' && d.tarjetaId ? (await tarjetaDe(tx, c, d.tarjetaId)).id : null
   const impuestos = await impuestosDe(tx, d.fecha), retencionPct = (d.retencion && impuestos.get(d.retencion)?.porcentaje) || '0'
   const lineas = d.lineas.map((l) => {
     const ivaPct = impuestos.get(l.iva)?.porcentaje ?? '0'
@@ -60,7 +62,7 @@ export async function escribirGasto(tx: Tx, c: Contexto, id: string | null, d: D
   const cuotaRetencion = d.retencion ? d.cuotaRetencion : 0n, r = resumir(lineas, { regimen: d.regimen, cuotaRetencion })
   const { lineas: _, pagadoMedio, pagadoFecha, ...campos } = d
   void _
-  const valores = { ...campos, empleadoId, conDatos: d.clase === 'factura' || d.conDatos, retencionPct, cuotaRetencion, base: r.base, cuotaIva: r.cuotaIva, noDeducible: r.noDeducible, pagadoMedio, pagadoFecha: pagadoMedio && (pagadoFecha ?? d.fecha), actualizadoEn: new Date() }
+  const valores = { ...campos, empleadoId, tarjetaId, conDatos: d.clase === 'factura' || d.conDatos, retencionPct, cuotaRetencion, base: r.base, cuotaIva: r.cuotaIva, noDeducible: r.noDeducible, pagadoMedio, pagadoFecha: pagadoMedio && (pagadoFecha ?? d.fecha), actualizadoEn: new Date() }
   const [doc] = id
     ? await tx.update(documentosCompra).set(valores).where(eq(documentosCompra.id, id)).returning({ id: documentosCompra.id })
     : await tx.insert(documentosCompra).values({ empresaId: c.empresaId, creadoPor: c.usuarioId, ...valores }).returning({ id: documentosCompra.id })
@@ -126,6 +128,7 @@ function queFalta(d: Documento, lineas: Linea[], k: Contacto | null, nombres: Ma
   if (k && d.regimen === 'nacional' && r.cuotaIva && k.pais !== 'ES' && !k.nif?.startsWith('N')) f.push('regimenEspana')
   if (d.fecha > dia) f.push('fechaFutura')
   if (d.pagadoMedio === 'empleado' && !d.empleadoId) f.push('empleado')
+  if (d.pagadoMedio === 'tarjeta' && !d.tarjetaId) f.push('tarjeta')
   if (d.pagadoFecha && d.pagadoFecha > dia) f.push('pagoFuturo')
   if (duplicados.length && !d.noDuplicado) f.push('duplicado')
   return { faltas: f, diferencia }
@@ -176,7 +179,7 @@ export const confirmarGasto = (c: Contexto, id: string) => conGastos(c, 'cambiar
   const asientoId = await crearAsiento(tx, c.empresaId, { fecha: d.fecha, tipo: 'gasto', concepto: `${codigo} · ${quien}${d.numero ? ` · ${d.numero}` : ''}`, compraId: id, apuntes })
   if (r.contacto && !r.contacto.esProveedor) await tx.update(contactos).set({ esProveedor: true }).where(eq(contactos.id, r.contacto.id))
   await tx.update(documentosCompra).set({ estado: 'confirmado', codigo, proveedor: r.contacto && datosContacto(r.contacto), cuentaProveedor: proveedor, asientoId, confirmadoEn: new Date(), actualizadoEn: new Date() }).where(eq(documentosCompra.id, id))
-  if (d.pagadoMedio) await moverDinero(tx, c, r.empresa, { ...d, codigo, cuentaProveedor: proveedor }, quien, { fecha: d.pagadoFecha!, importe: d.total, medio: d.pagadoMedio }, r.empleado)
+  if (d.pagadoMedio) await moverDinero(tx, c, r.empresa, { ...d, codigo, cuentaProveedor: proveedor }, quien, { fecha: d.pagadoFecha!, importe: d.total, medio: d.pagadoMedio, tarjetaId: d.tarjetaId }, r.empleado)
   return { codigo }
 })
 
@@ -198,11 +201,11 @@ export const reabrirGasto = (c: Contexto, id: string) => conGastos(c, 'cambiar',
 // ─── Pagos ───
 
 const nombreDe = (d: Pick<Documento, 'proveedor'>) => d.proveedor?.razonSocial ?? t('compras.sinProveedor')
-type Movimiento = { fecha: string; importe: bigint; medio: MedioCobro }
+type Movimiento = { fecha: string; importe: bigint; medio: MedioCobro | 'tarjeta'; tarjetaId?: string | null }
 
 /** Guarda un pago, o el dinero que devuelve el proveedor si el importe es negativo, con su asiento. */
 async function moverDinero(tx: Tx, c: Contexto, empresa: typeof empresas.$inferSelect, d: Pick<Documento, 'id' | 'codigo' | 'cuentaProveedor'>, quien: string, x: Omit<Movimiento, 'medio'> & { medio: MedioPago }, empleado: typeof empleados.$inferSelect | null = null) {
-  const sale = x.medio === 'empleado' ? await cuentaDeEmpleado(tx, empresa, empleado!) : await cuentaGeneral(tx, empresa, raizMedio(x.medio))
+  const sale = x.medio === 'empleado' ? await cuentaDeEmpleado(tx, empresa, empleado!) : x.medio === 'tarjeta' ? (await tarjetaDe(tx, c, x.tarjetaId!)).cuenta : await cuentaGeneral(tx, empresa, raizMedio(x.medio))
   const asientoId = await crearAsiento(tx, c.empresaId, {
     fecha: x.fecha, tipo: (x.importe < 0n ? 'devolucion_gasto' : 'pago') satisfies TipoAsiento, concepto: t(x.importe < 0n ? 'porqueGasto.conceptoDevolucion' : 'porqueGasto.conceptoPago', { codigo: d.codigo!, proveedor: quien }), compraId: d.id,
     apuntes: asientoPago(x.importe, { tesoreria: sale, proveedor: d.cuentaProveedor! }),
@@ -224,6 +227,7 @@ export const registrarPago = (c: Contexto, id: string, x: Movimiento) => conPerm
 })
 
 async function deshacerPago(tx: Tx, c: Contexto, d: Documento, p: typeof pagos.$inferSelect, fecha: string) {
+  await exigirMesAbierto(tx, c.empresaId, p.fecha)
   const asientoAnulacionId = await crearAsiento(tx, c.empresaId, { fecha, tipo: 'anulacion_pago', concepto: t('porqueGasto.conceptoAnulacionPago', { codigo: d.codigo!, proveedor: nombreDe(d) }), compraId: d.id, apuntes: await alReves(tx, p.asientoId) })
   await tx.update(pagos).set({ anuladoEn: new Date(), asientoAnulacionId }).where(eq(pagos.id, p.id))
 }

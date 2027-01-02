@@ -2,7 +2,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import type { Accion, Resultado } from '@/componentes/formulario'
-import { esquemaGasto, type EntradaGasto } from '@/modulos/compras/esquema'
+import { esquemaGasto, esquemaPago, type EntradaGasto } from '@/modulos/compras/esquema'
 import type { FaltaGasto } from '@/modulos/compras/faltas'
 import { anularPago, confirmarGasto, crearProveedor, datosProveedor, guardarGasto, obtenerGasto, papeleraGasto, reabrirGasto, registrarPago, type ProveedorElegido } from '@/modulos/compras/servicio'
 import type { MotivoDuplicado } from '@/modulos/compras/tipos'
@@ -17,7 +17,6 @@ import { revisarNifContacto } from '@/modulos/nif/calculo'
 import { NoSePuede, SinPermiso } from '@/modulos/permisos/calculo'
 import { conErrores, procesar } from '@/modulos/sesion/acciones'
 import { exigirArea, exigirGastos, exigirId } from '@/modulos/sesion/servicio'
-import { esquemaCobro } from '@/modulos/ventas/esquema'
 import { t } from '@/textos'
 import { aGuardado } from './preparar'
 
@@ -94,7 +93,7 @@ export async function papelera(empresaId: string, id: string, dentro: boolean) {
 
 export async function pagar(empresaId: string, id: string, ...[, datos]: Parameters<Accion>): ReturnType<Accion> {
   const { contexto } = await exigirArea(empresaId, 'gastos', 'cambiar')
-  const r = await procesar(esquemaCobro, datos, async (v) => {
+  const r = await procesar(esquemaPago, datos, async (v) => {
     const { queda } = await registrarPago(contexto, exigirId(id), v)
     return { ok: true, mensaje: queda ? t('pagos.quedan', { pendiente: euros(queda) }) : t('pagos.hecho') }
   })

@@ -54,7 +54,10 @@ Queda para después: asientos a mano, modo simplificado y bloqueo de meses (fase
 
 ## Fase 4. Contabilidad completa 🔄
 
-- 🔄 Bocetos navegables y preguntas del apartado 7.0, más la cuenta de las tarjetas de crédito. Nada se construye hasta que el usuario elija
+- ✅ Bocetos navegables y preguntas del apartado 7.0. El usuario eligió el 02/01/2027: «1A 2B 3A 4A 5A 6B 7C 8A 9A»
+- ✅ Parte 1: asientos a mano con plantillas, resumen del mes, balances, movimientos en T, plan de cuentas en árbol, cierre de meses y tarjetas de crédito. Probada en Linux, también el paso desde la fase 3 con datos
+- ⬜ Parte 2: saldos iniciales, activos, préstamos y etiquetas
+- ⬜ Parte 3: cierre y apertura del año, cuentas anuales y modo simplificado
 - ⬜ Aprobación del usuario
 
 ## Fases siguientes ⬜

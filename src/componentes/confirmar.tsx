@@ -6,10 +6,10 @@ import type { Resultado } from './formulario'
 import { Girando } from './movimiento'
 import { Aviso, Boton } from './ui'
 
-type Props = { boton: string; etiqueta?: string; titulo: string; texto: string; confirmar: string; accion: () => Promise<Resultado>; /** Solo el dibujo, para no repetir un botón grande en cada fila de una lista. Necesita `etiqueta`. */ icono?: ReactNode; alTerminar?: (r: Resultado) => void }
+type Props = { boton: string; etiqueta?: string; titulo: string; texto: string; confirmar: string; accion: () => Promise<Resultado>; /** Solo el dibujo, para no repetir un botón grande en cada fila de una lista. Necesita `etiqueta`. */ icono?: ReactNode; /** Otro aspecto para el botón que abre la pregunta. */ disparador?: ReactNode; /** Más que contar antes de decidir. */ children?: ReactNode; /** Lo que se confirma no quita ni deshace nada. */ tranquilo?: boolean; alTerminar?: (r: Resultado) => void }
 
 /** Pregunta antes de una acción importante, diciendo qué pasará. */
-export function Confirmar({ boton, etiqueta, titulo, texto, confirmar, accion, icono, alTerminar }: Props) {
+export function Confirmar({ boton, etiqueta, titulo, texto, confirmar, accion, icono, disparador, children, tranquilo, alTerminar }: Props) {
   const [abierto, setAbierto] = useState(false)
   const [error, setError] = useState('')
   const [pendiente, empezar] = useTransition()
@@ -26,11 +26,12 @@ export function Confirmar({ boton, etiqueta, titulo, texto, confirmar, accion, i
     }
   })
   return (
-    <Dialogo titulo={titulo} descripcion={texto} abierto={abierto} alCambiar={(a) => { setAbierto(a); setError('') }} disparador={icono ? <button type="button" aria-label={etiqueta} title={boton} className="grid size-10 shrink-0 pulsable place-items-center rounded-full text-suave hover:bg-error-fondo hover:text-error">{icono}</button> : <Boton tono="peligro" aria-label={etiqueta}>{boton}</Boton>}>
+    <Dialogo titulo={titulo} descripcion={texto} abierto={abierto} alCambiar={(a) => { setAbierto(a); setError('') }} disparador={disparador ?? (icono ? <button type="button" aria-label={etiqueta} title={boton} className="grid size-10 shrink-0 pulsable place-items-center rounded-full text-suave hover:bg-error-fondo hover:text-error">{icono}</button> : <Boton tono="peligro" aria-label={etiqueta}>{boton}</Boton>)}>
+      {children}
       {error && <Aviso tono="error" className="mb-4">{error}</Aviso>}
       <div className="flex flex-wrap justify-end gap-3">
         <Boton onClick={() => setAbierto(false)}>{t('comun.cancelar')}</Boton>
-        <Boton tono="peligro" disabled={pendiente} onClick={hacer}>{pendiente && <Girando />}{confirmar}</Boton>
+        <Boton tono={tranquilo ? 'principal' : 'peligro'} disabled={pendiente} onClick={hacer}>{pendiente && <Girando />}{confirmar}</Boton>
       </div>
     </Dialogo>
   )

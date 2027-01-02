@@ -60,6 +60,7 @@ test('fase 3, parte 1: gastos a mano, su asiento y los pagos', async ({ page: p 
     await expect(p.getByText(`Gasto G${AA}-0001 confirmado. Su asiento ya está hecho.`)).toBeVisible()
     await expect(p.getByRole('link', { name: '47510000' })).toBeVisible()
     await boton(/Por qué/).click()
+    await boton('Explícamelo entero').click()
     await expect(dialogo.getByText('lo ingresas tú en Hacienda')).toBeVisible()
     await p.keyboard.press('Escape')
     await accesible(p)

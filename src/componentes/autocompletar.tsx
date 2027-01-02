@@ -5,8 +5,8 @@ import { Girando } from './movimiento'
 import { cx, estiloEntrada } from './ui'
 
 /** Campo de texto que propone opciones del servidor mientras se escribe. Se maneja entero con el teclado. */
-export function Autocompletar<T extends { id: string }>({ valor, alEscribir, alElegir, url, pintar, etiqueta, placeholder, invalido, className, id, crear }: {
-  valor: string; alEscribir: (v: string) => void; alElegir: (x: T) => void; /** Devuelve una lista de T. */ url: (q: string) => string; pintar: (x: T) => { titulo: string; detalle?: string }
+export function Autocompletar<T extends { id: string }>({ valor, alEscribir, alElegir, url, buscar, pintar, etiqueta, placeholder, invalido, className, id, crear }: {
+  valor: string; alEscribir: (v: string) => void; alElegir: (x: T) => void; /** Devuelve una lista de T. */ url?: (q: string) => string; /** Sin ir al servidor. La primera opción queda marcada al escribir, y se elige con Intro o al salir del campo. */ buscar?: (q: string) => T[]; pintar: (x: T) => { titulo: string; detalle?: string }
   etiqueta: string; placeholder?: string; invalido?: boolean; className?: string; id?: string; /** Última opción, para crear lo que no existe. */ crear?: { texto: string; hacer: () => void }
 }) {
   const lista = useId()
@@ -18,10 +18,11 @@ export function Autocompletar<T extends { id: string }>({ valor, alEscribir, alE
 
   const pedir = (q: string, ya = false) => {
     clearTimeout(espera.current)
+    if (buscar) { const r = buscar(ya ? '' : q); setOpciones(r); setMarcada(!ya && q.trim() && r.length ? 0 : -1); return }
     setBuscando(true)
     const n = ++pedido.current
     espera.current = setTimeout(async () => {
-      const r = await fetch(url(q)).then((x) => (x.ok ? x.json() : [])).catch(() => [])
+      const r = await fetch(url!(q)).then((x) => (x.ok ? x.json() : [])).catch(() => [])
       // Solo vale la última búsqueda, aunque una anterior conteste más tarde
       if (n === pedido.current) { setOpciones(r as T[]); setMarcada(-1); setBuscando(false) }
     }, ya ? 0 : 150)
@@ -37,7 +38,7 @@ export function Autocompletar<T extends { id: string }>({ valor, alEscribir, alE
     <div className={cx('relative', className)}>
       <input id={id} type="text" role="combobox" autoComplete="off" aria-label={etiqueta} aria-expanded={abierto && total > 0} aria-controls={lista} aria-autocomplete="list" aria-invalid={invalido || undefined}
         aria-activedescendant={marcada >= 0 ? `${lista}-${marcada}` : undefined} placeholder={placeholder} value={valor} className={estiloEntrada}
-        onFocus={() => { setAbierto(true); pedir(valor, true) }} onBlur={cerrar}
+        onFocus={(e) => { setAbierto(true); pedir(valor, true); if (buscar) e.target.select() }} onBlur={() => { if (buscar && abierto && marcada >= 0 && marcada < opciones.length) elegir(marcada); else cerrar() }}
         onChange={(e) => { alEscribir(e.target.value); setAbierto(true); pedir(e.target.value) }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown') { e.preventDefault(); setAbierto(true); setMarcada((i) => Math.min(i + 1, total - 1)) }

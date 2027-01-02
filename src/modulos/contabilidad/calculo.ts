@@ -7,7 +7,7 @@ import type { MedioCobro, Motivo } from '@/modulos/ventas/tipos'
 export type ApunteNuevo = { cuenta: string; debe: bigint; haber: bigint }
 
 /** Cuentas del cuadro oficial que usan los asientos automáticos. */
-export const RAIZ = { clientes: '430', retenciones: '473', ventas: '700', servicios: '705', iva: '477', banco: '572', caja: '570', prontoPago: '706', devoluciones: '708', rappels: '709', suplidos: '440', proveedores: '400', acreedores: '410', inmovilizado: '523', inmovilizadoLargo: '173', soportado: '472', practicadas: '4751', viajes: '629', empleado: '465', socio: '551', titular: '550' } as const
+export const RAIZ = { clientes: '430', retenciones: '473', ventas: '700', servicios: '705', iva: '477', banco: '572', caja: '570', prontoPago: '706', devoluciones: '708', rappels: '709', suplidos: '440', proveedores: '400', acreedores: '410', inmovilizado: '523', inmovilizadoLargo: '173', soportado: '472', practicadas: '4751', viajes: '629', empleado: '465', socio: '551', titular: '550', tarjeta: '5201' } as const
 
 /** «705» con 8 cifras es 70500000. Con número, 43000001. */
 export function subcuenta(raiz: string, longitud: number, numero = 0) {

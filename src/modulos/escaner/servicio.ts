@@ -41,7 +41,7 @@ export async function subirDocumento(c: Contexto, nombre: string, contenido: Buf
   // Primero el archivo: si algo falla después, sobra un archivo, pero nunca falta el de un gasto
   await almacen.guardar(claveDe(c, lecturaId), contenido)
   return conGastos(c, 'cambiar', async (tx) => {
-    const id = await escribirGasto(tx, c, null, { clase: 'factura', contactoId: null, numero: null, fecha: hoy(), vence: null, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: 0n, total: 0n, pagadoMedio: null, empleadoId: null, pagadoFecha: null, noDuplicado: false, notas: null, lineas: [] })
+    const id = await escribirGasto(tx, c, null, { clase: 'factura', contactoId: null, numero: null, fecha: hoy(), vence: null, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: 0n, total: 0n, pagadoMedio: null, empleadoId: null, tarjetaId: null, pagadoFecha: null, noDuplicado: false, notas: null, lineas: [] })
     await tx.insert(lecturasOcr).values({ id: lecturaId, empresaId: c.empresaId, documentoId: id, nombre: limpio, tipo, bytes: contenido.length, huella: huellaDe(contenido) })
     if (xml) await rellenar(tx, c, id, xml, xml.modo, contenido.toString('utf8').replace(/<[^>]*>/g, ' '))
     return { id, tipo, leido: !!xml }
@@ -79,7 +79,7 @@ async function rellenar(tx: Tx, c: Contexto, id: string, x: Leido, modo: ModoLec
   const regimen = x.regimen === 'nacional' && habitual && habitual.regimen !== 'nacional' && x.lineas.every((l) => !l.cuota) ? habitual.regimen : x.regimen
   await escribirGasto(tx, c, id, {
     clase: x.clase, contactoId: k?.id ?? null, numero: x.numero?.slice(0, 60) ?? null, fecha, vence: x.clase === 'tique' ? null : x.vence ?? sumarDias(fecha, k?.diasVencimiento ?? 0), regimen, conDatos: x.conDatos,
-    retencion: clave || null, cuotaRetencion: clave ? x.cuotaRetencion : 0n, total: x.total, pagadoMedio: x.pagado, empleadoId: null, pagadoFecha: x.pagado && fecha, noDuplicado: false, notas: null,
+    retencion: clave || null, cuotaRetencion: clave ? x.cuotaRetencion : 0n, total: x.total, pagadoMedio: x.pagado, empleadoId: null, tarjetaId: null, pagadoFecha: x.pagado && fecha, noDuplicado: false, notas: null,
     lineas: (x.lineas.length ? x.lineas : [{ base: 0n, iva: 'iva21', cuota: 0n }]).map((l) => ({ ...l, concepto: '', cuenta: vale ? cuenta : '', deduciblePct: habitual?.deduciblePct ?? '100', etiquetas: [] })),
   })
   await tx.update(lecturasOcr).set({ estado: 'leida', modo, proveedor: k ? null : x.proveedor, dudas: [...dudas], leidoEn: new Date() }).where(eq(lecturasOcr.documentoId, id))

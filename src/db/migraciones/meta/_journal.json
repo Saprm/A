@@ -141,6 +141,20 @@
       "when": 1798845249783,
       "tag": "0019_empleados_recurrentes_seguridad",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798886847675,
+      "tag": "0020_contabilidad",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798886848474,
+      "tag": "0021_contabilidad_reglas",
+      "breakpoints": true
     }
   ]
 }

@@ -209,6 +209,16 @@ En **Compras, Recurrentes** los ves todos y puedes pausarlos o dejar de repetirl
 
 Abre el gasto y pulsa **Registrar un pago**. Si pagas solo una parte, escribe esa parte. Inicio enseña los próximos pagos y marca en rojo los vencidos.
 
+## Tarjetas de crédito
+
+Lo que pagas con una tarjeta de crédito se lo debes al banco hasta que te pasa el recibo.
+
+1. En Compras, **Tarjetas**, pulsa **Nueva tarjeta** y ponle un nombre. No escribas su número.
+2. Al registrar un pago, o en un ticket ya pagado, elige esa tarjeta.
+3. Cuando llegue el recibo, pulsa **El banco la ha cobrado**.
+
+Las tarjetas de débito no hacen falta aquí: al pagar, elige **Banco**.
+
 ## Corregir un gasto
 
 Abre el gasto y pulsa **Corregir**. Vuelve a quedar por confirmar con el mismo número. Su asiento no se borra: se hace el contrario y, al confirmar otra vez, uno nuevo. Si tiene pagos que registraste aparte, anúlalos antes.
@@ -225,13 +235,34 @@ Abre el gasto y pulsa **Corregir**. Vuelve a quedar por confirmar con el mismo n
 
 ## Contabilidad
 
-Los asientos se hacen solos al emitir y al cobrar.
+Los asientos se hacen solos al emitir una factura, apuntar un gasto, cobrar o pagar. Al entrar verás el **Resumen** del mes: lo que has ganado, en qué has gastado, el IVA hasta la fecha y lo que queda pendiente. Arriba eliges otro mes.
 
-- **Asientos:** todos, del más reciente al más antiguo. Pulsa **¿Por qué?** en cualquiera para leer qué ha pasado y por qué va cada cuenta en su sitio.
-- **Mayor:** el movimiento y el saldo de una cuenta. La de un cliente se queda a cero cuando te ha pagado todo.
-- **Plan de cuentas:** las que usas y el cuadro oficial.
+- **Asientos:** todos, del más reciente al más antiguo. Pulsa **¿Por qué?** para saber qué ha pasado, y **Explícamelo entero** para ver cada cuenta.
+- **Mayor:** los movimientos y el saldo de una cuenta. Con **Ver en T** la ves dibujada con el Debe a un lado y el Haber al otro. Pulsa un movimiento para abrir su asiento.
+- **Balances:** balance, pérdidas y ganancias, y sumas y saldos, en la fecha que elijas. Pulsa una línea para ver sus cuentas.
+- **Plan de cuentas:** las que usas, o todo el plan oficial. Con el lápiz cambias el nombre de una cuenta o la desactivas. Una cuenta con movimientos no se borra.
+
+En una factura o un gasto, su asiento está en la misma pantalla. Con el lápiz que hay junto a la cuenta de ventas puedes llevar ese ingreso a otra cuenta.
 
 El plan (pymes o normal) se elige al crear la empresa. Se puede cambiar en Ajustes, Contabilidad, hasta que haya asientos.
+
+### Escribir un asiento a mano
+
+Sirve para lo que no sale de una factura, un gasto o un cobro. Ejemplo: el banco te cobra 12,00 € de comisión.
+
+1. Pulsa **Nuevo**, **Asiento a mano**.
+2. Escribe qué ha pasado.
+3. En la primera línea, escribe «comisión», elige la 626 y pon 12 en el Debe.
+4. En la segunda, escribe «banco» y pulsa **Poner lo que falta**.
+5. Pulsa **Guardar el asiento**.
+
+Con el teclado: **Intro** pasa a la casilla siguiente, **=** pone lo que falta y **Ctrl+Intro** guarda y empieza otro. Si lo repites cada mes, pulsa **Guardar como plantilla**.
+
+Un asiento escrito a mano se puede cambiar, duplicar y deshacer. Los que hace el programa se corrigen desde su factura, su gasto o su cobro.
+
+### Cerrar un mes
+
+Cuando un mes esté repasado, ábrelo en **Resumen** y pulsa **Cerrar el mes**. Desde ese momento no se puede crear, cambiar ni anular nada con fecha de ese mes. Si falta algo, el programa te avisa, pero te deja cerrarlo. Para reabrirlo hace falta un administrador, que tiene que escribir el motivo.
 
 ## Registro de facturas
 

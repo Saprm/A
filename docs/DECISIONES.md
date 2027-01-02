@@ -123,3 +123,13 @@
 | 02/01/2027 | Al reanudar un gasto en pausa no se preparan los que tocaban durante la pausa | Se pausó porque no llegaban | Sí |
 | 02/01/2027 | Si llega la factura de un gasto que el programa ya había preparado, con 15 días de margen, avisa de que puede estar repetido | Es fácil escanearla sin acordarse del borrador | Sí |
 | 02/01/2027 | Repartir por porcentaje parte la base y el IVA, y el céntimo que sobre va a la parte mayor | Así el total no cambia | Sí |
+| 02/01/2027 | La fase 4 sigue las nueve elecciones de los bocetos: «1A 2B 3A 4A 5A 6B 7C 8A 9A». Resumen del mes al entrar; asientos en tarjetas con todas sus cuentas; factura y asiento juntos; plan en árbol; movimientos en tabla y en T; balance con el año anterior; «¿Por qué?» corto; Intro, = y Ctrl+Intro; una cuenta 520 por tarjeta | Lo eligió el usuario | Sí |
+| 02/01/2027 | Las tarjetas de crédito usan la 5201, «Deudas a corto plazo por crédito dispuesto», con una subcuenta para cada una | Dentro de la 520 elegida, la 5200 es para préstamos | Sí |
+| 02/01/2027 | El balance y las pérdidas y ganancias usan el modelo de pymes, también con el plan normal. A las cuentas que ese modelo no nombra se les ha buscado sitio en el modelo abreviado o por lo que dice su definición; en el código llevan «†» | Así ninguna cuenta se queda fuera y el balance cuadra siempre. Las cuentas anuales llegan en la parte 3 | Sí |
+| 02/01/2027 | El resultado de otros años sale en su línea aunque todavía no se hayan cerrado | Sin eso el balance no cuadraría hasta hacer el cierre | Sí |
+| 02/01/2027 | El IVA del resumen es lo apuntado desde que empezó el trimestre. No es la declaración | La declaración es de la fase 5 | Sí |
+| 02/01/2027 | Cerrar un mes avisa de lo que falta, pero deja cerrarlo. Solo se cierran meses terminados, en cualquier orden | Lo que falta puede no llegar nunca. Apartado 7.5 | Sí |
+| 02/01/2027 | El mes cerrado lo protege la propia base de datos, no solo las pantallas | Así vale también para tareas automáticas y fases futuras | Sí |
+| 02/01/2027 | Un asiento a mano se cambia entero dentro de su mismo año. Deshacerlo añade el contrario con la misma fecha, no lo borra | Línea 101 de la especificación, y la numeración del diario no puede tener huecos | Sí |
+| 02/01/2027 | En el asiento de una factura emitida solo se cambia la cuenta de ingreso | Línea 101 de la especificación | Sí |
+| 02/01/2027 | Al escribir «banco» en un asiento sale primero la 572, y en un gasto la 626 | En un asiento es donde está el dinero. En un gasto, la comisión | Sí |

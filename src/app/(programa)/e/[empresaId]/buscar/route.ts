@@ -3,7 +3,9 @@ import { numero } from '@/modulos/dinero/calculo'
 import { listarContactos } from '@/modulos/contactos/servicio'
 import { listarCuentas } from '@/modulos/contabilidad/servicio'
 import { buscarCuentasGasto, buscarProveedores, listarGastos } from '@/modulos/compras/servicio'
-import { puedeGastos, puedeVer } from '@/modulos/permisos/calculo'
+import { buscarCuentas } from '@/modulos/contabilidad/buscar'
+import { cuentasParaElegir } from '@/modulos/contabilidad/manuales'
+import { puedeGastos, puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
 import { listarPrevios } from '@/modulos/previos/servicio'
 import { RUTA_PREVIO } from '@/modulos/previos/tipos'
 import { listarProductos } from '@/modulos/productos/servicio'
@@ -33,6 +35,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ emp
     if (!puedeGastos(rol, 'cambiar')) return Response.json([])
     return Response.json(await (que === 'proveedores' ? buscarProveedores : buscarCuentasGasto)(c, q))
   }
+  if (que === 'ingresos') return Response.json(puedeTodo(rol, 'contabilidad') ? buscarCuentas((await cuentasParaElegir(c)).filter((x) => x.codigo.startsWith('7')), q).map((x) => ({ ...x, id: x.codigo })) : [])
   if (!q.trim()) return Response.json([])
   const base = `/e/${empresaId}`
   const [f, d, k, a, u, g] = await Promise.all([

@@ -65,7 +65,7 @@ export const generarRecurrentes = (c: Contexto) => conPermiso(c, 'gastos', 'camb
     while (fecha && fecha <= dia) {
       const id = await escribirGasto(tx, c, null, {
         clase: CLASES_PAPEL.find((x) => x === d.clase)!, contactoId: d.contactoId, numero: null, fecha, vence: d.vence && sumarDias(fecha, diasEntre(d.fecha, d.vence)), regimen: d.regimen, conDatos: d.conDatos, retencion: d.retencion, cuotaRetencion: d.cuotaRetencion, total: d.total,
-        pagadoMedio: null, empleadoId: null, pagadoFecha: null, noDuplicado: false, notas: d.notas, lineas,
+        pagadoMedio: null, empleadoId: null, tarjetaId: null, pagadoFecha: null, noDuplicado: false, notas: d.notas, lineas,
       })
       await tx.update(documentosCompra).set({ recurrenteId: r.id, creadoPor: r.creadoPor }).where(eq(documentosCompra.id, id))
       hechos++

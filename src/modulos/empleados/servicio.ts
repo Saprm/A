@@ -5,7 +5,7 @@ import { empleados, empresas, reembolsos } from '@/db/esquema'
 import type { DatosEmpleado } from '@/modulos/compras/esquema'
 import type { TipoEmpleado } from '@/modulos/compras/tipos'
 import { asientoPago, raizMedio } from '@/modulos/contabilidad/calculo'
-import { alReves, crearAsiento, cuentaDeEmpleado, cuentaGeneral } from '@/modulos/contabilidad/servicio'
+import { alReves, crearAsiento, cuentaDeEmpleado, cuentaGeneral, exigirMesAbierto } from '@/modulos/contabilidad/servicio'
 import { euros } from '@/modulos/dinero/calculo'
 import { hoy } from '@/modulos/dinero/fechas'
 import { NoSePuede } from '@/modulos/permisos/calculo'
@@ -85,6 +85,7 @@ export const anularReembolso = (c: Contexto, id: string) => conPermiso(c, 'gasto
   const [r] = await tx.select().from(reembolsos).where(and(eq(reembolsos.empresaId, c.empresaId), eq(reembolsos.id, id))).for('update')
   if (!r) throw new NoSePuede(t('devolver.sinReembolso'))
   if (r.anuladoEn) throw new NoSePuede(t('pagos.yaAnulado'))
+  await exigirMesAbierto(tx, c.empresaId, r.fecha)
   const e = await empleadoDe(tx, c, r.empleadoId)
   const asientoAnulacionId = await crearAsiento(tx, c.empresaId, { fecha: hoy(), tipo: 'anulacion_reembolso', concepto: t('devolver.conceptoAnulacion', { persona: e.nombre }), reembolsoId: id, apuntes: await alReves(tx, r.asientoId) })
   await tx.update(reembolsos).set({ anuladoEn: new Date(), asientoAnulacionId }).where(eq(reembolsos.id, id))
