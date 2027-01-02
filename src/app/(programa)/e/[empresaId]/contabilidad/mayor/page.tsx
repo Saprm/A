@@ -7,7 +7,7 @@ import { cx, estiloBoton, Panel } from '@/componentes/ui'
 import { listarCuentas, mayor, POR_PAGINA, type LineaMayor } from '@/modulos/contabilidad/servicio'
 import { euros, importe } from '@/modulos/dinero/calculo'
 import { esFecha, fecha } from '@/modulos/dinero/fechas'
-import { exigirArea } from '@/modulos/sesion/servicio'
+import { exigirCompleta } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
 
 export const metadata = { title: t('contabilidad.mayor') }
@@ -17,7 +17,7 @@ const num = cx(celda, 'text-right whitespace-nowrap')
 export default async function Mayor({ params, searchParams }: { params: Promise<{ empresaId: string }>; searchParams: Promise<Parametros> }) {
   const { empresaId } = await params
   const p = await searchParams
-  const { contexto } = await exigirArea(empresaId, 'contabilidad')
+  const { contexto } = await exigirCompleta(empresaId)
   const f = { desde: p.desde && esFecha(p.desde) ? p.desde : undefined, hasta: p.hasta && esFecha(p.hasta) ? p.hasta : undefined }
   const m = p.cuenta ? await mayor(contexto, p.cuenta, { ...f, pagina: leerPagina(p) }) : null
   if (m) {

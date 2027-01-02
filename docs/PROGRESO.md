@@ -57,7 +57,9 @@ Queda para después: asientos a mano, modo simplificado y bloqueo de meses (fase
 - ✅ Bocetos navegables y preguntas del apartado 7.0. El usuario eligió el 02/01/2027: «1A 2B 3A 4A 5A 6B 7C 8A 9A»
 - ✅ Parte 1: asientos a mano con plantillas, resumen del mes, balances, movimientos en T, plan de cuentas en árbol, cierre de meses y tarjetas de crédito. Probada en Linux, también el paso desde la fase 3 con datos
 - ✅ Parte 2: saldos iniciales, activos con su amortización, préstamos y pólizas, y etiquetas. Probada en Linux, en ordenador y en móvil con el servidor lento, también el paso desde la parte 1 con etiquetas antiguas
-- ⬜ Parte 3: cierre y apertura del año, cuentas anuales y modo simplificado
+- ✅ Parte 3: cierre del año por pasos y apertura del siguiente, cuentas anuales con borrador de memoria en PDF, modo simplificado con sus cuatro libros y cambio de un modo a otro. Probada en Linux, en ordenador y en móvil con el servidor lento, también el paso desde la parte 2 con datos
+- ✅ La empresa de ejemplo cierra el año y abre el siguiente, el balance cuadra y el resultado coincide con pérdidas y ganancias
+- 🔄 Sin revisar por una asesoría: el cálculo del impuesto de sociedades y los textos de ejemplo de la memoria
 - ⬜ Aprobación del usuario
 
 ## Fases siguientes ⬜

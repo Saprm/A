@@ -3,6 +3,7 @@ import Link from '@/componentes/enlace'
 import { notFound } from 'next/navigation'
 import { ConAsiento } from '@/componentes/con-asiento'
 import { Desglose, Persona, TablaLineas } from '@/componentes/documento'
+import { Anotacion } from '@/componentes/anotacion'
 import { AsientoTabla } from '@/componentes/asiento'
 import { Dato } from '@/componentes/listado'
 import { Titulo } from '@/componentes/pagina'
@@ -15,6 +16,7 @@ import { asientosDeDocumento, datosPorque } from '@/modulos/contabilidad/servici
 import { aEuros, euros, paraEditar } from '@/modulos/dinero/calculo'
 import { fecha, hoy } from '@/modulos/dinero/fechas'
 import { puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
+import { anotacionDe } from '@/modulos/libros/servicio'
 import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
 import { textoFalta } from '@/modulos/ventas/faltas'
 import { situacion } from '@/modulos/ventas/calculo'
@@ -31,7 +33,7 @@ export const metadata = { title: t('ventas.titulo') }
 
 export default async function PaginaFactura({ params, searchParams }: { params: Promise<{ empresaId: string; facturaId: string }>; searchParams: Promise<{ emitida?: string; recordar?: string }> }) {
   const { empresaId, facturaId } = await params
-  const { contexto, cambia, rol } = await exigirArea(empresaId, 'ventas')
+  const { contexto, cambia, rol, empresa } = await exigirArea(empresaId, 'ventas')
   const f = await obtenerFactura(contexto, exigirId(facturaId))
   if (!f || f.eliminadoEn) notFound()
   if (f.estado === 'borrador' && cambia) {
@@ -46,12 +48,13 @@ export default async function PaginaFactura({ params, searchParams }: { params: 
       </div>
     )
   }
-  return <Ficha f={f} empresaId={empresaId} contexto={contexto} cambia={cambia} contable={puedeVer(rol, 'contabilidad')} apunta={puedeTodo(rol, 'contabilidad')} recien={(await searchParams).emitida === 'si'} recordando={(await searchParams).recordar === 'si'} administra={puedeTodo(rol, 'ajustes')} />
+  return <Ficha f={f} empresaId={empresaId} contexto={contexto} cambia={cambia} contable={puedeVer(rol, 'contabilidad')} apunta={puedeTodo(rol, 'contabilidad')} simple={empresa.modo === 'simplificada'} recien={(await searchParams).emitida === 'si'} recordando={(await searchParams).recordar === 'si'} administra={puedeTodo(rol, 'ajustes')} />
 }
 
-async function Ficha({ f, empresaId, contexto, cambia, contable, apunta, recien, recordando, administra }: { /** Puede cambiar la contabilidad. */ apunta: boolean; f: Factura; recordando: boolean; administra: boolean; empresaId: string; contexto: Contexto; cambia: boolean; contable: boolean; recien: boolean }) {
+async function Ficha({ f, empresaId, contexto, cambia, contable, apunta, simple, recien, recordando, administra }: { /** Contabilidad simplificada: su anotación en el libro en vez del asiento. */ simple: boolean; /** Puede cambiar la contabilidad. */ apunta: boolean; f: Factura; recordando: boolean; administra: boolean; empresaId: string; contexto: Contexto; cambia: boolean; contable: boolean; recien: boolean }) {
   const dia = hoy(), s = situacion(f, dia)
-  const [asientos, datos] = contable && f.estado === 'emitida' ? await Promise.all([asientosDeDocumento(contexto, f.id), datosPorque(contexto, [f.id])]) : [[], null]
+  const anotado = contable && simple && f.estado === 'emitida' ? await anotacionDe(contexto, 'venta', f.id) : []
+  const [asientos, datos] = contable && !simple && f.estado === 'emitida' ? await Promise.all([asientosDeDocumento(contexto, f.id), datosPorque(contexto, [f.id])]) : [[], null]
   const base = `/e/${empresaId}/ventas/facturas`, corrige = f.clase === 'rectificativa', debe = f.pendiente < 0n ? -f.pendiente : f.pendiente
   const envio = f.estado === 'emitida' && cambia ? await prepararEnvio(contexto, { de: 'factura', doc: f }, `${base}/${f.id}`, administra, recordando) : null
   return (
@@ -65,7 +68,7 @@ async function Ficha({ f, empresaId, contexto, cambia, contable, apunta, recien,
       </Titulo>
       {recien && !f.cobros.length && <Aviso tono="correcto">{f.original ? t('rectificar.emitida', { codigo: f.codigo!, original: f.original.codigo }) : t(f.clase === 'simplificada' ? 'ventas.emitidaTique' : 'ventas.emitida', { codigo: f.codigo! })}</Aviso>}
       {f.pendiente < 0n && <Aviso tono="aviso">{t('devoluciones.aviso', { importe: euros(debe) })}</Aviso>}
-      <ConAsiento asiento={asientos.length > 0 && asientos.map((a) => <AsientoTabla key={a.id} a={a} empresaId={empresaId} porque={explicar(a, datos!.get(f.id)!)} cambia={apunta} />)} principal={<>
+      <ConAsiento titulo={simple ? t('libros.anotacion') : undefined} asiento={anotado.length > 0 ? <Anotacion filas={anotado} libro="ingresos" empresaId={empresaId} /> : asientos.length > 0 && asientos.map((a) => <AsientoTabla key={a.id} a={a} empresaId={empresaId} porque={explicar(a, datos!.get(f.id)!)} cambia={apunta} />)} principal={<>
           <Panel>
             <dl className="grid gap-4 sm:grid-cols-3">
               <Dato nombre={t('ventas.cliente')}>{f.cliente ? <Persona p={f.cliente} /> : t('ventas.sinIdentificar')}</Dato><Dato nombre={t('ventas.fecha')}>{fecha(f.fecha)}</Dato><Dato nombre={t('ventas.formaPago')}>{t(`formasPago.${f.formaPago}`)}</Dato>

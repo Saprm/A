@@ -15,6 +15,7 @@ export const metadata = { title: t('empresas.titulo') }
 export default async function Empresas() {
   const c = await contextoUsuario()
   const [empresas, papelera] = await Promise.all([listarEmpresas(c), listarPapelera(c)])
+  const ejemplos = (['sociedad', 'autonomo'] as const).filter((x) => !empresas.some((e) => e.esEjemplo && (e.tipo === 'autonomo') === (x === 'autonomo')))
   const crear = <Link href="/empresas/nueva" className={cx(estiloBoton({ tono: 'principal' }))}><Plus size={16} aria-hidden />{t('empresas.crear')}</Link>
   return (
     <div className="entrada flex flex-col gap-5">
@@ -38,8 +39,8 @@ export default async function Empresas() {
               </li>
             ))}
           </ul>}
-      {!empresas.some((e) => e.esEjemplo) && (
-        <Panel className="flex flex-wrap items-center gap-4"><div className="min-w-0 flex-1 basis-72"><h2 className="text-lg font-semibold">{t('ejemplo.titulo')}</h2><p className="mt-1 text-suave">{t('ejemplo.texto')}</p></div><CrearEjemplo /></Panel>
+      {ejemplos.length > 0 && (
+        <Panel className="flex flex-wrap items-center gap-4"><div className="min-w-0 flex-1 basis-72"><h2 className="text-lg font-semibold">{t('ejemplo.titulo')}</h2><p className="mt-1 text-suave">{t('ejemplo.texto')}</p></div><div className="flex flex-wrap gap-3">{ejemplos.map((x) => <CrearEjemplo key={x} cual={x} />)}</div></Panel>
       )}
       {papelera.length > 0 && (
         <Panel>

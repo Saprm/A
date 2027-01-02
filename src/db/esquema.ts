@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
-  bigint, bigserial, boolean, check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid,
+  bigint, bigserial, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid,
 } from 'drizzle-orm/pg-core'
 import { ROLES, TIPOS_EMPRESA } from '../modulos/empresas/tipos'
 
@@ -111,6 +111,10 @@ export const empresas = pgTable('empresas', {
   pieFactura: text('pie_factura'),
   /** Hasta 3.000 € en vez de 400 €: comercio minorista, hostelería y demás del artículo 4.2 del RD 1619/2012. */
   tiqueAmplio: boolean('tique_amplio').notNull().default(false),
+  /** Completa: asientos, balances y cierre. Simplificada: solo los libros de un autónomo; los asientos se hacen igual, pero no se enseñan. */
+  modo: text('modo', { enum: ['completa', 'simplificada'] }).notNull().default('completa'),
+  /** Si antes llevaba la simplificada, el 1 de enero en que empezó la completa con sus saldos iniciales. */
+  completaDesde: date('completa_desde'),
   /** Datos inventados: la única clase de empresa que se puede borrar de verdad. */
   esEjemplo: boolean('es_ejemplo').notNull().default(false),
   creadoEn: creado(),
@@ -120,6 +124,7 @@ export const empresas = pgTable('empresas', {
 }, (t) => [
   check('empresas_tipo', sql`${t.tipo} in (${lista(TIPOS_EMPRESA)})`),
   check('empresas_plan', sql`${t.plan} in ('pymes', 'normal') and ${t.longitudCuenta} between 6 and 12`),
+  check('empresas_modo', sql`${t.modo} = 'completa' or (${t.modo} = 'simplificada' and ${t.tipo} = 'autonomo' and ${t.completaDesde} is null)`),
   check('empresas_razon_social', sql`length(trim(${t.razonSocial})) > 0`),
 ])
 

@@ -1,8 +1,8 @@
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { Contexto, Tx } from '@/db/conexion'
-import { apuntes, asientos, bloqueos, contactos, contadores, cuentas, empleados, empresas, lineasVenta, planCuentas, type TipoAsiento } from '@/db/esquema'
+import { apuntes, asientos, ASIENTOS_CIERRE, bloqueos, contactos, contadores, cuentas, empleados, empresas, lineasVenta, planCuentas, type TipoAsiento } from '@/db/esquema'
 import { sumar } from '@/modulos/dinero/calculo'
-import { inicioMes } from '@/modulos/dinero/fechas'
+import { fecha as verFecha, inicioMes } from '@/modulos/dinero/fechas'
 import type { TipoEmpleado } from '@/modulos/compras/tipos'
 import { conPermiso } from '@/modulos/permisos/servicio'
 import { NoSePuede } from '@/modulos/permisos/calculo'
@@ -10,7 +10,7 @@ import type { Motivo } from '@/modulos/ventas/tipos'
 import { importeLinea } from '@/modulos/ventas/calculo'
 import { nombreMes, t } from '@/textos'
 import type { Reparto } from '@/modulos/etiquetas/tipos'
-import { explicar, explicarBien, explicarGasto, explicarManual, explicarReembolso, type DocumentoPorque, type GastoPorque, type Porque } from './porque'
+import { explicar, explicarBien, explicarCierre, explicarGasto, explicarManual, explicarReembolso, type DocumentoPorque, type GastoPorque, type Porque } from './porque'
 import { NUMERO_RECARGO, RAIZ, raizEmpleado, subcuenta, type ApunteNuevo } from './calculo'
 
 export const POR_PAGINA = 25
@@ -79,6 +79,8 @@ export const alReves = async (tx: Tx, asientoId: string): Promise<ApunteNuevo[]>
   (await tx.execute<{ cuenta: string; debe: string; haber: string; reparto: Reparto }>(sql`select cuenta, debe, haber, reparto from apuntes where asiento_id = ${asientoId} order by orden desc`)).rows.map((a) => ({ cuenta: a.cuenta, debe: BigInt(a.haber), haber: BigInt(a.debe), reparto: a.reparto }))
 
 /** Nombre de cada subcuenta: el suyo si ya se usa, o el del cuadro oficial si es la general de una cuenta. Las que no existen no salen. */
+/** Lo que paga el autónomo por él mismo va en su libro aparte de la Seguridad Social de sus empleados. */
+export const cuentaAutonomo = (e: EmpresaPlan) => subcuenta('642', e.longitudCuenta, 1)
 export async function nombresDeCuentas(tx: Tx, e: EmpresaPlan, codigos: string[]) {
   const unicos = [...new Set(codigos.filter(Boolean))], r = new Map<string, string>()
   if (!unicos.length) return r
@@ -88,21 +90,39 @@ export async function nombresDeCuentas(tx: Tx, e: EmpresaPlan, codigos: string[]
     const codigo = subcuenta(x.codigo, e.longitudCuenta)
     if (unicos.includes(codigo) && !r.has(codigo)) r.set(codigo, x.nombre)
   }
+  const suya = cuentaAutonomo(e)
+  if (unicos.includes(suya) && !r.has(suya)) r.set(suya, t('libros.cuotaAutonomo'))
   return r
 }
 /** Da de alta las que aún no se habían usado. */
 export async function asegurarCuentas(tx: Tx, e: EmpresaPlan, nombres: Map<string, string>) { for (const [codigo, nombre] of nombres) await crearCuenta(tx, e.id, codigo, nombre) }
 
-/** En un mes cerrado no se crea, cambia ni anula nada. La base de datos lo vuelve a comprobar. */
-export async function exigirMesAbierto(tx: Tx, empresaId: string, dia: string) {
+/** El cierre y la reapertura se compensan entre sí: solo se ven en el diario. Contarlos en un balance o en una cuenta la dejaría a cero el 31 de diciembre. */
+export const SIN_CIERRE = sql`s.tipo not in ('cierre', 'reapertura')`
+/** Lo que pasa los gastos y los ingresos del año a la 129. En pérdidas y ganancias no se cuenta: los dejaría a cero. */
+export const SIN_REGULARIZAR = sql`s.tipo <> 'regularizacion'`
+
+/** Lo que deja a cero el IVA al acabar cada trimestre no es IVA de ninguna factura. */
+export const SIN_LIQUIDAR = sql`s.tipo not in ('cierre', 'reapertura', 'liquidacion_iva', 'cambio_modo')`
+
+/** Un asiento del cierre que nadie ha deshecho. */
+export const EN_PIE = sql`s.anula_id is null and not exists (select 1 from asientos x where x.anula_id = s.id)`
+export const estaCerrado = async (tx: Tx, empresaId: string, anio: number) => (await tx.execute(sql`select 1 from asientos s where s.empresa_id = ${empresaId} and s.ejercicio = ${anio} and s.tipo = 'cierre' and ${EN_PIE}`)).rows.length > 0
+
+/** En un mes o un año cerrados no se crea, cambia ni anula nada. La base de datos lo vuelve a comprobar. */
+export async function exigirMesAbierto(tx: Tx, empresaId: string, dia: string, { deshaceCierre = false } = {}) {
+  const anio = Number(dia.slice(0, 4))
+  if (!deshaceCierre && await estaCerrado(tx, empresaId, anio)) throw new NoSePuede(t('cierre.anioCerrado', { anio }))
+  const [e] = await tx.select({ desde: empresas.completaDesde }).from(empresas).where(eq(empresas.id, empresaId))
+  if (e?.desde && dia < e.desde) throw new NoSePuede(t('modo.antes', { fecha: verFecha(e.desde) }))
   const [b] = await tx.select({ id: bloqueos.id }).from(bloqueos).where(and(eq(bloqueos.empresaId, empresaId), eq(bloqueos.mes, inicioMes(dia)), isNull(bloqueos.reabiertoEn)))
   if (b) throw new NoSePuede(t('meses.cerrado', { mes: nombreMes(dia) }))
 }
 
-type Origen = { documentoId: string } | { compraId: string } | { reembolsoId: string } | { detalle: string; anulaId?: string } | { activoId: string; anulaId?: string } | { prestamoId: string; anulaId?: string }
+type Origen = { documentoId: string } | { compraId: string } | { reembolsoId: string } | { detalle: string; anulaId?: string } | { /** Cierre del año y cambio de modo. */ activoId?: undefined; anulaId?: string } | { activoId: string; anulaId?: string } | { prestamoId: string; anulaId?: string }
 /** Guarda un asiento. La base de datos comprueba además que cuadra. */
 export async function crearAsiento(tx: Tx, empresaId: string, { apuntes: lineas, ...a }: { fecha: string; tipo: TipoAsiento; concepto: string; apuntes: ApunteNuevo[] } & Origen) {
-  await exigirMesAbierto(tx, empresaId, a.fecha)
+  await exigirMesAbierto(tx, empresaId, a.fecha, { deshaceCierre: a.tipo === 'cierre' && 'anulaId' in a && !!a.anulaId })
   const ejercicio = Number(a.fecha.slice(0, 4))
   const numero = await siguiente(tx, empresaId, 'asiento', ejercicio)
   const [f] = await tx.insert(asientos).values({ empresaId, ejercicio, numero, ...a }).returning({ id: asientos.id })
@@ -114,7 +134,7 @@ type Fechas = { desde?: string; hasta?: string }
 const entre = (f: Fechas) => sql`${f.desde ? sql`and s.fecha >= ${f.desde}` : sql``} ${f.hasta ? sql`and s.fecha <= ${f.hasta}` : sql``}`
 
 export type ApunteLista = { id: number; cuenta: string; nombre: string; debe: bigint; haber: bigint; reparto: Reparto }
-export type AsientoLista = { id: string; ejercicio: number; numero: number; fecha: string; tipo: TipoAsiento; concepto: string; documentoId: string | null; compraId: string | null; reembolsoId: string | null; activoId: string | null; prestamoId: string | null; /** El que deshace, y el que lo ha deshecho. */ anula: string | null; anulado: string | null; /** Su mes está cerrado. */ cerrado: boolean; /** De qué factura, gasto, persona, bien o préstamo nace. Vacío en los escritos a mano. */ codigo: string; apuntes: ApunteLista[]; total: bigint }
+export type AsientoLista = { id: string; ejercicio: number; numero: number; fecha: string; tipo: TipoAsiento; concepto: string; documentoId: string | null; compraId: string | null; reembolsoId: string | null; activoId: string | null; prestamoId: string | null; /** El que deshace, y el que lo ha deshecho. */ anula: string | null; anulado: string | null; /** Su mes o su año están cerrados. */ cerrado: boolean; /** De qué factura, gasto, persona, bien o préstamo nace. Vacío en los escritos a mano. */ codigo: string; apuntes: ApunteLista[]; total: bigint }
 
 async function conApuntes(tx: Tx, filas: Omit<AsientoLista, 'apuntes' | 'total'>[]): Promise<AsientoLista[]> {
   if (!filas.length) return []
@@ -130,7 +150,9 @@ async function conApuntes(tx: Tx, filas: Omit<AsientoLista, 'apuntes' | 'total'>
 }
 
 const COLUMNAS = sql`s.id, s.ejercicio, s.numero, s.fecha, s.tipo, s.concepto, s.documento_id as "documentoId", s.compra_id as "compraId", s.reembolso_id as "reembolsoId", s.activo_id as "activoId", s.prestamo_id as "prestamoId", coalesce(d.codigo, k.codigo, p.nombre, v.nombre, o.nombre, '') as codigo, s.anula_id as anula, (select x.id from asientos x where x.anula_id = s.id) as anulado,
-  exists (select 1 from bloqueos b where b.empresa_id = s.empresa_id and b.mes = date_trunc('month', s.fecha::timestamp)::date and b.reabierto_en is null) as cerrado`
+  exists (select 1 from bloqueos b where b.empresa_id = s.empresa_id and b.mes = date_trunc('month', s.fecha::timestamp)::date and b.reabierto_en is null)
+  or exists (select 1 from asientos z where z.empresa_id = s.empresa_id and z.ejercicio = s.ejercicio and z.tipo = 'cierre' and z.anula_id is null and not exists (select 1 from asientos x where x.anula_id = z.id))
+  or exists (select 1 from empresas e where e.id = s.empresa_id and e.completa_desde > s.fecha) as cerrado`
 const ORIGEN = sql`left join documentos_venta d on d.id = s.documento_id left join documentos_compra k on k.id = s.compra_id left join reembolsos r on r.id = s.reembolso_id left join empleados p on p.id = r.empleado_id left join activos v on v.id = s.activo_id left join prestamos o on o.id = s.prestamo_id`
 
 /** Diario, del más reciente al más antiguo. */
@@ -151,6 +173,12 @@ export const obtenerAsiento = (c: Contexto, id: string) => conPermiso(c, 'contab
   return (await conApuntes(tx, rows))[0] ?? null
 })
 
+/** Los del cierre de un año que siguen en pie, y la apertura del siguiente. */
+export const asientosDelCierre = (c: Contexto, anio: number) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
+  const { rows } = await tx.execute<Omit<AsientoLista, 'apuntes' | 'total'>>(sql`select ${COLUMNAS} from asientos s ${ORIGEN} where s.empresa_id = ${c.empresaId} and ${EN_PIE} and (s.ejercicio = ${anio} and s.tipo in ('liquidacion_iva', 'existencias', 'impuesto', 'titular', 'regularizacion', 'cierre') or s.ejercicio = ${anio + 1} and s.tipo = 'reapertura') order by s.fecha, s.numero`)
+  return conApuntes(tx, rows)
+})
+
 /** Los asientos de una factura y de sus cobros, de un gasto y de sus pagos, de un bien o de un préstamo. */
 export const asientosDeDocumento = (c: Contexto, documentoId: string) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
   const { rows } = await tx.execute<Omit<AsientoLista, 'apuntes' | 'total'>>(sql`select ${COLUMNAS} from asientos s ${ORIGEN}
@@ -166,7 +194,7 @@ export const listarCuentas = (c: Contexto, f: Fechas & { q?: string; soloConMovi
   const { rows } = await tx.execute<{ codigo: string; nombre: string; debe: string; haber: string; activa: boolean }>(sql`
     select c.codigo, c.nombre, c.activa, coalesce(m.debe, 0) as debe, coalesce(m.haber, 0) as haber from cuentas c
     left join (select a.cuenta, sum(a.debe) as debe, sum(a.haber) as haber from apuntes a join asientos s on s.id = a.asiento_id
-      where a.empresa_id = ${c.empresaId} ${entre(f)} group by a.cuenta) m on m.cuenta = c.codigo
+      where a.empresa_id = ${c.empresaId} and ${SIN_CIERRE} ${entre(f)} group by a.cuenta) m on m.cuenta = c.codigo
     where c.empresa_id = ${c.empresaId} ${f.soloConMovimientos ? sql`and m.cuenta is not null` : sql``}
       ${q ? sql`and (c.codigo like ${`${q}%`} or sin_tildes(c.nombre) like '%' || sin_tildes(${q}) || '%')` : sql``}
     order by c.codigo limit 1000`)
@@ -184,12 +212,12 @@ export const mayor = (c: Contexto, codigo: string, f: Fechas & { pagina?: number
   const { rows } = await tx.execute<Record<'debe' | 'haber' | 'saldo', string> & Pick<LineaMayor, 'asientoId' | 'ejercicio' | 'numero' | 'fecha' | 'concepto'>>(sql`
     select * from (select s.id as "asientoId", s.ejercicio, s.numero, s.fecha, s.concepto, a.debe, a.haber,
       sum(a.debe - a.haber) over (order by s.fecha, s.ejercicio, s.tipo <> 'apertura', s.numero, a.orden) as saldo, a.orden, s.tipo <> 'apertura' as normal
-      from apuntes a join asientos s on s.id = a.asiento_id where a.empresa_id = ${c.empresaId} and a.cuenta = ${codigo}) s
+      from apuntes a join asientos s on s.id = a.asiento_id where a.empresa_id = ${c.empresaId} and a.cuenta = ${codigo} and ${SIN_CIERRE}) s
     where true ${entre(f)} order by s.fecha, s.ejercicio, s.normal, s.numero, s.orden limit ${POR_PAGINA} offset ${(pagina - 1) * POR_PAGINA}`)
   const { rows: [t_] } = await tx.execute<{ n: number; debe: string; haber: string; anterior: string }>(sql`
     select (count(*) filter (where true ${entre(f)}))::int as n, coalesce(sum(a.debe) filter (where true ${entre(f)}), 0) as debe, coalesce(sum(a.haber) filter (where true ${entre(f)}), 0) as haber,
       coalesce(sum(a.debe - a.haber) filter (where ${f.desde ? sql`s.fecha < ${f.desde}` : sql`false`}), 0) as anterior
-    from apuntes a join asientos s on s.id = a.asiento_id where a.empresa_id = ${c.empresaId} and a.cuenta = ${codigo}`)
+    from apuntes a join asientos s on s.id = a.asiento_id where a.empresa_id = ${c.empresaId} and a.cuenta = ${codigo} and ${SIN_CIERRE}`)
   const debe = BigInt(t_!.debe), haber = BigInt(t_!.haber), anterior = BigInt(t_!.anterior)
   return {
     cuenta, cuantos: t_!.n, debe, haber, anterior, saldo: anterior + debe - haber,
@@ -246,5 +274,5 @@ const datosPorqueGasto = (c: Contexto, compras: string[]) => conPermiso(c, 'cont
 /** «¿Por qué?» de cada asiento, venga de una venta o de una compra. */
 export async function explicaciones(c: Contexto, lista: AsientoLista[]): Promise<Map<string, Porque>> {
   const [ventas, compras] = await Promise.all([datosPorque(c, lista.flatMap((a) => a.documentoId ?? [])), datosPorqueGasto(c, lista.flatMap((a) => a.compraId ?? []))])
-  return new Map(lista.map((a) => [a.id, a.tipo === 'manual' || a.tipo === 'apertura' ? explicarManual(a) : a.activoId || a.prestamoId ? explicarBien(a) : a.reembolsoId ? explicarReembolso(a) : a.compraId ? explicarGasto(a, compras.get(a.compraId)!) : explicar(a, ventas.get(a.documentoId!)!)]))
+  return new Map(lista.map((a) => [a.id, a.tipo === 'manual' || a.tipo === 'apertura' ? explicarManual(a) : (ASIENTOS_CIERRE as readonly string[]).includes(a.tipo) ? explicarCierre(a) : a.activoId || a.prestamoId ? explicarBien(a) : a.reembolsoId ? explicarReembolso(a) : a.compraId ? explicarGasto(a, compras.get(a.compraId)!) : explicar(a, ventas.get(a.documentoId!)!)]))
 }

@@ -6,7 +6,9 @@ import { t } from '@/textos'
 
 export default async function Contabilidad({ children, params }: { children: ReactNode; params: Promise<{ empresaId: string }> }) {
   const { empresaId } = await params
-  await exigirArea(empresaId, 'contabilidad')
-  const base = `/e/${empresaId}/contabilidad`
-  return <div className="flex flex-col gap-5"><Pestanas nombre={t('contabilidad.secciones')} secciones={[[`${base}/resumen`, t('contabilidad.resumen')], [`${base}/asientos`, t('contabilidad.diario')], [`${base}/mayor`, t('contabilidad.mayor')], [`${base}/balances`, t('contabilidad.balances')], [`${base}/activos`, t('contabilidad.activos')], [`${base}/prestamos`, t('contabilidad.prestamos')], [`${base}/etiquetas`, t('contabilidad.etiquetas')], [`${base}/plan`, t('contabilidad.plan')]]} /><Abriendo dentro>{children}</Abriendo></div>
+  const { empresa } = await exigirArea(empresaId, 'contabilidad'), base = `/e/${empresaId}/contabilidad`, seccion = (ruta: string, clave: Parameters<typeof t>[0]): [string, string] => [`${base}/${ruta}`, t(clave)]
+  const comunes = [seccion('activos', 'contabilidad.activos'), seccion('prestamos', 'contabilidad.prestamos'), seccion('etiquetas', 'contabilidad.etiquetas')]
+  const secciones = empresa.modo === 'simplificada' ? [seccion('resumen', 'contabilidad.resumen'), seccion('libros', 'contabilidad.libros'), ...comunes]
+    : [seccion('resumen', 'contabilidad.resumen'), seccion('asientos', 'contabilidad.diario'), seccion('mayor', 'contabilidad.mayor'), seccion('balances', 'contabilidad.balances'), seccion('libros', 'contabilidad.libros'), ...comunes, seccion('cierre', 'contabilidad.cierre'), seccion('plan', 'contabilidad.plan')]
+  return <div className="flex flex-col gap-5"><Pestanas nombre={t('contabilidad.secciones')} secciones={secciones} /><Abriendo dentro>{children}</Abriendo></div>
 }

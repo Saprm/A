@@ -122,3 +122,13 @@ export function explicarBien(a: AsientoLista): Porque {
     cuentas: a.apuntes.map((x) => ({ ...x, texto: `${significado(x.cuenta)} ${lado(x.cuenta, !!x.debe)}`.trim() })),
   }
 }
+
+/** Un asiento del cierre del año, o de los que lo preparan. */
+export function explicarCierre(a: AsientoLista): Porque {
+  const tipo = a.tipo as 'cierre', v = { anio: a.ejercicio, importe: euros(a.total), fecha: fecha(a.fecha) }, pasa = a.tipo === 'cierre' || a.tipo === 'reapertura' || a.tipo === 'regularizacion'
+  return {
+    que: t(a.anula ? 'porqueCierre.deshace_que' : `porqueCierre.${tipo}_que`, v), despues: t(a.anula ? 'porqueCierre.deshace_despues' : `porqueCierre.${tipo}_despues`, v), notas: [t('asientos.cuadra', { total: euros(a.total) })],
+    // Al cerrar, una cuenta no se mueve por lo que le pasa, sino para dejarla a cero o volver a abrirla
+    cuentas: a.apuntes.map((x) => ({ ...x, texto: pasa && !a.anula ? t(x.cuenta.startsWith(RAIZ.resultado) && a.tipo === 'regularizacion' ? (x.haber ? 'porqueCierre.gana' : 'porqueCierre.pierde') : a.tipo === 'reapertura' ? 'porqueCierre.abre' : 'porqueCierre.aCero', { importe: euros(x.debe || x.haber) }) : `${significado(x.cuenta)} ${lado(x.cuenta, !!x.debe)}`.trim() })),
+  }
+}

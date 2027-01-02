@@ -7,7 +7,7 @@ import { cx, Panel, Pildora } from '@/componentes/ui'
 import { buscarCuentas } from '@/modulos/contabilidad/buscar'
 import { cuadroOficial, listarCuentas, type CuentaLista } from '@/modulos/contabilidad/servicio'
 import { importe } from '@/modulos/dinero/calculo'
-import { exigirArea } from '@/modulos/sesion/servicio'
+import { exigirCompleta } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
 import { AnadirCuenta, CambiarCuenta } from './controles'
 
@@ -31,7 +31,7 @@ function arbol(oficial: { codigo: string; nombre: string }[], propias: CuentaLis
 
 export default async function Plan({ params, searchParams }: { params: Promise<{ empresaId: string }>; searchParams: Promise<Parametros> }) {
   const { empresaId } = await params, p = await searchParams, q = p.q?.trim(), todo = p.ver === 'todo'
-  const { contexto, empresa, cambia } = await exigirArea(empresaId, 'contabilidad')
+  const { contexto, empresa, cambia } = await exigirCompleta(empresaId)
   const [propias, oficial] = await Promise.all([listarCuentas(contexto, {}), cuadroOficial(contexto)])
   const opcion = (x: { codigo: string; nombre: string }) => ({ ...x, raiz: x.codigo, usos: 0 })
   const halladas = q ? new Set(buscarCuentas([...propias, ...oficial].map(opcion), q, 80).map((x) => x.codigo)) : null

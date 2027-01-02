@@ -1,6 +1,7 @@
 import { and, asc, eq, sql } from 'drizzle-orm'
 import { conEmpresa, codigoError, type Contexto, type Tx } from '@/db/conexion'
 import { apuntes, etiquetas, gruposEtiquetas } from '@/db/esquema'
+import { SIN_REGULARIZAR } from '@/modulos/contabilidad/servicio'
 import { NoSePuede } from '@/modulos/permisos/calculo'
 import { conPermiso } from '@/modulos/permisos/servicio'
 import { t } from '@/textos'
@@ -66,7 +67,7 @@ export const cambiarReparto = (c: Contexto, apunteId: number, reparto: Reparto) 
 export type FilaEtiqueta = { id: string; nombre: string; activa: boolean; ingresos: bigint; gastos: bigint }
 /** Lo que gana y gasta cada etiqueta entre dos días, y lo que no lleva ninguna de ese grupo. */
 export const resultadoPorEtiquetas = (c: Contexto, desde: string, hasta: string) => conPermiso(c, 'contabilidad', 'ver', async (tx) => {
-  const lista = await grupos(tx, c.empresaId), dentro = sql`a.empresa_id = ${c.empresaId} and left(a.cuenta, 1) in ('6', '7') and s.fecha between ${desde} and ${hasta}`
+  const lista = await grupos(tx, c.empresaId), dentro = sql`a.empresa_id = ${c.empresaId} and left(a.cuenta, 1) in ('6', '7') and ${SIN_REGULARIZAR} and s.fecha between ${desde} and ${hasta}`
   const { rows } = await tx.execute<{ etiqueta: string; ingresos: string; gastos: string }>(sql`select r.etiqueta, round(coalesce(sum((a.haber - a.debe) * r.pct / 100) filter (where a.cuenta like '7%'), 0)) as ingresos, round(coalesce(sum((a.debe - a.haber) * r.pct / 100) filter (where a.cuenta like '6%'), 0)) as gastos
     from apuntes a join asientos s on s.id = a.asiento_id cross join lateral jsonb_to_recordset(a.reparto) as r(etiqueta uuid, pct numeric) where ${dentro} group by r.etiqueta`)
   const { rows: [todo] } = await tx.execute<{ ingresos: string; gastos: string }>(sql`select coalesce(sum(a.haber - a.debe) filter (where a.cuenta like '7%'), 0) as ingresos, coalesce(sum(a.debe - a.haber) filter (where a.cuenta like '6%'), 0) as gastos from apuntes a join asientos s on s.id = a.asiento_id where ${dentro}`)

@@ -6,7 +6,7 @@ import { CLASES_FACTURA, CLASES_SERIE, FORMAS_PAGO, MEDIOS_COBRO, MOTIVOS, TIPOS
 import type { Fiscal, GrupoIva } from '../modulos/ventas/tipos'
 import { TIPOS_CAMPO, type Entrega } from '../modulos/contactos/tipos'
 import { CANALES, CLASES_ENVIO } from '../modulos/envios/tipos'
-import type { ApuntePlantilla } from '../modulos/contabilidad/tipos'
+import type { ApuntePlantilla, ImpuestoGuardado } from '../modulos/contabilidad/tipos'
 import { TIPOS_ACTIVO } from '../modulos/activos/tipos'
 import type { Reparto } from '../modulos/etiquetas/tipos'
 import { CLASES_PRESTAMO } from '../modulos/prestamos/tipos'
@@ -242,7 +242,9 @@ export const contadores = pgTable('contadores', {
   ultimo: integer('ultimo').notNull(),
 }, (t) => [primaryKey({ columns: [t.empresaId, t.clave, t.anio] })])
 
-export const TIPOS_ASIENTO = ['factura_emitida', 'cobro', 'anulacion_cobro', 'rectificativa', 'devolucion', 'gasto', 'anulacion_gasto', 'pago', 'anulacion_pago', 'devolucion_gasto', 'reembolso', 'anulacion_reembolso', 'manual', 'apertura', 'amortizacion', 'venta_activo', 'baja_activo', 'anulacion_activo', 'prestamo', 'cuota', 'poliza', 'reclasificacion', 'anulacion_prestamo'] as const
+export const TIPOS_ASIENTO = ['factura_emitida', 'cobro', 'anulacion_cobro', 'rectificativa', 'devolucion', 'gasto', 'anulacion_gasto', 'pago', 'anulacion_pago', 'devolucion_gasto', 'reembolso', 'anulacion_reembolso', 'manual', 'apertura', 'amortizacion', 'venta_activo', 'baja_activo', 'anulacion_activo', 'prestamo', 'cuota', 'poliza', 'reclasificacion', 'anulacion_prestamo', 'liquidacion_iva', 'existencias', 'impuesto', 'titular', 'regularizacion', 'cierre', 'reapertura', 'cambio_modo'] as const
+/** Se hacen al cerrar el año o al cambiar de modo. No nacen de ningún documento, y deshacer uno es otro de su misma clase. */
+export const ASIENTOS_CIERRE = ['liquidacion_iva', 'existencias', 'impuesto', 'titular', 'regularizacion', 'cierre', 'reapertura', 'cambio_modo'] as const satisfies readonly (typeof TIPOS_ASIENTO)[number][]
 export type TipoAsiento = (typeof TIPOS_ASIENTO)[number]
 
 export const asientos = pgTable('asientos', {
@@ -277,7 +279,7 @@ export const asientos = pgTable('asientos', {
   foreignKey({ name: 'asientos_prestamo', columns: [t.empresaId, t.prestamoId], foreignColumns: [prestamos.empresaId, prestamos.id] }),
   index('asientos_de_activo').on(t.activoId),
   index('asientos_de_prestamo').on(t.prestamoId),
-  check('asientos_origen', sql`num_nonnulls(${t.documentoId}, ${t.compraId}, ${t.reembolsoId}, ${t.activoId}, ${t.prestamoId}) = case when ${t.tipo} in ('manual', 'apertura') then 0 else 1 end and (${t.tipo} in ('manual', 'apertura')) = (${t.detalle} is not null) and (${t.anulaId} is null or ${t.tipo} in ('manual', 'apertura', 'anulacion_activo', 'anulacion_prestamo'))`),
+  check('asientos_origen', sql`num_nonnulls(${t.documentoId}, ${t.compraId}, ${t.reembolsoId}, ${t.activoId}, ${t.prestamoId}) = case when ${t.tipo} in ('manual', 'apertura', ${lista(ASIENTOS_CIERRE)}) then 0 else 1 end and (${t.tipo} in ('manual', 'apertura')) = (${t.detalle} is not null) and (${t.anulaId} is null or ${t.tipo} in ('manual', 'apertura', 'anulacion_activo', 'anulacion_prestamo', ${lista(ASIENTOS_CIERRE)}))`),
   check('asientos_tipo', sql`${t.tipo} in (${lista(TIPOS_ASIENTO)})`),
   check('asientos_ejercicio', sql`${t.ejercicio} = extract(year from ${t.fecha})`),
 ])
@@ -326,6 +328,36 @@ export const bloqueos = pgTable('bloqueos', {
   uniqueIndex('bloqueos_vigente').on(t.empresaId, t.mes).where(sql`${t.reabiertoEn} is null`),
   check('bloqueos_mes', sql`extract(day from ${t.mes}) = 1`),
   check('bloqueos_reabierto', sql`num_nulls(${t.reabiertoPor}, ${t.reabiertoEn}, ${t.motivo}) in (0, 3) and ${t.motivo} <> ''`),
+])
+
+/** Lo que la persona escribe de cada año: el cálculo del impuesto y los huecos de la memoria. */
+export const ejercicios = pgTable('ejercicios', {
+  id: id(),
+  empresaId: empresaId(),
+  anio: integer('anio').notNull(),
+  impuesto: jsonb('impuesto').$type<ImpuestoGuardado>(),
+  memoria: jsonb('memoria').$type<Record<string, string>>().notNull().default({}),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [unique('ejercicios_anio').on(t.empresaId, t.anio), check('ejercicios_valido', sql`${t.anio} between 2000 and 2100`)])
+
+/** Dinero que un cliente adelanta para pagar gastos a su nombre. Solo va a su libro: no es un ingreso. */
+export const provisiones = pgTable('provisiones', {
+  id: id(),
+  empresaId: empresaId(),
+  fecha: date('fecha').notNull(),
+  contactoId: uuid('contacto_id').notNull(),
+  importe: centimos('importe').notNull(),
+  concepto: text('concepto').notNull(),
+  /** Número de la factura en la que se refleja, si la hay. */
+  factura: text('factura'),
+  eliminadoEn: eliminadoEn(),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [
+  index('provisiones_fecha').on(t.empresaId, t.fecha),
+  foreignKey({ name: 'provisiones_contacto', columns: [t.empresaId, t.contactoId], foreignColumns: [contactos.empresaId, contactos.id] }),
+  check('provisiones_importe', sql`${t.importe} > 0`),
 ])
 
 /** Tarjetas de crédito de la empresa. Cada una tiene su cuenta, con lo que se debe al banco hasta que la cobra. */

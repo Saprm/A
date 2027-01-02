@@ -1,6 +1,7 @@
 import { Car, HandCoins, Plus, Repeat, ScanLine, Utensils } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
+import { Anotacion } from '@/componentes/anotacion'
 import { AsientoTabla } from '@/componentes/asiento'
 import { ConAsiento } from '@/componentes/con-asiento'
 import { Persona } from '@/componentes/documento'
@@ -23,6 +24,7 @@ import { fecha, hoy, sumarDias } from '@/modulos/dinero/fechas'
 import { porRevisar } from '@/modulos/escaner/servicio'
 import { cuotaDesde } from '@/modulos/previos/tipos'
 import { puedeTodo, puedeVer } from '@/modulos/permisos/calculo'
+import { anotacionDe } from '@/modulos/libros/servicio'
 import { exigirGastos, exigirId } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
 import { AnularPago, Pagar, Reabrir } from '../controles'
@@ -57,14 +59,15 @@ export default async function PaginaGasto({ params, searchParams }: { params: Pr
       </div>
     )
   }
-  return <Ficha g={g} documento={documento} empresaId={empresaId} contexto={contexto} cambia={cambia} paga={todo} contable={puedeVer(rol, 'contabilidad')} apunta={puedeTodo(rol, 'contabilidad')} recien={(await searchParams).confirmado === 'si'} />
+  return <Ficha g={g} documento={documento} empresaId={empresaId} contexto={contexto} cambia={cambia} paga={todo} contable={puedeVer(rol, 'contabilidad')} apunta={puedeTodo(rol, 'contabilidad')} simple={empresa.modo === 'simplificada'} recien={(await searchParams).confirmado === 'si'} />
 }
 
-async function Ficha({ g, documento, empresaId, contexto, cambia, paga, contable, apunta, recien }: { apunta: boolean; g: Gasto; documento: ReactNode; empresaId: string; contexto: Contexto; cambia: boolean; paga: boolean; contable: boolean; recien: boolean }) {
+async function Ficha({ g, documento, empresaId, contexto, cambia, paga, contable, apunta, simple, recien }: { /** Contabilidad simplificada: su anotación en el libro en vez del asiento. */ simple: boolean; apunta: boolean; g: Gasto; documento: ReactNode; empresaId: string; contexto: Contexto; cambia: boolean; paga: boolean; contable: boolean; recien: boolean }) {
   const tarjetas = g.clase === 'desplazamiento' ? [] : await tarjetasParaPagar(contexto)
   const siguientes = recien && g.lectura && cambia ? await porRevisar(contexto) : null
   const viaje = g.clase === 'desplazamiento', dia = hoy(), abono = g.total < 0n, debe = g.pendiente < 0n ? -g.pendiente : g.pendiente, positivo = (x: bigint) => euros(x < 0n ? -x : x)
-  const asientos = contable && g.codigo ? await asientosDeDocumento(contexto, g.id) : [], porques = asientos.length ? await explicaciones(contexto, asientos) : null
+  const anotado = contable && simple && g.estado === 'confirmado' ? await anotacionDe(contexto, 'compra', g.id) : []
+  const asientos = contable && !simple && g.codigo ? await asientosDeDocumento(contexto, g.id) : [], porques = asientos.length ? await explicaciones(contexto, asientos) : null
   const celda = 'py-2 pl-3 text-right align-top first:pl-0 first:text-left'
   return (
     <div className="entrada flex flex-col gap-5">
@@ -76,7 +79,7 @@ async function Ficha({ g, documento, empresaId, contexto, cambia, paga, contable
       </Titulo>
       {recien && <Aviso tono="correcto">{t(viaje ? 'viajes.confirmado' : g.pendiente ? 'compras.confirmado' : 'compras.confirmadoPagado', { codigo: g.codigo! })}{siguientes && !siguientes.length && ` ${t('escaner.terminado')}`}</Aviso>}
       {siguientes?.[0] && <p><Link href={`/e/${empresaId}/compras/gastos/${siguientes[0].id}`} className={estiloBoton({ tono: 'principal' })}><ScanLine size={16} aria-hidden />{t('escaner.siguiente', { n: siguientes.length })}</Link></p>}
-      <ConAsiento asiento={asientos.length > 0 && asientos.map((a) => <AsientoTabla key={a.id} a={a} empresaId={empresaId} porque={porques!.get(a.id)!} cambia={apunta} />)} principal={<>
+      <ConAsiento titulo={simple ? t('libros.anotacion') : undefined} asiento={anotado.length > 0 ? <Anotacion filas={anotado} libro="gastos" empresaId={empresaId} /> : asientos.length > 0 && asientos.map((a) => <AsientoTabla key={a.id} a={a} empresaId={empresaId} porque={porques!.get(a.id)!} cambia={apunta} />)} principal={<>
           <Panel>
             <dl className="grid gap-4 sm:grid-cols-3">
               {viaje ? <Dato nombre={t('devolver.persona')}>{g.empleado?.nombre}</Dato> : <><Dato nombre={t('compras.proveedor')}>{g.proveedor ? <Persona p={g.proveedor} /> : t('compras.sinProveedor')}</Dato><Dato nombre={t(g.clase === 'tique' ? 'compras.numeroTique' : 'compras.numero')}>{g.numero}</Dato></>}<Dato nombre={t(viaje ? 'ventas.fecha' : 'compras.fecha')}>{fecha(g.fecha)}</Dato>

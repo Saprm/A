@@ -1,8 +1,10 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { hacer } from '../../contabilidad/hacer'
 import type { Accion } from '@/componentes/formulario'
 import { codigoError } from '@/db/conexion'
+import { pasarASimplificada } from '@/modulos/contabilidad/modo'
 import { editarPlan } from '@/modulos/empresas/servicio'
 import { procesar } from '@/modulos/sesion/acciones'
 import { exigirAjustes } from '@/modulos/sesion/servicio'
@@ -24,3 +26,5 @@ export async function guardarPlan(empresaId: string, ...[, datos]: Parameters<Ac
   if (r.ok) revalidatePath('/', 'layout')
   return r
 }
+
+export async function simplificar(empresaId: string) { const { contexto } = await exigirAjustes(empresaId); return hacer(() => pasarASimplificada(contexto)) }

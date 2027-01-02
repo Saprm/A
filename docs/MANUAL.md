@@ -18,7 +18,7 @@ Para tenerla como una aplicación más, en Edge o Chrome abre el menú del naveg
 
 ## Probar sin miedo
 
-Pulsa el nombre de tu empresa, arriba, luego **Ver todas las empresas** y **Crear una empresa de ejemplo**. Trae clientes, facturas y cobros inventados. Se borra entera desde Ajustes, Empresa.
+Pulsa el nombre de tu empresa, arriba, luego **Ver todas las empresas** y **Crear una empresa de ejemplo**. Trae clientes, facturas y cobros inventados, con un año entero para probar el cierre. También puedes **Crear un autónomo de ejemplo**, con retención y contabilidad simplificada. Se borran enteras desde Ajustes, Empresa.
 
 ## Antes de tu primera factura
 
@@ -235,6 +235,8 @@ Abre el gasto y pulsa **Corregir**. Vuelve a quedar por confirmar con el mismo n
 
 ## Contabilidad
 
+Hay dos maneras de llevarla. La **completa**, con asientos, balances y cierre, es la de las sociedades. La **simplificada**, con los libros que pide Hacienda, es la habitual de un autónomo: salta a «Contabilidad simplificada».
+
 Los asientos se hacen solos al emitir una factura, apuntar un gasto, cobrar o pagar. Al entrar verás el **Resumen** del mes: lo que has ganado, en qué has gastado, el IVA hasta la fecha y lo que queda pendiente. Arriba eliges otro mes.
 
 - **Asientos:** todos, del más reciente al más antiguo. Pulsa **¿Por qué?** para saber qué ha pasado, y **Explícamelo entero** para ver cada cuenta.
@@ -263,6 +265,37 @@ Un asiento escrito a mano se puede cambiar, duplicar y deshacer. Los que hace el
 ### Cerrar un mes
 
 Cuando un mes esté repasado, ábrelo en **Resumen** y pulsa **Cerrar el mes**. Desde ese momento no se puede crear, cambiar ni anular nada con fecha de ese mes. Si falta algo, el programa te avisa, pero te deja cerrarlo. Para reabrirlo hace falta un administrador, que tiene que escribir el motivo.
+
+### Cerrar el año
+
+Entra en Contabilidad, **Cierre**. Verás los pasos en orden, con lo que está hecho y lo que falta.
+
+1. **Repasa el año:** lo que quedó a medias.
+2. **IVA de cada trimestre:** pulsa **Ver el asiento** y después **Crear este asiento**, del primero al cuarto. Se puede ir haciendo durante el año.
+3. **Amortización**, **Existencias** (lo que tenías en el almacén el 31 de diciembre) y **Deudas que vencen pronto**.
+4. **Impuesto de sociedades:** el programa lo calcula. Enséñaselo a tu asesoría antes de presentarlo. En un autónomo, en su lugar sale **Cuenta del titular**.
+5. **Cerrar y abrir:** el año queda cerrado y el siguiente empieza con los mismos saldos.
+
+Cada paso enseña su asiento antes de hacerlo. Si te equivocas, pulsa **Deshacer**. También puedes **Deshacer el cierre** mientras no pulses **Bloquear el ejercicio**.
+
+### Cuentas anuales
+
+Están al final de la pantalla del cierre: balance, pérdidas y ganancias, memoria y propuesta de qué hacer con el resultado.
+
+1. Abre cada apartado de la memoria y escribe lo que falta. Con **Poner el texto de ejemplo** aparece un texto que puedes cambiar: léelo antes, porque lo firmas tú.
+2. Pulsa **Descargar el borrador** para tenerlo en PDF. Lo que falte sale marcado.
+
+Es un borrador para tu asesoría. El programa todavía no lo presenta en el Registro Mercantil.
+
+### Contabilidad simplificada
+
+Solo para autónomos. En Contabilidad, **Libros**, tienes cuatro: ingresos, gastos, bienes de inversión, y provisiones y suplidos. Se rellenan solos con tus facturas y gastos, y suman cada trimestre. Con **Descargar** los guardas para tu asesoría.
+
+- **Tu cuota de autónomos:** apúntala como un gasto y elige «Cuota de autónomos».
+- **Una ayuda o subvención:** en el libro de ingresos, **Anotar otro ingreso**.
+- **Dinero que te adelanta un cliente para pagar algo en su nombre:** en el último libro, **Anotar una provisión**.
+
+Para pasar a la completa, entra en Ajustes, Contabilidad, **Pasar a la completa**. Cuenta desde el 1 de enero y te pide los saldos de ese día, ya rellenados con lo que sabe el programa. Para volver, en el mismo sitio.
 
 ### Saldos iniciales
 

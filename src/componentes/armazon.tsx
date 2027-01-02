@@ -19,7 +19,7 @@ type Props = {
   demostracion: boolean
   empresas: EmpresaMenu[]
   /** Sin empresa abierta no hay menú lateral. */
-  empresa?: EmpresaMenu & { administra: boolean; ejemplo: boolean; ve: Record<'ventas' | 'productos' | 'contabilidad' | 'gastos', boolean>; crea: Record<'ventas' | 'productos' | 'gastos' | 'contabilidad', boolean> }
+  empresa?: EmpresaMenu & { administra: boolean; ejemplo: boolean; /** Contabilidad simplificada: sin asientos ni balances. */ simple: boolean; ve: Record<'ventas' | 'productos' | 'contabilidad' | 'gastos', boolean>; crea: Record<'ventas' | 'productos' | 'gastos' | 'contabilidad', boolean> }
   plegado: boolean
 }
 
@@ -128,7 +128,7 @@ function MenuNuevo({ empresa }: { empresa: NonNullable<Props['empresa']> }) {
 const accionesNuevo = (e: NonNullable<Props['empresa']>) => [
   ...(e.crea.ventas ? [{ href: `/e/${e.id}/ventas/facturas/nueva`, nombre: t('menu.nuevaFactura'), Icono: FileText }, { href: `/e/${e.id}/ventas/facturas/nueva?tipo=tique`, nombre: t('menu.nuevoTique'), Icono: ReceiptText }, { href: `/e/${e.id}/ventas/presupuestos/nuevo`, nombre: t('menu.nuevoPresupuesto'), Icono: ClipboardList }, { href: `/e/${e.id}/ventas/pedidos/nuevo`, nombre: t('menu.nuevoPedido'), Icono: ShoppingCart }, { href: `/e/${e.id}/ventas/albaranes/nuevo`, nombre: t('menu.nuevoAlbaran'), Icono: Truck }, { href: `/e/${e.id}/ventas/contratos/nuevo`, nombre: t('menu.nuevoContrato'), Icono: CalendarSync }, { href: `/e/${e.id}/contactos/nuevo`, nombre: t('menu.nuevoContacto'), Icono: UserRoundPlus }] : []),
   ...(e.crea.gastos ? [{ href: `/e/${e.id}/compras/gastos/nuevo`, nombre: t('menu.nuevoGasto'), Icono: Receipt }, { href: `/e/${e.id}/compras/escaner`, nombre: t('menu.escanear'), Icono: ScanLine }, { href: `/e/${e.id}/compras/gastos/nuevo?tipo=desplazamiento`, nombre: t('menu.nuevoDesplazamiento'), Icono: Car }] : []),
-  ...(e.crea.contabilidad ? [{ href: `/e/${e.id}/contabilidad/asientos/nuevo`, nombre: t('menu.nuevoAsiento'), Icono: BookOpen }, { href: `/e/${e.id}/contabilidad/activos/nuevo`, nombre: t('menu.nuevoActivo'), Icono: Armchair }, { href: `/e/${e.id}/contabilidad/prestamos/nuevo`, nombre: t('menu.nuevoPrestamo'), Icono: Landmark }] : []),
+  ...(e.crea.contabilidad ? [...(e.simple ? [] : [{ href: `/e/${e.id}/contabilidad/asientos/nuevo`, nombre: t('menu.nuevoAsiento'), Icono: BookOpen }]), { href: `/e/${e.id}/contabilidad/activos/nuevo`, nombre: t('menu.nuevoActivo'), Icono: Armchair }, { href: `/e/${e.id}/contabilidad/prestamos/nuevo`, nombre: t('menu.nuevoPrestamo'), Icono: Landmark }] : []),
   ...(e.crea.productos ? [{ href: `/e/${e.id}/productos/nuevo`, nombre: t('menu.nuevoProducto'), Icono: Package }] : []),
 ]
 
@@ -212,7 +212,8 @@ function Buscador({ empresas, empresa, copias }: { empresas: EmpresaMenu[]; empr
       ...(base && empresa.ve.ventas ? [[t('ventas.titulo'), `${base}/ventas/facturas`], ...CLASES_PREVIO.map((x) => [t(`clasesSerie.${x}`), `${base}/ventas/${RUTA_PREVIO[x]}`]), [t('contactos.titulo'), `${base}/contactos`]] : []),
       ...(base && empresa.ve.gastos ? [[t('compras.gastos'), `${base}/compras/gastos`], [t('escaner.titulo'), `${base}/compras/escaner`], [t('devolver.titulo'), `${base}/compras/devolver`], ...(empresa.ve.contabilidad ? [[t('tarjetas.titulo'), `${base}/compras/tarjetas`]] : []), ...(empresa.ve.contabilidad ? [[t('recurrentes.titulo'), `${base}/compras/recurrentes`]] : [])] : []),
       ...(base && empresa.ve.productos ? [[t('productos.titulo'), `${base}/productos`]] : []),
-      ...(base && empresa.ve.contabilidad ? [[`${t('menu.contabilidad')}: ${t('contabilidad.resumen')}`, `${base}/contabilidad/resumen`], [t('contabilidad.diario'), `${base}/contabilidad/asientos`], [t('contabilidad.mayor'), `${base}/contabilidad/mayor`], [t('balances.situacion'), `${base}/contabilidad/balances`], [t('balances.resultado'), `${base}/contabilidad/balances?ver=resultado`], [t('balances.sumas'), `${base}/contabilidad/balances?ver=sumas`], [t('contabilidad.plan'), `${base}/contabilidad/plan`]] : []),
+      ...(base && empresa.ve.contabilidad ? [[`${t('menu.contabilidad')}: ${t('contabilidad.resumen')}`, `${base}/contabilidad/resumen`], [t('contabilidad.libros'), `${base}/contabilidad/libros`], [t('contabilidad.activos'), `${base}/contabilidad/activos`], [t('contabilidad.prestamos'), `${base}/contabilidad/prestamos`]] : []),
+      ...(base && empresa.ve.contabilidad && !empresa.simple ? [[t('contabilidad.diario'), `${base}/contabilidad/asientos`], [t('contabilidad.mayor'), `${base}/contabilidad/mayor`], [t('balances.situacion'), `${base}/contabilidad/balances`], [t('balances.resultado'), `${base}/contabilidad/balances?ver=resultado`], [t('balances.sumas'), `${base}/contabilidad/balances?ver=sumas`], [t('contabilidad.plan'), `${base}/contabilidad/plan`], [t('contabilidad.cierre'), `${base}/contabilidad/cierre`], [t('cierre.verCuentasCorto'), `${base}/contabilidad/cuentas`]] : []),
       ...(base && empresa.administra ? [
         [t('ajustes.empresa'), `${base}/ajustes/empresa`], [`${t('ajustes.titulo')}: ${t('ajustes.facturas')}`, `${base}/ajustes/facturas`], [`${t('ajustes.titulo')}: ${t('ajustes.contabilidad')}`, `${base}/ajustes/contabilidad`], [t('ajustes.usuarios'), `${base}/ajustes/usuarios`], [t('ajustes.historial'), `${base}/ajustes/historial`],
       ] : []),

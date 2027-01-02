@@ -45,6 +45,13 @@ export async function exigirArea(empresaId: string, area: Area, para: 'ver' | 'c
   return { ...s, cambia: puedeTodo(s.rol, area) }
 }
 
+/** Lo que solo tiene la contabilidad completa: asientos, cuentas, balances y cierre. Con la simplificada se llega a los libros. */
+export async function exigirCompleta(empresaId: string, para: 'ver' | 'cambiar' = 'ver') {
+  const s = await exigirArea(empresaId, 'contabilidad', para)
+  if (s.empresa.modo === 'simplificada') redirect(`/e/${empresaId}/contabilidad/libros`)
+  return s
+}
+
 /** Pantallas de gastos: también entra quien solo ve los suyos. `todo` es para pagar y ver los de los demás. */
 export async function exigirGastos(empresaId: string, para: 'ver' | 'cambiar' = 'ver') {
   const s = await exigirEmpresa(empresaId)

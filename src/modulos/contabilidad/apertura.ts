@@ -10,9 +10,12 @@ import type { DatosAsiento } from './esquema'
 import { comprobar, detallar } from './manuales'
 import { crearAsiento, exigirMesAbierto, obtenerAsiento } from './servicio'
 
+/** Lo de antes de pasar de la simplificada a la completa ya está dentro de sus saldos iniciales. */
+const DESDE = sql`s.fecha >= coalesce((select completa_desde from empresas where id = s.empresa_id), '2000-01-01')`
+
 /** Los saldos iniciales en pie, si los hay. Uno deshecho no cuenta. */
-async function vigente(tx: Tx, empresaId: string) {
-  const { rows } = await tx.execute<{ id: string; fecha: string }>(sql`select s.id, s.fecha from asientos s where s.empresa_id = ${empresaId} and s.tipo = 'apertura' and s.anula_id is null and not exists (select 1 from asientos x where x.anula_id = s.id) order by s.fecha limit 1`)
+export async function vigente(tx: Tx, empresaId: string) {
+  const { rows } = await tx.execute<{ id: string; fecha: string }>(sql`select s.id, s.fecha from asientos s where s.empresa_id = ${empresaId} and ${DESDE} and s.tipo = 'apertura' and s.anula_id is null and not exists (select 1 from asientos x where x.anula_id = s.id) order by s.fecha limit 1`)
   return rows[0] ?? null
 }
 
@@ -20,16 +23,17 @@ export async function datosApertura(c: Contexto) {
   const r = await conPermiso(c, 'contabilidad', 'ver', async (tx) => {
     const [e] = await tx.select().from(empresas).where(eq(empresas.id, c.empresaId))
     const oficiales = await tx.select({ codigo: planCuentas.codigo }).from(planCuentas).where(and(eq(planCuentas.plan, e!.plan), sql`length(${planCuentas.codigo}) >= 3`))
-    const { rows: [p] } = await tx.execute<{ fecha: string | null }>(sql`select min(fecha) as fecha from asientos where empresa_id = ${c.empresaId} and tipo <> 'apertura'`)
+    const { rows: [p] } = await tx.execute<{ fecha: string | null }>(sql`select min(s.fecha) as fecha from asientos s where s.empresa_id = ${c.empresaId} and ${DESDE} and s.tipo <> 'apertura'`)
     return { hecha: await vigente(tx, c.empresaId), longitud: e!.longitudCuenta, oficiales: oficiales.map((x) => x.codigo), /** El primer asiento que no es de saldos iniciales. */ primero: p?.fecha ?? null }
   })
   return { ...r, asiento: r.hecha && await obtenerAsiento(c, r.hecha.id) }
 }
 
 /** Saldos con los que se empieza a usar el programa. Las cuentas que no existen se abren con el nombre que traen. */
-export const guardarApertura = (c: Contexto, d: DatosAsiento, nombres: Record<string, string>) => conPermiso(c, 'contabilidad', 'cambiar', async (tx) => {
+export const guardarApertura = (c: Contexto, d: DatosAsiento, nombres: Record<string, string>) => conPermiso(c, 'contabilidad', 'cambiar', (tx) => abrir(tx, c, d, nombres))
+export async function abrir(tx: Tx, c: Contexto, d: DatosAsiento, nombres: Record<string, string>) {
   const [e] = await tx.select().from(empresas).where(eq(empresas.id, c.empresaId)).for('update'), hecha = await vigente(tx, c.empresaId)
-  const { rows: [antes] } = await tx.execute<{ fecha: string | null }>(sql`select min(fecha) as fecha from asientos where empresa_id = ${c.empresaId} and tipo <> 'apertura' and fecha < ${d.fecha}`)
+  const { rows: [antes] } = await tx.execute<{ fecha: string | null }>(sql`select min(s.fecha) as fecha from asientos s where s.empresa_id = ${c.empresaId} and ${DESDE} and s.tipo <> 'apertura' and s.fecha < ${d.fecha}`)
   // Lo de antes de esa fecha ya está dentro de los saldos: contarlo otra vez lo duplicaría
   if (antes?.fecha) throw new NoSePuede(t('saldos.hayAntes', { fecha: verFecha(antes.fecha) }), 'fecha')
   const oficiales = new Set((await tx.select({ codigo: planCuentas.codigo }).from(planCuentas).where(eq(planCuentas.plan, e!.plan))).map((x) => x.codigo))
@@ -52,4 +56,4 @@ export const guardarApertura = (c: Contexto, d: DatosAsiento, nombres: Record<st
   await tx.insert(apuntes).values(d.apuntes.map((x, orden) => ({ ...x, empresaId: c.empresaId, asientoId: hecha.id, orden })))
   await tx.update(asientos).set({ fecha: d.fecha, detalle: detallar(d.apuntes) }).where(eq(asientos.id, hecha.id))
   return hecha.id
-})
+}

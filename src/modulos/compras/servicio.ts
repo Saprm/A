@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or, sql, type SQL }
 import type { Contexto, Tx } from '@/db/conexion'
 import { activos, contactos, cuentas, documentosCompra, empleados, empresas, gastosRecurrentes, lecturasOcr, lineasCompra, pagos, planCuentas, tiposImpuesto, tramos, type TipoAsiento } from '@/db/esquema'
 import { asientoGasto, asientoPago, RAIZ, raizMedio, raizProveedor, subcuenta } from '@/modulos/contabilidad/calculo'
-import { alReves, asegurarCuentas, crearAsiento, cuentaDeEmpleado, cuentaDeProveedor, cuentaGeneral, exigirMesAbierto, nombresDeCuentas, siguiente } from '@/modulos/contabilidad/servicio'
+import { alReves, asegurarCuentas, crearAsiento, cuentaAutonomo, cuentaDeEmpleado, cuentaDeProveedor, cuentaGeneral, exigirMesAbierto, nombresDeCuentas, siguiente } from '@/modulos/contabilidad/servicio'
 import type { DatosContacto } from '@/modulos/contactos/esquema'
 import { D, euros, sumar } from '@/modulos/dinero/calculo'
 import { hoy, sumarMeses } from '@/modulos/dinero/fechas'
@@ -294,6 +294,7 @@ export const buscarCuentasGasto = (c: Contexto, q: string) => conGastos(c, 'camb
   for (const x of await tx.select({ codigo: cuentas.codigo, nombre: cuentas.nombre }).from(cuentas).where(and(eq(cuentas.empresaId, c.empresaId), eq(cuentas.activa, true), sql`left(${cuentas.codigo}, 1) in ('2', '4', '5', '6')`))) {
     if (ADMITIDA.test(x.codigo)) todas.set(x.codigo, { ...todas.get(x.codigo), codigo: x.codigo, nombre: x.nombre, usos: usos.get(x.codigo) ?? 0 })
   }
+  if (e.tipo === 'autonomo') { const codigo = cuentaAutonomo(e); todas.set(codigo, { codigo, nombre: t('libros.cuotaAutonomo'), usos: usos.get(codigo) ?? 0, ...todas.get(codigo), raiz: '642a' }) }
   return buscarCuentas([...todas.values()], q).map(({ codigo, nombre }) => ({ id: codigo, codigo, nombre }))
 })
 

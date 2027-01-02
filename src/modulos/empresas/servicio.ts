@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm'
 import { conEmpresa, conUsuario, type Contexto, type ContextoUsuario } from '@/db/conexion'
 import { empresas, miembros, series } from '@/db/esquema'
-import { SinPermiso } from '@/modulos/permisos/calculo'
+import { NoSePuede, SinPermiso } from '@/modulos/permisos/calculo'
+import { t } from '@/textos'
 import type { DatosEmpresa } from './esquema'
 
 /** Las rectificativas y las simplificadas llevan series aparte (RD 1619/2012). */
@@ -12,7 +13,7 @@ const SERIES = [
 ] as const
 
 /** Crea la empresa y deja a quien la crea como administrador. */
-export async function crearEmpresa(c: ContextoUsuario, datos: DatosEmpresa, extra: { plan?: 'pymes' | 'normal'; esEjemplo?: boolean } = {}): Promise<string> {
+export async function crearEmpresa(c: ContextoUsuario, datos: DatosEmpresa, extra: { plan?: 'pymes' | 'normal'; modo?: 'completa' | 'simplificada'; esEjemplo?: boolean } = {}): Promise<string> {
   const id = randomUUID()
   await conEmpresa({ ...c, empresaId: id }, async (tx) => {
     await tx.insert(empresas).values({ id, ...datos, ...extra })
@@ -22,10 +23,10 @@ export async function crearEmpresa(c: ContextoUsuario, datos: DatosEmpresa, extr
   return id
 }
 
-export type EmpresaLista = { id: string; razonSocial: string; nombreComercial: string | null; nif: string | null; esEjemplo: boolean; rol: string }
+export type EmpresaLista = { id: string; razonSocial: string; nombreComercial: string | null; nif: string | null; esEjemplo: boolean; tipo: string; rol: string }
 
 const deLaPersona = (c: ContextoUsuario, enPapelera: boolean) => conUsuario(c, (tx) =>
-  tx.select({ id: empresas.id, razonSocial: empresas.razonSocial, nombreComercial: empresas.nombreComercial, nif: empresas.nif, esEjemplo: empresas.esEjemplo, rol: miembros.rol, eliminadoEn: empresas.eliminadoEn })
+  tx.select({ id: empresas.id, razonSocial: empresas.razonSocial, nombreComercial: empresas.nombreComercial, nif: empresas.nif, esEjemplo: empresas.esEjemplo, tipo: empresas.tipo, rol: miembros.rol, eliminadoEn: empresas.eliminadoEn })
     .from(empresas)
     .innerJoin(miembros, and(eq(miembros.empresaId, empresas.id), eq(miembros.usuarioId, c.usuarioId)))
     .where(enPapelera ? isNotNull(empresas.eliminadoEn) : isNull(empresas.eliminadoEn))
@@ -57,7 +58,11 @@ async function cambiar(c: Contexto, valores: Partial<typeof empresas.$inferInser
   })
 }
 
-export const editarEmpresa = (c: Contexto, datos: DatosEmpresa) => cambiar(c, datos)
+export async function editarEmpresa(c: Contexto, datos: DatosEmpresa) {
+  // Una sociedad no puede llevar la simplificada: antes hay que pasar a la completa, con sus saldos
+  if (datos.tipo !== 'autonomo' && (await obtenerEmpresa(c))?.modo === 'simplificada') throw new NoSePuede(t('modo.antesCompleta'), 'tipo')
+  await cambiar(c, datos)
+}
 export const enviarAPapelera = (c: Contexto) => cambiar(c, { eliminadoEn: new Date() })
 export const recuperarEmpresa = (c: Contexto) => cambiar(c, { eliminadoEn: null })
 

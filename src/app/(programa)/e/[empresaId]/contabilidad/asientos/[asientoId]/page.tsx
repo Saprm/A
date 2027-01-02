@@ -4,7 +4,7 @@ import { Titulo } from '@/componentes/pagina'
 import { cuentasParaElegir } from '@/modulos/contabilidad/manuales'
 import { explicaciones, obtenerAsiento } from '@/modulos/contabilidad/servicio'
 import { aEuros, paraEditar } from '@/modulos/dinero/calculo'
-import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
+import { exigirCompleta, exigirId } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
 import { EditorAsiento } from '../editor'
 
@@ -13,7 +13,7 @@ export const metadata = { title: t('contabilidad.diario') }
 /** Uno escrito a mano se cambia aquí. Los demás, y los que ya no se pueden tocar, solo se ven. */
 export default async function PaginaAsiento({ params }: { params: Promise<{ empresaId: string; asientoId: string }> }) {
   const { empresaId, asientoId } = await params
-  const { contexto, cambia } = await exigirArea(empresaId, 'contabilidad')
+  const { contexto, cambia } = await exigirCompleta(empresaId)
   const a = await obtenerAsiento(contexto, exigirId(asientoId))
   if (!a) notFound()
   const titulo = t('contabilidad.asiento', { n: a.numero }), cifra = (x: bigint) => (x ? paraEditar(aEuros(x), 2) : '')

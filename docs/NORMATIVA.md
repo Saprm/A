@@ -43,6 +43,14 @@
 | Amortización según la vida útil y el valor residual, y cambios de estimación hacia delante (pymes, normas de inmovilizado material y de cambios de criterio) | `modulos/activos` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
 | Cuentas 280, 281, 282, 670, 671, 672, 680, 681, 682, 770, 771 y 772 (quinta parte) | `modulos/activos/calculo.ts` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
 | Cuentas 170, 520, 626 y 662, y gastos de la operación a resultados (pymes, norma de pasivos financieros, 2.1.1) | `modulos/prestamos` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
+| Impuesto de sociedades: tipos general, de microempresas por tramos, de reducida dimensión y de nueva creación, año a año (arts. 29.1 y 101 y disposición transitoria 44.ª), y límite del 70 % o un millón al compensar pérdidas (art. 26) | `modulos/contabilidad/cierre-calculo.ts` | [Ley 27/2014, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328) | 02/01/2027 |
+| Cuentas anuales: plazo de tres meses, firma, balance abreviado, aplicación del resultado, reserva legal del 10 % hasta el 20 % del capital (arts. 253, 257, 258, 272, 273, 274 y 279) | `modulos/contabilidad/memoria.ts` | [Ley de Sociedades de Capital, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2010-10544) | 02/01/2027 |
+| Libros obligatorios, conservación e inventario (arts. 25, 28 y 30) | `modulos/contabilidad/cierre.ts` | [Código de Comercio, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1885-6627) | 02/01/2027 |
+| Cuentas 102, 120, 121, 129, 473, 4700, 4709, 4750, 4752, 550, 610 a 612 y 6300, y los diez apartados de la memoria de pymes | `cierre-calculo.ts`, `memoria.ts` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
+| Todas las sociedades mercantiles ponen en la memoria su periodo medio de pago a proveedores (disposición adicional 3.ª) | `modulos/contabilidad/cuentas-anuales.ts` | [Ley 15/2010, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2010-10708) | 02/01/2027 |
+| Cómo se calcula ese periodo en una pyme y cómo se presenta (arts. 5.5 y 6.3) | `modulos/contabilidad/cuentas-anuales.ts` | [Resolución del ICAC de 29/01/2016, BOE](https://www.boe.es/buscar/doc.php?id=BOE-A-2016-1112) | 02/01/2027 |
+| Qué llevan los libros de ingresos, gastos, bienes de inversión y provisiones y suplidos, y sus totales por trimestre y año (arts. 2, 3, 4, 6 y 9.1) | `modulos/libros` | [Orden HAC/773/2019, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2019-10487) | 02/01/2027 |
+| Conceptos de ingreso y gasto de la actividad: los del modelo 100 de 2025, apartado D1 | `modulos/libros/calculo.ts` | [Orden HAC/277/2026, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2026-7041) | 02/01/2027 |
 
 ## Sin fuente oficial
 
@@ -57,6 +65,8 @@
 - **Suplidos en Verifactu.** Ahora quedan fuera del importe total del registro. Falta comprobarlo en la documentación de la Agencia Tributaria. No se envía nada hasta la fase 12.
 
 - **Códigos de impuesto de Facturae.** No se ha podido abrir la tabla oficial que dice qué es cada código. El lector no depende de ella: mira el porcentaje, la base y la cuota, y comprueba que suman el total. Lo que no reconoce lo marca.
+
+- **Retenciones de un autónomo al cerrar el año (473) y cuenta de su cuota de autónomos.** No se ha encontrado una regla oficial. La 473 no se toca y la cuota va a una subcuenta de la 642. El concepto del libro sí es el oficial.
 
 ## Erratas del BOE en el cuadro de cuentas
 
@@ -75,3 +85,5 @@ Los límites de dietas y kilometraje, cada año: el programa usa los mismos para
 IVA y retenciones de 2027, antes de emitir facturas con fecha de 2027: los tipos guardados se consultaron para 2026.
 
 Verifactu y factura electrónica, al empezar las fases 1, 2, 5 y 12 (apartado 8 de la especificación).
+
+Tipos del impuesto de sociedades y conceptos de los libros, cada año: los conceptos son los del modelo de la renta de 2025, y el de 2026 se publicará en primavera de 2027.

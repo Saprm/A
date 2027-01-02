@@ -5,7 +5,7 @@ import type { Accion } from '@/componentes/formulario'
 import { esquemaEmpresa } from '@/modulos/empresas/esquema'
 import { crearEmpresa, editarEmpresa, enviarAPapelera, recuperarEmpresa } from '@/modulos/empresas/servicio'
 import { controlDudoso } from '@/modulos/empresas/dudoso'
-import { borrarEjemplo, crearEjemplo } from '@/modulos/ejemplo/servicio'
+import { borrarEjemplo, crearEjemplo, crearEjemploAutonomo } from '@/modulos/ejemplo/servicio'
 import { procesar } from '@/modulos/sesion/acciones'
 import { contextoUsuario, exigirAjustes } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
@@ -16,7 +16,7 @@ export const crear: Accion = async (_, datos) => {
   const r = await procesar(esquemaEmpresa, datos, async (v) => {
     const aviso = controlDudoso(v, datos)
     if (aviso) return aviso
-    id = await crearEmpresa(c, v, { plan: datos.get('plan') === 'normal' ? 'normal' : 'pymes' })
+    id = await crearEmpresa(c, v, { plan: datos.get('plan') === 'normal' ? 'normal' : 'pymes', modo: v.tipo === 'autonomo' && datos.get('modo') !== 'completa' ? 'simplificada' : 'completa' })
     return { ok: true }
   })
   if (r.ok) redirect(`/e/${id}/inicio`)
@@ -47,8 +47,8 @@ export async function recuperar(empresaId: string) {
   revalidatePath('/', 'layout')
 }
 
-export async function crearDeEjemplo() {
-  const id = await crearEjemplo(await contextoUsuario())
+export async function crearDeEjemplo(cual: 'sociedad' | 'autonomo') {
+  const id = await (cual === 'autonomo' ? crearEjemploAutonomo : crearEjemplo)(await contextoUsuario())
   revalidatePath('/', 'layout')
   redirect(`/e/${id}/inicio`)
 }

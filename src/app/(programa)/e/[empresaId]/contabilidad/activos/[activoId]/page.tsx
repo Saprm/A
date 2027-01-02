@@ -23,7 +23,7 @@ export const metadata = { title: t('activos.titulo') }
 const cifra = (x: bigint) => (x ? paraEditar(aEuros(x), 2) : '')
 
 export default async function PaginaActivo({ params, searchParams }: { params: Promise<{ empresaId: string; activoId: string }>; searchParams: Promise<Parametros> }) {
-  const { empresaId, activoId } = await params, { cambiar } = await searchParams, { contexto, cambia, empresa } = await exigirArea(empresaId, 'contabilidad'), a = await obtenerActivo(contexto, exigirId(activoId))
+  const { empresaId, activoId } = await params, { cambiar } = await searchParams, { contexto, cambia, empresa } = await exigirArea(empresaId, 'contabilidad'), simple = empresa.modo === 'simplificada', a = await obtenerActivo(contexto, exigirId(activoId))
   if (!a) notFound()
   const base = `/e/${empresaId}`, pct = new D(a.porcentaje), anios = pct.isZero() ? null : new D(100).div(pct).toDecimalPlaces(4)
   if (cambiar && cambia && !a.bajaFecha) return (
@@ -42,7 +42,7 @@ export default async function PaginaActivo({ params, searchParams }: { params: P
         {a.tramos.length > 0 && <Apuntar empresaId={empresaId} id={a.id} hasta={ultimoMesAcabado(dia)} lineas={a.tramos.map((x) => [fecha(x.fecha), euros(x.importe)])} />}
       </>)}</Titulo>
       {a.bajaFecha && <Aviso tono="correcto">{a.bajaMotivo === 'venta' ? t('activos.vendidoEl', { fecha: fecha(a.bajaFecha), importe: euros(a.bajaPrecio ?? 0n) }) : t('activos.bajaEl', { fecha: fecha(a.bajaFecha) })} {t(ganado > 0n ? 'activos.ganado' : ganado < 0n ? 'activos.perdido' : 'activos.niUno', { importe: euros(ganado < 0n ? -ganado : ganado) })}</Aviso>}
-      <ConAsiento asiento={asientos.length > 0 && <VerMas texto={t('activos.verAsientos', { n: asientos.length })} cuantas={4} filas={asientos.map((x) => <AsientoTabla key={x.id} a={x} empresaId={empresaId} porque={porques.get(x.id)!} cambia={cambia} />)} />} principal={<>
+      <ConAsiento asiento={!simple && asientos.length > 0 && <VerMas texto={t('activos.verAsientos', { n: asientos.length })} cuantas={4} filas={asientos.map((x) => <AsientoTabla key={x.id} a={x} empresaId={empresaId} porque={porques.get(x.id)!} cambia={cambia} />)} />} principal={<>
         {!a.bajaFecha && <section className="grid grid-cols-2 gap-4 rounded-panel bg-principal p-5 text-sobre-principal"><div><h2>{t('activos.queda')}</h2><p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{euros(a.valor - a.amortizado)}</p></div><div className="text-right"><p>{t('activos.amortizado')}</p><p className="mt-1 text-lg font-medium tabular-nums">{euros(a.amortizado)}</p></div>
           {falta > 0n && <p className="col-span-2 text-sm">{t('activos.pendienteTexto', { fecha: fecha(ultimoMesAcabado(dia)), importe: euros(falta) })}</p>}</section>}
         {cuadro.length > 0 ? <Panel><h2 className="mb-2 text-lg font-semibold">{t('activos.cuadro')}</h2>
@@ -54,7 +54,7 @@ export default async function PaginaActivo({ params, searchParams }: { params: P
       </>}>
         <Panel><h2 className="mb-3 text-lg font-semibold">{t('activos.datos')}</h2><dl className="grid grid-cols-2 gap-4">
           <Dato nombre={t('activos.compro')}>{euros(a.valor)}</Dato><Dato nombre={t('activos.fechaCompra')}>{fecha(a.fechaCompra)}</Dato>{!pct.isZero() && <><Dato nombre={t('activos.inicio')}>{fecha(a.inicio)}</Dato><Dato nombre={t('activos.vida')}>{anios?.isInteger() ? `${anios} ${t('activos.anios')}` : t('activos.pct', { pct: numero(pct) })}</Dato></>}{a.residual > 0n && <Dato nombre={t('activos.residual')}>{euros(a.residual)}</Dato>}
-          <Dato nombre={t('activos.cuenta')}><Link href={`${base}/contabilidad/mayor?cuenta=${a.cuenta}`} className="rounded font-medium text-principal hover:underline">{a.cuenta}</Link></Dato>{a.compra && <Dato nombre={t('activos.compra')}><Link href={`${base}/compras/gastos/${a.compra.id}`} className="rounded font-medium text-principal hover:underline">{a.compra.codigo}</Link></Dato>}{a.factura && <Dato nombre={t('activos.factura')}><Link href={`${base}/ventas/facturas/${a.factura.id}`} className="rounded font-medium text-principal hover:underline">{a.factura.codigo}</Link></Dato>}
+          {!simple && <Dato nombre={t('activos.cuenta')}><Link href={`${base}/contabilidad/mayor?cuenta=${a.cuenta}`} className="rounded font-medium text-principal hover:underline">{a.cuenta}</Link></Dato>}{a.compra && <Dato nombre={t('activos.compra')}><Link href={`${base}/compras/gastos/${a.compra.id}`} className="rounded font-medium text-principal hover:underline">{a.compra.codigo}</Link></Dato>}{a.factura && <Dato nombre={t('activos.factura')}><Link href={`${base}/ventas/facturas/${a.factura.id}`} className="rounded font-medium text-principal hover:underline">{a.factura.codigo}</Link></Dato>}
         </dl>{a.notas && <p className="mt-4 break-words whitespace-pre-line text-suave">{a.notas}</p>}</Panel>
         {cambia && !a.bajaFecha && <div className="flex flex-wrap gap-2.5">{a.conAsientos && <Deshacer empresaId={empresaId} id={a.id} />}{!a.conAsientos && <Eliminar empresaId={empresaId} id={a.id} />}</div>}
       </ConAsiento>

@@ -17,7 +17,7 @@ import { t } from '@/textos'
 /** Búsquedas de los campos que proponen opciones y del buscador general. Cada rol encuentra solo lo que puede ver. */
 export async function GET(peticion: Request, { params }: { params: Promise<{ empresaId: string }> }) {
   const { empresaId } = await params
-  const { contexto: c, rol } = await exigirEmpresa(empresaId)
+  const { contexto: c, rol, empresa } = await exigirEmpresa(empresaId)
   const p = new URL(peticion.url).searchParams
   const q = (p.get('q') ?? '').slice(0, 100), que = p.get('que')
   const ventas = puedeVer(rol, 'ventas'), productos = puedeVer(rol, 'productos')
@@ -39,7 +39,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ emp
   if (!q.trim()) return Response.json([])
   const base = `/e/${empresaId}`
   const [f, d, k, a, u, g] = await Promise.all([
-    ventas ? listarFacturas(c, { q }, 5) : null, ventas ? listarPrevios(c, { q }, 5) : null, ventas ? listarContactos(c, { q }, 5) : null, productos ? listarProductos(c, { q }, 5) : null, puedeVer(rol, 'contabilidad') ? listarCuentas(c, { q }) : null, puedeGastos(rol, 'ver') ? listarGastos(c, { q }, 5) : null,
+    ventas ? listarFacturas(c, { q }, 5) : null, ventas ? listarPrevios(c, { q }, 5) : null, ventas ? listarContactos(c, { q }, 5) : null, productos ? listarProductos(c, { q }, 5) : null, puedeVer(rol, 'contabilidad') && empresa.modo === 'completa' ? listarCuentas(c, { q }) : null, puedeGastos(rol, 'ver') ? listarGastos(c, { q }, 5) : null,
   ])
   return Response.json([
     ...(f?.filas ?? []).map((x) => ({ nombre: `${x.codigo ?? t('ventas.sinNumero')} · ${x.cliente ?? t('ventas.sinCliente')}`, href: `${base}/ventas/facturas/${x.id}`, grupo: t('buscador.facturas') })),

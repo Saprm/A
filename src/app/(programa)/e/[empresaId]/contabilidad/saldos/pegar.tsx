@@ -8,7 +8,7 @@ import type { ApuntePlantilla, CuentaOpcion } from '@/modulos/contabilidad/tipos
 import { aEuros, euros, paraEditar, sumar } from '@/modulos/dinero/calculo'
 import { t } from '@/textos'
 import { EditorAsiento } from '../asientos/editor'
-import { guardar } from './acciones'
+import { guardar, guardarYPasar } from './acciones'
 
 const cifra = (x: bigint) => (x ? paraEditar(aEuros(x), 2) : '')
 /** Los programas antiguos guardan los CSV en otra codificación: sin esto las tildes salen mal. */
@@ -17,7 +17,7 @@ async function leerArchivo(a: File) {
   try { return new TextDecoder('utf-8', { fatal: true }).decode(datos) } catch { return new TextDecoder('windows-1252').decode(datos) }
 }
 
-export function Saldos({ empresaId, hecha, fecha, apuntes, cuentas, longitud, oficiales }: { empresaId: string; hecha: string | null; fecha: string; apuntes: ApuntePlantilla[]; cuentas: CuentaOpcion[]; longitud: number; oficiales: string[] }) {
+export function Saldos({ pasar, empresaId, hecha, fecha, apuntes, cuentas, longitud, oficiales }: { /** Además, deja atrás la contabilidad simplificada. */ pasar?: boolean; empresaId: string; hecha: string | null; fecha: string; apuntes: ApuntePlantilla[]; cuentas: CuentaOpcion[]; longitud: number; oficiales: string[] }) {
   const [abierto, setAbierto] = useState(false), [texto, setTexto] = useState(''), [puesto, setPuesto] = useState<{ vez: number; apuntes: ApuntePlantilla[]; nuevas: CuentaOpcion[] }>({ vez: 0, apuntes, nuevas: [] })
   const conocidas = useMemo(() => new Set(cuentas.map((x) => x.codigo)), [cuentas]), suyas = useMemo(() => new Set(oficiales), [oficiales])
   const r = useMemo(() => leerSaldos(texto, longitud, suyas), [texto, longitud, suyas]), debe = sumar(r.filas.map((x) => x.debe)), haber = sumar(r.filas.map((x) => x.haber)), dif = debe - haber, nuevas = r.filas.filter((x) => !conocidas.has(x.cuenta))
@@ -37,7 +37,7 @@ export function Saldos({ empresaId, hecha, fecha, apuntes, cuentas, longitud, of
           {r.malas.length > 0 && <div className="rounded-xl bg-aviso-fondo p-3 text-sm"><p className="font-medium text-aviso">{t('saldos.malas')}</p><ul className="mt-1 max-h-28 overflow-y-auto">{r.malas.slice(0, 30).map((x, i) => <li key={i} className="break-words">{x}</li>)}</ul></div>}</div>
         <div className="mt-5 flex flex-wrap justify-end gap-3"><Boton onClick={() => setAbierto(false)}>{t('comun.cancelar')}</Boton><Boton tono="principal" disabled={!r.filas.length} onClick={usar}>{t('saldos.usar')}</Boton></div>
       </Dialogo><p className="min-w-0 flex-1 basis-60 text-sm text-suave">{t('saldos.pista')}</p></div>
-      <EditorAsiento key={puesto.vez} empresaId={empresaId} id={hecha} cuentas={[...cuentas, ...puesto.nuevas]} plantillas={[]} inicial={{ fecha, concepto: t('saldos.concepto'), apuntes: puesto.apuntes }} saldos={guardar.bind(null, empresaId, Object.fromEntries(puesto.nuevas.map((x) => [x.codigo, x.nombre])))} />
+      <EditorAsiento key={puesto.vez} empresaId={empresaId} id={hecha} cuentas={[...cuentas, ...puesto.nuevas]} plantillas={[]} inicial={{ fecha, concepto: t('saldos.concepto'), apuntes: puesto.apuntes }} saldos={(pasar ? guardarYPasar : guardar).bind(null, empresaId, Object.fromEntries(puesto.nuevas.map((x) => [x.codigo, x.nombre])))} />
     </>
   )
 }

@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm
 import type { Contexto, Tx } from '@/db/conexion'
 import { asientos, cuentas, cuotas, empresas, prestamos } from '@/db/esquema'
 import { apunte, RAIZ } from '@/modulos/contabilidad/calculo'
-import { abrirSubcuenta, alReves, crearAsiento, cuentaGeneral } from '@/modulos/contabilidad/servicio'
+import { abrirSubcuenta, alReves, crearAsiento, cuentaGeneral, SIN_CIERRE } from '@/modulos/contabilidad/servicio'
 import { euros, sumar } from '@/modulos/dinero/calculo'
 import { fecha as verFecha, hoy } from '@/modulos/dinero/fechas'
 import { NoSePuede } from '@/modulos/permisos/calculo'
@@ -21,7 +21,7 @@ const empresaDe = async (tx: Tx, c: Contexto) => (await tx.select().from(empresa
 async function saldos(tx: Tx, empresaId: string, codigos: string[], hasta?: string) {
   if (!codigos.length) return new Map<string, bigint>()
   const { rows } = await tx.execute<{ cuenta: string; saldo: string }>(sql`select a.cuenta, sum(a.haber - a.debe) as saldo from apuntes a join asientos s on s.id = a.asiento_id
-    where a.empresa_id = ${empresaId} and a.cuenta = any(${`{${codigos.join(',')}}`}::text[]) ${hasta ? sql`and s.fecha <= ${hasta}` : sql``} group by a.cuenta`)
+    where a.empresa_id = ${empresaId} and a.cuenta = any(${`{${codigos.join(',')}}`}::text[]) and ${SIN_CIERRE} ${hasta ? sql`and s.fecha <= ${hasta}` : sql``} group by a.cuenta`)
   return new Map(rows.map((r) => [r.cuenta, BigInt(r.saldo)]))
 }
 

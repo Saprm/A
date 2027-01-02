@@ -6,6 +6,7 @@ import { marca } from '@/config/marca'
 import { euros, importe, numero } from '@/modulos/dinero/calculo'
 import { fecha } from '@/modulos/dinero/fechas'
 import { ibanEnGrupos } from '@/modulos/iban'
+import { A4, ANCHO, dibujable, fuente, GRIS, LINEA, MARGEN, PIE, TINTA } from '@/modulos/pdf'
 import { esUE, PAISES } from '@/modulos/paises'
 import { t } from '@/textos'
 import { textoLimite } from '@/modulos/previos/tipos'
@@ -15,17 +16,6 @@ import type { Factura } from './servicio'
 import { descuentosDe } from './textos'
 import type { Fiscal, GrupoIva } from './tipos'
 
-const A4 = { ancho: 595.28, alto: 841.89 }
-const MARGEN = 46
-const ANCHO = A4.ancho - MARGEN * 2
-const PIE = 58
-const GRIS = '#56635f', TINTA = '#16201f', LINEA = '#dde3e2'
-
-const fuente = (peso: 400 | 600) => path.join(/* turbopackIgnore: true */ process.cwd(), 'node_modules/@fontsource/inter/files', `inter-latin-${peso}-normal.woff`)
-
-const SIN_DIBUJO = /[^\n\u0020-\u00ff\u0131\u0152\u0153\u2010-\u2026\u20ac\u2122\u2212]/g
-/** La letra del PDF cubre Europa occidental. Lo que no puede dibujar se escribe con su letra más parecida. */
-const dibujable = (s: string) => s.replace(SIN_DIBUJO, (l) => ({ ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', '\t': ' ', '\r': '' })[l] ?? l.normalize('NFD').replace(/\p{M}/gu, '').replace(SIN_DIBUJO, '?'))
 const domicilio = (f: Fiscal) => [f.direccion, [f.codigoPostal, f.municipio].filter(Boolean).join(' '), f.provincia !== f.municipio ? f.provincia : null, f.pais && f.pais !== 'ES' ? PAISES[f.pais] : null].filter(Boolean) as string[]
 
 type Dibujable = Pick<Factura, 'codigo' | 'emisor' | 'cliente' | 'fecha' | 'desglose' | 'preciosConIva' | 'cuotaRetencion' | 'retencionPct' | 'total' | 'notas' | 'formaPago' | 'descuento' | 'tipoDescuento' | 'base' | 'cuotaIva' | 'suplidos'> & { lineas: Omit<Factura['lineas'][number], 'reparto'>[] }

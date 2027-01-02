@@ -1,4 +1,5 @@
 import { CircleQuestionMark, Copy, Pencil } from 'lucide-react'
+import { ASIENTOS_CIERRE } from '@/db/esquema'
 import Link from './enlace'
 import type { Porque } from '@/modulos/contabilidad/porque'
 import type { AsientoLista } from '@/modulos/contabilidad/servicio'
@@ -13,7 +14,7 @@ import { Boton, Panel, Pildora } from './ui'
 /** Un asiento con sus apuntes y su explicación. */
 export function AsientoTabla({ a, empresaId, porque, conDocumento, cambia }: { a: AsientoLista; empresaId: string; porque: Porque; conDocumento?: boolean; /** La persona puede cambiar la contabilidad. */ cambia?: boolean }) {
   const col = 'py-1.5 pl-3 text-right whitespace-nowrap'
-  const nombre = t('contabilidad.asiento', { n: a.numero }), mano = a.tipo === 'manual', apertura = a.tipo === 'apertura', toca = cambia && !a.cerrado, vivo = mano && !a.anula && !a.anulado
+  const nombre = t('contabilidad.asiento', { n: a.numero }), mano = a.tipo === 'manual', apertura = a.tipo === 'apertura', cierre = (ASIENTOS_CIERRE as readonly string[]).includes(a.tipo), toca = cambia && !a.cerrado, vivo = mano && !a.anula && !a.anulado
   const origen = ([[a.activoId, `contabilidad/activos/${a.activoId}`, 'contabilidad.verActivo'], [a.prestamoId, `contabilidad/prestamos/${a.prestamoId}`, 'contabilidad.verPrestamo'], [a.reembolsoId, 'compras/devolver', 'contabilidad.verReembolso'], [a.compraId, `compras/gastos/${a.compraId}`, 'contabilidad.verGasto'], [a.documentoId, `ventas/facturas/${a.documentoId}`, 'contabilidad.verFactura']] as const).find(([id]) => id)?.slice(1) as [string, Parameters<typeof t>[0]] | undefined
   const accion = 'inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-principal pulsable hover:bg-tinte'
   return (
@@ -22,6 +23,8 @@ export function AsientoTabla({ a, empresaId, porque, conDocumento, cambia }: { a
         <h3 className="font-semibold">{nombre}</h3><span className="text-suave tabular-nums">{fecha(a.fecha)}</span><span className="min-w-0 flex-1 basis-40 break-words">{a.concepto}</span>
         {mano && <Pildora tono="neutro">{t(a.anulado ? 'contabilidad.deshecho' : 'contabilidad.aMano')}</Pildora>}
         {apertura && <Pildora tono="neutro">{t(a.anulado ? 'contabilidad.deshecho' : 'contabilidad.esApertura')}</Pildora>}
+        {cierre && <Pildora tono="neutro">{t(a.anulado ? 'contabilidad.deshecho' : 'contabilidad.esCierre')}</Pildora>}
+        {conDocumento && cierre && a.tipo !== 'cambio_modo' && <Link href={`/e/${empresaId}/contabilidad/cierre?anio=${a.tipo === 'reapertura' ? a.ejercicio - 1 : a.ejercicio}`} className="rounded px-1 font-medium text-principal hover:underline">{t('contabilidad.verCierre')}</Link>}
         {conDocumento && origen && <Link href={`/e/${empresaId}/${origen[0]}`} className="rounded px-1 font-medium text-principal hover:underline">{t(origen[1])}</Link>}
         <Dialogo titulo={t('asientos.titulo')} disparador={<Boton aria-label={`${t('contabilidad.porque')} ${nombre}`} className="px-4"><CircleQuestionMark size={16} aria-hidden />{t('contabilidad.porque')}</Boton>}>
           <Explicacion corto={<p>{porque.que}</p>}>

@@ -11,6 +11,7 @@ import { esFecha, fecha, finMes } from '@/modulos/dinero/fechas'
 import { puedeTodo } from '@/modulos/permisos/calculo'
 import { exigirArea } from '@/modulos/sesion/servicio'
 import { fechaHora, nombreMes, t } from '@/textos'
+import { tareasDe } from '../tareas'
 import { CerrarMes, ReabrirMes } from './controles'
 
 export const metadata = { title: `${t('menu.contabilidad')}: ${t('contabilidad.resumen')}` }
@@ -19,30 +20,20 @@ const VISIBLES = 6, abs = (x: bigint) => (x < 0n ? -x : x), mayuscula = (s: stri
 
 export default async function Resumen({ params, searchParams }: { params: Promise<{ empresaId: string }>; searchParams: Promise<Parametros> }) {
   const { empresaId } = await params, { mes } = await searchParams
-  const { contexto, cambia, rol } = await exigirArea(empresaId, 'contabilidad')
+  const { contexto, empresa, cambia, rol } = await exigirArea(empresaId, 'contabilidad')
   const r = await resumenMes(contexto, mes && esFecha(`${mes}-01`) ? `${mes}-01` : undefined)
   const base = `/e/${empresaId}`, anio = Number(r.mes.slice(0, 4)), nombre = nombreMes(r.mes), suelto = nombre.split(' ')[0]!, resultado = r.ingresos - r.gastos, v = r.revision
-  const entre = `desde=${r.mes}&hasta=${finMes(r.mes)}`, hastaFin = `hasta=${finMes(r.mes)}`
+  const hastaFin = `hasta=${finMes(r.mes)}`
   // Lo que falta primero, y lo comprobado detrás
-  const tareas = ([
-    [v.gastos, t(v.gastos === 1 ? 'meses.unGasto' : 'meses.gastos', { n: v.gastos }), `${base}/compras/gastos?situacion=borrador&${entre}`],
-    [v.ventas, t(v.ventas === 1 ? 'meses.unaFactura' : 'meses.facturas', { n: v.ventas }), `${base}/ventas/facturas?situacion=borrador&${entre}`],
-    [v.sinDocumento, t(v.sinDocumento === 1 ? 'meses.unSinDocumento' : 'meses.sinDocumento', { n: v.sinDocumento }), `${base}/compras/gastos?${entre}`],
-    ...v.raras.map((x) => [1, t('meses.rara', { cuenta: `${x.codigo} ${x.nombre}`, saldo: euros(x.saldo) }), `${base}/contabilidad/mayor?cuenta=${x.codigo}`] as const),
-    [v.pendientes ? 1 : 0, t('meses.pendientes', { importe: euros(abs(v.pendientes)) }), `${base}/contabilidad/mayor?cuenta=555`],
-    [v.sinFicha, t(v.sinFicha === 1 ? 'meses.unaSinFicha' : 'meses.sinFicha', { n: v.sinFicha }), `${base}/contabilidad/activos`],
-    [v.activos, t(v.activos === 1 ? 'meses.unSinAmortizar' : 'meses.sinAmortizar', { n: v.activos }), `${base}/contabilidad/activos`],
-    [v.cuotas, t(v.cuotas === 1 ? 'meses.unaCuota' : 'meses.cuotas', { n: v.cuotas }), `${base}/contabilidad/prestamos`],
-    [v.ivaVentas ? 1 : 0, t('meses.ivaVentas', { importe: euros(abs(v.ivaVentas)) }), `${base}/contabilidad/mayor?cuenta=477&${entre}`],
-    [v.ivaCompras ? 1 : 0, t('meses.ivaCompras', { importe: euros(abs(v.ivaCompras)) }), `${base}/contabilidad/mayor?cuenta=472&${entre}`],
-  ] as [number, string, string][]).filter(([n]) => n)
-  const bien = ([[!v.gastos && !v.ventas, 'meses.sinBorradores'], [!v.raras.length, 'meses.sinRaras'], [!v.ivaVentas && !v.ivaCompras, 'meses.ivaBien']] as const).flatMap(([si, x]) => (si ? [x] : []))
+  const simple = empresa.modo === 'simplificada', tareas = tareasDe(v, base, r.mes, finMes(r.mes), simple)
+  const libro = (ver: string) => `${base}/contabilidad/libros?ver=${ver}&anio=${anio}`
+  const bien = ([[!v.gastos && !v.ventas, 'meses.sinBorradores'], [!simple && !v.raras.length, 'meses.sinRaras'], [!simple && !v.ivaVentas && !v.ivaCompras, 'meses.ivaBien']] as const).flatMap(([si, x]) => (si ? [x] : []))
   const mayorGasto = r.enQue.reduce((m, x) => (x.importe > m ? x.importe : m), 1n), otros = r.enQue.slice(VISIBLES).reduce((s, x) => s + x.importe, 0n)
   const barras = [...r.enQue.slice(0, VISIBLES), ...(otros ? [{ raiz: '', nombre: t('meses.otrosGastos'), importe: otros }] : [])]
   return (
     <>
       <Titulo titulo={mayuscula(nombre)} texto={r.cerrado ? t('meses.cerradoPor', { nombre: r.cerrado.por, fecha: fechaHora(r.cerrado.en) }) : t('meses.texto')} ayuda={t('meses.ayuda')}>
-        {r.cerrado ? puedeTodo(rol, 'ajustes') && <ReabrirMes empresaId={empresaId} mes={r.mes} nombre={nombre} /> : cambia && r.terminado && <CerrarMes empresaId={empresaId} mes={r.mes} nombre={nombre} faltan={tareas.map(([, x]) => x)} />}
+        {r.cerrado ? puedeTodo(rol, 'ajustes') && <ReabrirMes empresaId={empresaId} mes={r.mes} nombre={nombre} /> : cambia && r.terminado && <CerrarMes empresaId={empresaId} mes={r.mes} nombre={nombre} faltan={tareas.map((x) => x.texto)} />}
       </Titulo>
       <nav aria-label={t('meses.elegir')} className="flex items-center gap-1">
         <Ano href={`?mes=${anio - 1}-12`} nombre={String(anio - 1)}><ChevronLeft size={16} aria-hidden /></Ano>
@@ -53,10 +44,10 @@ export default async function Resumen({ params, searchParams }: { params: Promis
         <Ano href={`?mes=${anio + 1}-01`} nombre={String(anio + 1)}><ChevronRight size={16} aria-hidden /></Ano>
       </nav>
       <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        <Link href={`${base}/contabilidad/balances?ver=resultado&${hastaFin}`} className="group col-span-2 rounded-panel bg-principal p-5 text-sobre-principal pulsable lg:col-span-1"><h2>{t('meses.resultado', { mes: suelto })}</h2><p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{euros(resultado)}</p><p className="mt-1 text-sm">{t(resultado < 0n ? 'meses.pierdes' : resultado ? 'meses.ganas' : 'meses.niLoUno')}</p></Link>
-        <Cifra href={`${base}/contabilidad/balances?ver=sumas&desde=${r.mes}&${hastaFin}`} titulo={t('meses.ingresos')} valor={r.ingresos} />
-        <Cifra href={`${base}/contabilidad/balances?ver=sumas&desde=${r.mes}&${hastaFin}`} titulo={t('meses.gastosMes')} valor={r.gastos} />
-        <Cifra className="col-span-2 lg:col-span-1" href={`${base}/contabilidad/mayor?cuenta=477&desde=${r.desdeIva}&${hastaFin}`} titulo={t(r.iva < 0n ? 'meses.ivaFavor' : 'meses.iva')} valor={abs(r.iva)} nota={t('meses.ivaDesde', { fecha: fecha(r.desdeIva) })} />
+        <Link href={simple ? libro('ingresos') : `${base}/contabilidad/balances?ver=resultado&${hastaFin}`} className="group col-span-2 rounded-panel bg-principal p-5 text-sobre-principal pulsable lg:col-span-1"><h2>{t('meses.resultado', { mes: suelto })}</h2><p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{euros(resultado)}</p><p className="mt-1 text-sm">{t(resultado < 0n ? 'meses.pierdes' : resultado ? 'meses.ganas' : 'meses.niLoUno')}</p></Link>
+        <Cifra href={simple ? libro('ingresos') : `${base}/contabilidad/balances?ver=sumas&desde=${r.mes}&${hastaFin}`} titulo={t('meses.ingresos')} valor={r.ingresos} />
+        <Cifra href={simple ? libro('gastos') : `${base}/contabilidad/balances?ver=sumas&desde=${r.mes}&${hastaFin}`} titulo={t('meses.gastosMes')} valor={r.gastos} />
+        <Cifra className="col-span-2 lg:col-span-1" href={simple ? libro('ingresos') : `${base}/contabilidad/mayor?cuenta=477&desde=${r.desdeIva}&${hastaFin}`} titulo={t(r.iva < 0n ? 'meses.ivaFavor' : 'meses.iva')} valor={abs(r.iva)} nota={t('meses.ivaDesde', { fecha: fecha(r.desdeIva) })} />
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-5">
         <Panel className="lg:col-span-3">
@@ -69,7 +60,7 @@ export default async function Resumen({ params, searchParams }: { params: Promis
         <Panel className="lg:col-span-2">
           <h2 className="text-lg font-semibold">{t('meses.pendiente')}</h2>
           <ul className="mt-2 divide-y divide-linea">
-            {tareas.map(([, texto, href]) => <li key={texto}><Link href={href} className="group flex items-center gap-2.5 py-2.5 transition-colors hover:text-principal"><Circle size={15} className="shrink-0 text-aviso" aria-hidden /><span className="min-w-0 flex-1 break-words">{texto}</span><Flecha size={16} /></Link></li>)}
+            {tareas.map(({ texto, href }) => <li key={texto}><Link href={href} className="group flex items-center gap-2.5 py-2.5 transition-colors hover:text-principal"><Circle size={15} className="shrink-0 text-aviso" aria-hidden /><span className="min-w-0 flex-1 break-words">{texto}</span><Flecha size={16} /></Link></li>)}
             {bien.map((x) => <li key={x} className="flex items-center gap-2.5 py-2.5 text-suave"><CircleCheck size={15} className="shrink-0 text-correcto" aria-hidden />{t(x)}</li>)}
           </ul>
           {r.cerrado && <p className="mt-2 flex items-start gap-2 text-sm text-suave"><Lock size={14} className="mt-0.5 shrink-0" aria-hidden />{t('meses.nada')}</p>}

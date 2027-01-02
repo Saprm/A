@@ -165,5 +165,8 @@ export const deshacerBaja = (c: Contexto, id: string) => conPermiso(c, 'contabil
   await tx.update(activos).set({ bajaFecha: null, bajaMotivo: null, bajaPrecio: null, bajaFacturaId: null, bajaAsientoId: null, actualizadoEn: new Date() }).where(eq(activos.id, id))
 })
 
-/** Cuántos bienes tienen amortización por apuntar hasta un día. Para el resumen del mes. */
-export const porAmortizarEn = async (tx: Tx, empresaId: string, hasta: string) => pendientes(await leer(tx, empresaId), hasta).length
+/** Bienes con amortización por apuntar hasta un día, con las cuentas de su asiento. Para el resumen del mes y el cierre del año. */
+export const porAmortizarEn = async (tx: Tx, empresaId: string, hasta: string) => {
+  const lista = await leer(tx, empresaId), de = new Map(lista.map((a) => [a.id, a]))
+  return pendientes(lista, hasta).map((x) => ({ ...x, gasto: de.get(x.id)!.cuentaGasto!, amortizacion: de.get(x.id)!.cuentaAmortizacion! }))
+}

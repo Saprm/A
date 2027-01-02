@@ -10,7 +10,7 @@ import { esquemaGasto, type EntradaGasto } from '@/modulos/compras/esquema'
 import { anularPago, buscarCuentasGasto, buscarProveedores, confirmarGasto, crearProveedor, datosProveedor, guardarGasto, listarGastos, listarPapeleraGastos, obtenerGasto, papeleraGasto, reabrirGasto, registrarPago, resumenGastos } from '@/modulos/compras/servicio'
 import { asientosDeDocumento, explicaciones, mayor } from '@/modulos/contabilidad/servicio'
 import { hoy, sumarDias } from '@/modulos/dinero/fechas'
-import { borrarEjemplo, crearEjemplo } from '@/modulos/ejemplo/servicio'
+import { borrarEjemplo, crearEjemplo, mesesDeAntes } from '@/modulos/ejemplo/servicio'
 import { listarEmpleados } from '@/modulos/empleados/servicio'
 import { generarRecurrentes, listarRecurrentes } from '@/modulos/recurrentes/servicio'
 import { crearEmpresa } from '@/modulos/empresas/servicio'
@@ -241,7 +241,7 @@ describe('permisos, listado y separación', () => {
 
   it('la empresa de ejemplo trae gastos cuadrados y se borra entera', async () => {
     const empresaId = await crearEjemplo({ usuarioId: eva, origen: 'web' }), m: Contexto = { ...c, empresaId }
-    expect(await resumenGastos(m)).toMatchObject({ hay: 12, porConfirmar: 1 })
+    expect(await resumenGastos(m)).toMatchObject({ hay: 12 + 2 * mesesDeAntes().length, porConfirmar: 1 })
     await borrarEjemplo(m)
     expect(await bd().select().from(contactos).where(eq(contactos.empresaId, empresaId))).toEqual([])
   })

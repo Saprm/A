@@ -15,7 +15,7 @@ import type { DatosEmpresa } from '@/modulos/empresas/esquema'
 import { crearEmpresa, editarEmpresa, obtenerEmpresa } from '@/modulos/empresas/servicio'
 import { listarHistorial } from '@/modulos/historial/servicio'
 import { listarCuentas } from '@/modulos/contabilidad/servicio'
-import { crearEjemplo } from '@/modulos/ejemplo/servicio'
+import { crearEjemplo, mesesDeAntes } from '@/modulos/ejemplo/servicio'
 import { listarGastos } from '@/modulos/compras/servicio'
 import { listarEmpleados } from '@/modulos/empleados/servicio'
 import { abrirDocumento, subirDocumento } from '@/modulos/escaner/servicio'
@@ -117,7 +117,7 @@ it('restaura facturas, cobros, asientos, registros, PDF, gastos y sus documentos
   const foto = async () => ({ facturas: await listarFacturas(e, {}), gastos: await listarGastos(e, {}), personas: await listarEmpleados(e), recurrentes: await listarRecurrentes(e), cuentas: await listarCuentas(e, {}) })
   const contenido = Buffer.from('%PDF-1.7 documento inventado'), subido = (await subirDocumento(e, 'luz.pdf', contenido)).id
   const antes = await foto()
-  expect([antes.gastos.cuantos, antes.personas.length, antes.recurrentes.length]).toEqual([13, 1, 1])
+  expect([antes.gastos.cuantos, antes.personas.length, antes.recurrentes.length]).toEqual([13 + 2 * mesesDeAntes().length, 1, 1])
   const id = antes.facturas.filas.find((f) => f.codigo)!.id
   const pdf = await pdfFactura((await obtenerFactura(e, id))!)
   const ruta = path.join(entorno.datos, 'archivos/facturas', e.empresaId, `${id}.pdf`)
@@ -129,7 +129,7 @@ it('restaura facturas, cobros, asientos, registros, PDF, gastos y sus documentos
   expect(await foto()).toEqual(antes)
   expect((await fs.readFile(ruta)).equals(pdf)).toBe(true)
   expect((await abrirDocumento(e, subido))!.contenido.equals(contenido)).toBe(true)
-  expect(await comprobarCadena(e)).toMatchObject({ bien: true, registros: 16 })
+  expect(await comprobarCadena(e)).toMatchObject({ bien: true, registros: 16 + mesesDeAntes().length })
   const suma = antes.cuentas.reduce((n, x) => n + x.debe - x.haber, 0n)
   expect(suma).toBe(0n)
   // Sigue sin poderse tocar lo emitido

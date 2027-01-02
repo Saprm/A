@@ -4,7 +4,7 @@ import { cuentasParaElegir, listarPlantillas } from '@/modulos/contabilidad/manu
 import { obtenerAsiento } from '@/modulos/contabilidad/servicio'
 import { aEuros, paraEditar } from '@/modulos/dinero/calculo'
 import { hoy } from '@/modulos/dinero/fechas'
-import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
+import { exigirCompleta, exigirId } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
 import { EditorAsiento } from '../editor'
 
@@ -12,7 +12,7 @@ export const metadata = { title: t('manuales.nuevo') }
 
 export default async function NuevoAsiento({ params, searchParams }: { params: Promise<{ empresaId: string }>; searchParams: Promise<Parametros> }) {
   const { empresaId } = await params, { de } = await searchParams
-  const { contexto } = await exigirArea(empresaId, 'contabilidad', 'cambiar')
+  const { contexto } = await exigirCompleta(empresaId, 'cambiar')
   const [cuentas, plantillas, modelo] = await Promise.all([cuentasParaElegir(contexto), listarPlantillas(contexto), de ? obtenerAsiento(contexto, exigirId(de)) : null])
   const cifra = (x: bigint) => (x ? paraEditar(aEuros(x), 2) : '')
   return (

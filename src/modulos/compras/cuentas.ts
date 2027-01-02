@@ -7,10 +7,12 @@ const PALABRAS: Record<string, string> = {
   624: 'transporte mensajeria envio portes paqueteria', 625: 'seguro poliza', 626: 'banco comision tpv datafono', 627: 'publicidad anuncio marketing folletos web',
   628: 'luz agua gas electricidad gasolina gasoil combustible telefono internet movil', 629: 'viaje tren avion taxi hotel restaurante comida parking peaje papeleria oficina telefono internet movil programa software suscripcion limpieza',
   631: 'tasa impuesto ibi basura circulacion tributo', 649: 'formacion curso', 662: 'interes prestamo', 669: 'financiero', 678: 'multa sancion recargo',
+  // La del propio autónomo: solo se ofrece a los autónomos
+  '642a': 'autonomo autonomos reta cuota seguridad social',
   206: 'programa software licencia', 211: 'local nave oficina edificio', 213: 'maquina maquinaria', 214: 'herramienta', 215: 'instalacion', 216: 'mueble mesa silla estanteria', 217: 'ordenador portatil impresora movil servidor', 218: 'coche furgoneta moto vehiculo camion',
 }
 /** Las de todos los días, para quien abre el buscador sin escribir nada. */
-export const USUALES = ['600', '621', '628', '629', '623', '622', '625', '627']
+export const USUALES = ['642a', '600', '621', '628', '629', '623', '622', '625', '627']
 
 const sinTildes = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 export type OpcionCuenta = { codigo: string; nombre: string; /** Código en el cuadro oficial, si sale de él. */ raiz?: string; usos: number }

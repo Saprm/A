@@ -18,7 +18,9 @@ import { repetirGasto } from '@/modulos/recurrentes/servicio'
 import { borrarDocumentos } from '@/modulos/escaner/servicio'
 import { crearContacto } from '@/modulos/contactos/servicio'
 import type { DatosContacto } from '@/modulos/contactos/esquema'
-import { hoy, sumarDias, sumarMeses } from '@/modulos/dinero/fechas'
+import { esquemaProvision } from '@/modulos/libros/esquema'
+import { guardarProvision } from '@/modulos/libros/servicio'
+import { diasEntre, finMes, hoy, sumarDias, sumarMeses } from '@/modulos/dinero/fechas'
 import { crearEmpresa } from '@/modulos/empresas/servicio'
 import { controlSociedadCuadra } from '@/modulos/nif/calculo'
 import { SinPermiso } from '@/modulos/permisos/calculo'
@@ -92,6 +94,44 @@ const GASTOS: GastoEjemplo[] = [
   { hace: 1, proveedor: 2, numero: 'E-90417', cuenta: '62800000', concepto: 'Luz de la tienda', base: '138,75', iva: 'iva21', cuota: '29,14', total: '167,89', vence: 15, borrador: true },
 ]
 
+const CONTACTO = { pais: 'ES', recargo: false, nombreComercial: null, email: null, telefono: null, formaPago: 'transferencia', iban: null, retencion: null, notas: null, tarifaId: null } as const
+/** Meses enteros desde enero del año pasado hasta el último que acaba antes de ese día. */
+const mesesHasta = (limite: string) => { const r: string[] = []; for (let m = `${Number(hoy().slice(0, 4)) - 1}-01-01`; finMes(m) < limite; m = sumarMeses(m, 1)) r.push(m.slice(0, 7)); return r }
+
+/** Los del año pasado en la sociedad: hasta que empiezan las facturas de los últimos meses. */
+export const mesesDeAntes = (dia = hoy()) => mesesHasta(sumarDias(dia, -FACTURAS[0]![0]))
+
+/** Una diseñadora autónoma, con retención en sus facturas y contabilidad simplificada. */
+export async function crearEjemploAutonomo(u: ContextoUsuario): Promise<string> {
+  const empresaId = await crearEmpresa(u, { tipo: 'autonomo', razonSocial: 'Nora Vidal Soler (ejemplo)', nombreComercial: 'Estudio Nora Vidal (ejemplo)', nif: '00000002W', ...domicilio('Calle de Sueca 14', '46006', 'Valencia'), email: 'hola@noravidal.example', telefono: '600 000 001' }, { esEjemplo: true, modo: 'simplificada' })
+  const c: Contexto = { ...u, empresaId }, dia = hoy(), series = await listarSeries(c), serieId = series.find((s) => s.clase === 'factura')!.id, meses = mesesHasta(sumarDias(dia, 1))
+  const persona = (x: (typeof CLIENTES)[number] | (typeof PROVEEDORES)[number], esCliente: boolean) => { const { dias, ...datos } = x; return crearContacto(c, { ...CONTACTO, ...datos, etiquetas: [], diasVencimiento: dias, esCliente, esProveedor: !esCliente } satisfies DatosContacto) }
+  const clientes = [await persona(CLIENTES[0], true), await persona(CLIENTES[1], true), await persona(CLIENTES[3], true)], gestora = await persona(PROVEEDORES[0], false), tienda = await persona(PROVEEDORES[3], false)
+  const factura = async (fecha: string, cliente: number, concepto: string, precio: string, cobrada: boolean, suplido?: string) => {
+    const id = await guardarBorrador(c, null, esquemaBorrador.parse({ contactoId: clientes[cliente], serieId, fecha, fechaOperacion: null, descuento: '0', preciosConIva: false, retencion: 'irpf15', formaPago: 'transferencia', plazos: [{ dias: 15, pct: '100' }], notas: '',
+      lineas: [{ productoId: null, tipo: 'servicio', concepto, cantidad: '1', precio, descuento: '0', iva: 'iva21' }, ...(suplido ? [{ productoId: null, tipo: 'suplido', concepto: 'Tasa de registro de la marca, pagada a la Oficina de Patentes', cantidad: '1', precio: suplido, descuento: '0', iva: 'exenta20' }] : [])] }))
+    await emitirFactura(c, id)
+    if (cobrada) await registrarCobro(c, id, { fecha: sumarDias(fecha, 12), importe: (await obtenerFactura(c, id))!.pendiente, medio: 'banco' })
+  }
+  const gasto = async (fecha: string, proveedor: string | null, numero: string, l: { cuenta: string; concepto: string; base: string; iva: string; cuota: string; deduciblePct?: string }, total: string, retencion = '') => {
+    const id = await guardarGasto(c, null, esquemaGasto.parse({ clase: proveedor ? 'factura' : 'tique', contactoId: proveedor, numero, fecha, vence: proveedor ? fecha : null, regimen: 'nacional', conDatos: !!proveedor, retencion: retencion ? 'irpf15' : null, cuotaRetencion: retencion, total, pagadoMedio: 'banco', pagadoFecha: fecha, empleadoId: null, tarjetaId: null, noDuplicado: true, notas: '', lineas: [{ deduciblePct: '100', ...l }] } satisfies EntradaGasto))
+    await confirmarGasto(c, id)
+    return id
+  }
+  const trabajos = ['Diseño de la carta', 'Imagen de la temporada', 'Etiquetas de producto', 'Fotografías para la web'], precios = ['900', '1450', '680', '1200']
+  for (const [i, m] of meses.entries()) {
+    const fecha = `${m}-10`, ultimo = sumarDias(fecha, 12) > dia
+    await factura(fecha, i % 3, trabajos[i % 4]!, precios[i % 4]!, !ultimo, i === 4 ? '127,88' : undefined)
+    await gasto(finMes(`${m}-01`), null, '', { cuenta: '64200001', concepto: 'Cuota de autónomos', base: '294', iva: 'exenta20', cuota: '' }, '294')
+    await gasto(`${m}-05`, gestora, `G-${i + 1}`, { cuenta: '62300000', concepto: 'Gestoría del mes', base: '60', iva: 'iva21', cuota: '12,60' }, '63,60', '9')
+    if (i % 3 === 1) await gasto(`${m}-18`, null, '', { cuenta: '62900000', concepto: 'Viaje en tren a ver a un cliente', base: '46,20', iva: 'exenta20', cuota: '' }, '46,20')
+  }
+  const ordenador = `${meses[1]}-20`, compraId = await gasto(ordenador, tienda, 'V-2044', { cuenta: '21700000', concepto: 'Ordenador portátil', base: '1400', iva: 'iva21', cuota: '294' }, '1694')
+  await guardarActivo(c, null, esquemaActivo.parse({ nombre: 'Ordenador portátil', tipo: 'informatica', valor: '1400', fechaCompra: ordenador, inicio: ordenador, vida: '4', compraId, cuenta: '21700000' }))
+  await guardarProvision(c, null, esquemaProvision.parse({ contactoId: clientes[1], fecha: `${meses[4]}-02`, importe: '127,88', concepto: 'Adelanto para la tasa de registro de la marca', factura: '' }))
+  return empresaId
+}
+
 /** Empresa de ejemplo. Se hace con los mismos servicios que usa la web, así que está cuadrada de verdad. */
 export async function crearEjemplo(u: ContextoUsuario): Promise<string> {
   const empresaId = await crearEmpresa(u, {
@@ -111,6 +151,13 @@ export async function crearEjemplo(u: ContextoUsuario): Promise<string> {
     contactoId: clientes[cliente], serieId, fecha, fechaOperacion: null, descuento: '0', preciosConIva: false, retencion: null, formaPago: 'transferencia', plazos: [{ dias: CLIENTES[cliente]!.dias, pct: '100' }], notas: '',
     lineas: lineas.map(([p, cantidad]) => ({ productoId: productos[p], tipo: PRODUCTOS[p]!.tipo, concepto: PRODUCTOS[p]!.nombre, cantidad, precio: PRODUCTOS[p]!.precio, descuento: '0', iva: PRODUCTOS[p]!.iva })),
   }))
+  // El año pasado, mes a mes, para tener un año entero que cerrar
+  const meses = mesesDeAntes(dia)
+  for (const [i, m] of meses.entries()) {
+    const id = await borrador(i % 2 ? 3 : 0, `${m}-08`, [[0, String(84 + (i % 4) * 6)], [3, '2']])
+    await emitirFactura(c, id)
+    await registrarCobro(c, id, { fecha: `${m}-25`, importe: (await obtenerFactura(c, id))!.total, medio: 'banco' })
+  }
   for (const [hace, cliente, lineas, cobros] of FACTURAS) {
     const fecha = sumarDias(dia, -hace)
     const id = await borrador(cliente, fecha, lineas)
@@ -177,7 +224,7 @@ export async function crearEjemplo(u: ContextoUsuario): Promise<string> {
   const tarjeta = await guardarTarjeta(c, null, { nombre: 'Visa de la tienda' })
   // Lo que no sale de ninguna factura: el dinero con el que se empezó y una comisión del banco
   const aMano = (hace: number, concepto: string, debe: string, haber: string, importe: string) => guardarManual(c, null, esquemaAsiento.parse({ fecha: sumarDias(dia, -hace), concepto, apuntes: [{ cuenta: debe, debe: importe, haber: '' }, { cuenta: haber, debe: '', haber: importe }] }))
-  await aMano(80, 'Los socios ponen el dinero para empezar', '57200000', '10000000', '3000')
+  await aMano(diasEntre(`${Number(dia.slice(0, 4)) - 1}-01-02`, dia), 'Los socios ponen el dinero para empezar', '57200000', '10000000', '3000')
   await aMano(33, 'Comisión del banco', '62600000', '57200000', '12')
   // Un préstamo para la furgoneta, con su primera cuota pagada y las demás por apuntar
   const entra = sumarDias(dia, -70), prestamo = await crearPrestamo(c, esquemaPrestamo.parse({ clase: 'prestamo', nombre: 'Préstamo de la furgoneta', importe: '8000', fecha: entra, tipoInteres: '5,5', cuotas: '36', primera: sumarMeses(entra, 1), cada: '1', comision: '40' }))
@@ -185,8 +232,11 @@ export async function crearEjemplo(u: ContextoUsuario): Promise<string> {
   await pagarCuota(c, prestamo, { fecha: primera.fecha, capital: primera.capital, interes: primera.interes })
   await crearGrupo(c, { nombre: 'Canal', etiquetas: ['Tienda', 'Internet'] })
   const suyas = (await listarGrupos(c))[0]!.etiquetas, canales = ['Tienda', 'Internet'].map((x) => suyas.find((e) => e.nombre === x)!.id)
-  for (const g of GASTOS) {
-    const fecha = sumarDias(dia, -g.hace)
+  const delAnio = meses.flatMap((m, i): (GastoEjemplo & { fecha: string })[] => [
+    { ...alquiler(0, 0, 'banco'), numero: `AL-A${i + 1}`, fecha: `${m}-03` }, { hace: 0, fecha: `${m}-15`, proveedor: 1, numero: `20${i + 10}`, cuenta: '60000000', concepto: 'Café verde, 60 kg', base: '480', iva: 'iva10', cuota: '48', total: '528', vence: 30, pagado: 'banco' },
+  ])
+  for (const g of [...delAnio, ...GASTOS] as (GastoEjemplo & { fecha?: string })[]) {
+    const fecha = g.fecha ?? sumarDias(dia, -g.hace)
     const id = await guardarGasto(c, null, esquemaGasto.parse({
       clase: 'factura', contactoId: g.proveedor === null ? null : proveedores[g.proveedor]!, numero: g.numero ?? '', fecha, vence: g.mas?.clase === 'tique' ? null : sumarDias(fecha, g.vence ?? 5), regimen: 'nacional', conDatos: true, retencion: g.retencion ? 'irpf19' : null, cuotaRetencion: g.retencion ?? '',
       total: g.total, pagadoMedio: g.pagado ?? null, pagadoFecha: g.pagado ? fecha : null, empleadoId: g.pagado === 'empleado' ? lucia : null, tarjetaId: g.pagado === 'tarjeta' ? tarjeta : null, noDuplicado: false, notas: '', lineas: [{ concepto: g.concepto ?? '', cuenta: g.cuenta, base: g.base, iva: g.iva, cuota: g.cuota, deduciblePct: g.deducible ?? '100', reparto: (g.canal ?? []).map((pct, i) => ({ etiqueta: canales[i]!, pct: pct! })) }], ...g.mas,

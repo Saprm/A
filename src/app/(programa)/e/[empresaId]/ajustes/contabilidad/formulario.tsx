@@ -1,8 +1,9 @@
 'use client'
 import { Formulario } from '@/componentes/formulario'
-import { Campo } from '@/componentes/ui'
+import { Confirmar } from '@/componentes/confirmar'
+import { Boton, Campo } from '@/componentes/ui'
 import { t } from '@/textos'
-import { guardarPlan } from './acciones'
+import { guardarPlan, simplificar } from './acciones'
 
 export function FormularioPlan({ empresaId, inicial }: { empresaId: string; inicial: Record<string, string> }) {
   return (
@@ -15,3 +16,5 @@ export function FormularioPlan({ empresaId, inicial }: { empresaId: string; inic
     }}</Formulario>
   )
 }
+
+export const PasarASimplificada = ({ empresaId }: { empresaId: string }) => <Confirmar tranquilo boton={t('modo.pasarSimplificada')} titulo={t('modo.pasarSimplificadaTitulo')} texto={t('modo.pasarSimplificadaTexto')} confirmar={t('modo.pasarSimplificada')} accion={() => simplificar(empresaId)} disparador={<Boton>{t('modo.pasarSimplificada')}</Boton>} />

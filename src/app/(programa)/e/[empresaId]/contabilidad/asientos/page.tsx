@@ -7,7 +7,7 @@ import { Titulo } from '@/componentes/pagina'
 import { estiloBoton, Panel } from '@/componentes/ui'
 import { explicaciones, listarAsientos, POR_PAGINA } from '@/modulos/contabilidad/servicio'
 import { esFecha } from '@/modulos/dinero/fechas'
-import { exigirArea } from '@/modulos/sesion/servicio'
+import { exigirCompleta } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
 
 export const metadata = { title: t('contabilidad.diario') }
@@ -15,7 +15,7 @@ export const metadata = { title: t('contabilidad.diario') }
 export default async function Diario({ params, searchParams }: { params: Promise<{ empresaId: string }>; searchParams: Promise<Parametros> }) {
   const { empresaId } = await params
   const p = await searchParams
-  const { contexto, cambia } = await exigirArea(empresaId, 'contabilidad')
+  const { contexto, cambia } = await exigirCompleta(empresaId)
   const f = { q: p.q, desde: p.desde && esFecha(p.desde) ? p.desde : undefined, hasta: p.hasta && esFecha(p.hasta) ? p.hasta : undefined }
   const { filas, cuantos } = await listarAsientos(contexto, { ...f, pagina: leerPagina(p) })
   const porques = await explicaciones(contexto, filas)

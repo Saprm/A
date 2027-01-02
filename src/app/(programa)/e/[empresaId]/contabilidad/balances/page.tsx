@@ -8,7 +8,7 @@ import type { Contexto } from '@/db/conexion'
 import { balance, resultado, sumasSaldos, type LineaInforme } from '@/modulos/contabilidad/informes'
 import { importe } from '@/modulos/dinero/calculo'
 import { esFecha, fecha, hoy } from '@/modulos/dinero/fechas'
-import { exigirArea } from '@/modulos/sesion/servicio'
+import { exigirCompleta } from '@/modulos/sesion/servicio'
 import { t, type ClaveTexto } from '@/textos'
 
 export const metadata = { title: t('contabilidad.balances') }
@@ -18,7 +18,7 @@ type Datos = { contexto: Contexto; base: string; hasta: string; desde: string }
 
 export default async function Balances({ params, searchParams }: { params: Promise<{ empresaId: string }>; searchParams: Promise<Parametros> }) {
   const { empresaId } = await params, p = await searchParams
-  const { contexto } = await exigirArea(empresaId, 'contabilidad')
+  const { contexto } = await exigirCompleta(empresaId)
   const ver = VISTAS.find((x) => x === p.ver) ?? 'situacion', hasta = p.hasta && esFecha(p.hasta) ? p.hasta : hoy(), enero = `${hasta.slice(0, 4)}-01-01`
   const desde = p.desde && esFecha(p.desde) && p.desde <= hasta ? p.desde : enero, d = { contexto, base: `/e/${empresaId}/contabilidad/mayor`, hasta, desde }
   return (
