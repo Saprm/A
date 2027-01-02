@@ -24,7 +24,7 @@ let c: Contexto, otra: Contexto, casero: string, ana: string, n = 0
 
 const gasto = (mas: Partial<EntradaGasto> = {}, ctx = c) => guardarGasto(ctx, null, esquemaGasto.parse({
   clase: 'factura', contactoId: casero, numero: `N-${++n}`, fecha: HOY, vence: HOY, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: '', total: '121', pagadoMedio: null, empleadoId: null, pagadoFecha: null, noDuplicado: true, notas: '',
-  lineas: [{ concepto: 'Cosa', cuenta: '62900000', base: '100', iva: 'iva21', cuota: '21', deduciblePct: '100', etiquetas: '' }], ...mas,
+  lineas: [{ concepto: 'Cosa', cuenta: '62900000', base: '100', iva: 'iva21', cuota: '21', deduciblePct: '100' }], ...mas,
 } satisfies EntradaGasto))
 const tramo = (mas: Partial<EntradaDesplazamiento['tramos'][number]> = {}) => ({ tipo: 'km' as const, fecha: AYER, lugar: 'Toledo', motivo: 'Visita', cantidad: '100', precio: '0,26', noche: false, extranjero: false, ...mas })
 const viaje = (mas: Partial<EntradaDesplazamiento> = {}, ctx = c, id: string | null = null) => guardarDesplazamiento(ctx, id, esquemaDesplazamiento.parse({ empleadoId: ana, noDuplicado: true, notas: '', tramos: [tramo()], ...mas } satisfies EntradaDesplazamiento))
@@ -158,7 +158,7 @@ describe('gastos que se repiten', () => {
 
     // Sube la cuota: la siguiente ya sale con el importe nuevo
     const ultimo = suyos.at(-1)!
-    await guardarGasto(c, ultimo.id, esquemaGasto.parse({ clase: 'factura', contactoId: casero, numero: `S-${++n}`, fecha: ultimo.fecha, vence: ultimo.vence, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: '', total: '242', pagadoMedio: null, empleadoId: null, pagadoFecha: null, noDuplicado: true, notas: '', lineas: [{ concepto: '', cuenta: '62900000', base: '200', iva: 'iva21', cuota: '42', deduciblePct: '100', etiquetas: '' }] } satisfies EntradaGasto))
+    await guardarGasto(c, ultimo.id, esquemaGasto.parse({ clase: 'factura', contactoId: casero, numero: `S-${++n}`, fecha: ultimo.fecha, vence: ultimo.vence, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: '', total: '242', pagadoMedio: null, empleadoId: null, pagadoFecha: null, noDuplicado: true, notas: '', lineas: [{ concepto: '', cuenta: '62900000', base: '200', iva: 'iva21', cuota: '42', deduciblePct: '100' }] } satisfies EntradaGasto))
     await confirmarGasto(c, ultimo.id)
     expect((await listarRecurrentes(c)).find((x) => x.id === r)).toMatchObject({ total: 24200n, proveedor: 'Casero SL', pausado: false })
     await pausarRecurrente(c, r, true)
@@ -182,7 +182,7 @@ describe('gastos que se repiten', () => {
     await confirmarGasto(c, id)
     await repetirGasto(c, id, { cadaMeses: 1, proxima: AYER, hasta: AYER })
     expect(await generarRecurrentes(c)).toBe(1)
-    const llega = (await obtenerGasto(c, await gasto({ contactoId: otro, noDuplicado: false, total: '130', lineas: [{ concepto: '', cuenta: '62900000', base: '130', iva: 'exenta20', cuota: '', deduciblePct: '100', etiquetas: '' }] })))!
+    const llega = (await obtenerGasto(c, await gasto({ contactoId: otro, noDuplicado: false, total: '130', lineas: [{ concepto: '', cuenta: '62900000', base: '130', iva: 'exenta20', cuota: '', deduciblePct: '100' }] })))!
     expect([llega.faltas, llega.duplicados.map((x) => x.motivo)]).toEqual([['duplicado'], ['repetido']])
   })
 })

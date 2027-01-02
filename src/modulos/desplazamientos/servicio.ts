@@ -31,7 +31,7 @@ export const guardarDesplazamiento = (c: Contexto, id: string | null, d: DatosDe
   if (suyos.length > filas.length) await tx.delete(tramos).where(inArray(tramos.id, suyos.slice(filas.length).map((x) => x.id)))
 
   // Los gastos de viaje del personal van a la 629 y no llevan IVA
-  const linea = { orden: 0, concepto: t('clasesCompra.desplazamiento'), cuenta: subcuenta(RAIZ.viajes, (await empresaDe(tx, c)).longitudCuenta), base: total, iva: 'exenta20', ivaPct: '0', cuota: 0n, deduciblePct: '100', etiquetas: [] }
+  const linea = { orden: 0, concepto: t('clasesCompra.desplazamiento'), cuenta: subcuenta(RAIZ.viajes, (await empresaDe(tx, c)).longitudCuenta), base: total, iva: 'exenta20', ivaPct: '0', cuota: 0n, deduciblePct: '100', reparto: [] }
   const [suya] = id ? await tx.select({ id: lineasCompra.id }).from(lineasCompra).where(eq(lineasCompra.documentoId, id)) : []
   if (suya) await tx.update(lineasCompra).set(linea).where(eq(lineasCompra.id, suya.id))
   else await tx.insert(lineasCompra).values({ ...comun, ...linea })

@@ -1,11 +1,13 @@
 'use client'
-import { Pencil, Undo2 } from 'lucide-react'
+import { Pencil, Tag, Undo2 } from 'lucide-react'
 import { useState, useTransition, type ReactNode } from 'react'
-import { cambiarIngreso, deshacer } from '@/app/(programa)/e/[empresaId]/contabilidad/asientos/acciones'
+import { cambiarIngreso, deshacer, etiquetar } from '@/app/(programa)/e/[empresaId]/contabilidad/asientos/acciones'
 import { t } from '@/textos'
 import { Autocompletar } from './autocompletar'
 import { Confirmar } from './confirmar'
 import { Dialogo } from './dialogo'
+import { ElegirEtiquetas } from './etiquetas'
+import type { Reparto } from '@/modulos/etiquetas/tipos'
 import { Girando } from './movimiento'
 import { Aviso, Boton } from './ui'
 
@@ -46,3 +48,9 @@ export function CambiarIngreso({ empresaId, asientoId, cuenta, nombre }: { empre
     </Dialogo>
   )
 }
+
+/** Las etiquetas no cambian ninguna cifra: se pueden poner también en una factura emitida o en un mes cerrado. */
+export const EtiquetasApunte = ({ empresaId, apunte, cuenta, reparto }: { empresaId: string; apunte: number; cuenta: string; reparto: Reparto }) => (
+  <ElegirEtiquetas guarda valor={reparto} que={cuenta} alGuardar={async (r) => { const x = await etiquetar(empresaId, apunte, r).catch(() => ({ ok: false, mensaje: t('comun.errorInesperado') })); return x.ok ? undefined : x.mensaje }}
+    disparador={<button type="button" aria-label={t('etiquetas.poner', { cuenta })} title={t('etiquetas.elegir')} className="ml-1 inline-grid size-8 pulsable place-items-center rounded-full align-middle text-principal hover:bg-tinte"><Tag size={13} aria-hidden /></button>} />
+)

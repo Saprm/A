@@ -1,5 +1,5 @@
 'use client'
-import { BookOpen, Building2, CalendarSync, Car, Check, ChevronsUpDown, ClipboardList, FileText, House, LogOut, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Receipt, ReceiptText, ScanLine, Search, Settings, ShoppingCart, Sun, Truck, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
+import { Armchair, BookOpen, Building2, CalendarSync, Car, Check, ChevronsUpDown, ClipboardList, FileText, House, Landmark, LogOut, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Receipt, ReceiptText, ScanLine, Search, Settings, ShoppingCart, Sun, Truck, UserRound, UserRoundPlus, UsersRound } from 'lucide-react'
 import Link from './enlace'
 import { useRouter } from 'next/navigation'
 import { DropdownMenu } from 'radix-ui'
@@ -128,7 +128,7 @@ function MenuNuevo({ empresa }: { empresa: NonNullable<Props['empresa']> }) {
 const accionesNuevo = (e: NonNullable<Props['empresa']>) => [
   ...(e.crea.ventas ? [{ href: `/e/${e.id}/ventas/facturas/nueva`, nombre: t('menu.nuevaFactura'), Icono: FileText }, { href: `/e/${e.id}/ventas/facturas/nueva?tipo=tique`, nombre: t('menu.nuevoTique'), Icono: ReceiptText }, { href: `/e/${e.id}/ventas/presupuestos/nuevo`, nombre: t('menu.nuevoPresupuesto'), Icono: ClipboardList }, { href: `/e/${e.id}/ventas/pedidos/nuevo`, nombre: t('menu.nuevoPedido'), Icono: ShoppingCart }, { href: `/e/${e.id}/ventas/albaranes/nuevo`, nombre: t('menu.nuevoAlbaran'), Icono: Truck }, { href: `/e/${e.id}/ventas/contratos/nuevo`, nombre: t('menu.nuevoContrato'), Icono: CalendarSync }, { href: `/e/${e.id}/contactos/nuevo`, nombre: t('menu.nuevoContacto'), Icono: UserRoundPlus }] : []),
   ...(e.crea.gastos ? [{ href: `/e/${e.id}/compras/gastos/nuevo`, nombre: t('menu.nuevoGasto'), Icono: Receipt }, { href: `/e/${e.id}/compras/escaner`, nombre: t('menu.escanear'), Icono: ScanLine }, { href: `/e/${e.id}/compras/gastos/nuevo?tipo=desplazamiento`, nombre: t('menu.nuevoDesplazamiento'), Icono: Car }] : []),
-  ...(e.crea.contabilidad ? [{ href: `/e/${e.id}/contabilidad/asientos/nuevo`, nombre: t('menu.nuevoAsiento'), Icono: BookOpen }] : []),
+  ...(e.crea.contabilidad ? [{ href: `/e/${e.id}/contabilidad/asientos/nuevo`, nombre: t('menu.nuevoAsiento'), Icono: BookOpen }, { href: `/e/${e.id}/contabilidad/activos/nuevo`, nombre: t('menu.nuevoActivo'), Icono: Armchair }, { href: `/e/${e.id}/contabilidad/prestamos/nuevo`, nombre: t('menu.nuevoPrestamo'), Icono: Landmark }] : []),
   ...(e.crea.productos ? [{ href: `/e/${e.id}/productos/nuevo`, nombre: t('menu.nuevoProducto'), Icono: Package }] : []),
 ]
 

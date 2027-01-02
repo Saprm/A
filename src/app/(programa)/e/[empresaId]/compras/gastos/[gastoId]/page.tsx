@@ -5,6 +5,7 @@ import { AsientoTabla } from '@/componentes/asiento'
 import { ConAsiento } from '@/componentes/con-asiento'
 import { Persona } from '@/componentes/documento'
 import Link from '@/componentes/enlace'
+import { PildorasEtiquetas } from '@/componentes/etiquetas'
 import { Dato } from '@/componentes/listado'
 import { Titulo } from '@/componentes/pagina'
 import { Visor } from '@/componentes/escaner/visor'
@@ -89,7 +90,7 @@ async function Ficha({ g, documento, empresaId, contexto, cambia, paga, contable
                 <span className="font-medium whitespace-nowrap tabular-nums">{euros(x.importe)}</span></li>
             ))}</ul> : <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label={t('compras.enQue')}>
               <table className="w-full"><thead className="text-sm text-suave"><tr>{[t('compras.enQue'), t('compras.base'), t('ventas.iva'), t('compras.deducibleCorto')].map((x, i) => <th key={x} scope="col" className={cx(celda, 'border-b border-linea font-medium whitespace-nowrap', i === 3 && 'max-sm:hidden')}>{x}</th>)}</tr></thead>
-                <tbody className="divide-y divide-linea tabular-nums">{g.lineas.map((l) => <tr key={l.id}><td className={cx(celda, 'break-words')}>{l.nombreCuenta}{l.concepto && <span className="block text-sm text-suave">{l.concepto}</span>}{l.etiquetas.length > 0 && <span className="mt-1 flex flex-wrap gap-1.5">{l.etiquetas.map((x) => <Pildora key={x} tono="neutro">{x}</Pildora>)}</span>}</td><td className={celda}>{importe(l.base)}</td><td className={cx(celda, 'whitespace-nowrap')}>{importe(l.cuota)}<span className="block text-sm text-suave">{numero(l.ivaPct)} %</span></td><td className={cx(celda, 'max-sm:hidden')}>{Number(l.ivaPct) ? `${numero(l.deduciblePct)} %` : ''}</td></tr>)}</tbody></table>
+                <tbody className="divide-y divide-linea tabular-nums">{g.lineas.map((l) => <tr key={l.id}><td className={cx(celda, 'break-words')}>{l.nombreCuenta}{l.concepto && <span className="block text-sm text-suave">{l.concepto}</span>}<PildorasEtiquetas reparto={l.reparto} className="mt-1" /></td><td className={celda}>{importe(l.base)}</td><td className={cx(celda, 'whitespace-nowrap')}>{importe(l.cuota)}<span className="block text-sm text-suave">{numero(l.ivaPct)} %</span></td><td className={cx(celda, 'max-sm:hidden')}>{Number(l.ivaPct) ? `${numero(l.deduciblePct)} %` : ''}</td></tr>)}</tbody></table>
             </div>}
           </Panel>
         </>}>

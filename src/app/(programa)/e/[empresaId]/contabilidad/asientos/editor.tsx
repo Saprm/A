@@ -5,9 +5,10 @@ import { useEffect, useRef, useState, useTransition, type KeyboardEvent } from '
 import { Autocompletar } from '@/componentes/autocompletar'
 import { Confirmar } from '@/componentes/confirmar'
 import { Dialogo } from '@/componentes/dialogo'
-import { Formulario } from '@/componentes/formulario'
+import { Formulario, type Resultado } from '@/componentes/formulario'
 import { Girando } from '@/componentes/movimiento'
 import { Aviso, Boton, Campo, cx, estiloBoton, estiloEntrada, Panel } from '@/componentes/ui'
+import type { EntradaAsiento } from '@/modulos/contabilidad/esquema'
 import { buscarCuentas } from '@/modulos/contabilidad/buscar'
 import { significado } from '@/modulos/contabilidad/significados'
 import type { ApuntePlantilla, CuentaOpcion } from '@/modulos/contabilidad/tipos'
@@ -18,17 +19,17 @@ import { crearPlantilla, guardar, quitarPlantilla } from './acciones'
 export type PlantillaLista = { id: string; nombre: string; concepto: string; apuntes: ApuntePlantilla[] }
 type Linea = ApuntePlantilla & { k: number; /** Lo que se ve en el campo de la cuenta. */ texto: string }
 type Estado = { fecha: string; concepto: string; lineas: Linea[] }
-type Props = { empresaId: string; id: string | null; inicial: { fecha: string; concepto: string; apuntes: ApuntePlantilla[] }; cuentas: CuentaOpcion[]; plantillas: PlantillaLista[]; /** Solo en uno nuevo y vacío: recupera lo que se quedó a medias. */ recuperar?: boolean }
+type Props = { empresaId: string; id: string | null; inicial: { fecha: string; concepto: string; apuntes: ApuntePlantilla[] }; cuentas: CuentaOpcion[]; plantillas: PlantillaLista[]; /** Solo en uno nuevo y vacío: recupera lo que se quedó a medias. */ recuperar?: boolean; /** Son los saldos iniciales: se guardan de otra manera y no llevan concepto. */ saldos?: (id: string | null, datos: EntradaAsiento) => Promise<Resultado> }
 
 let clave = 0
 const centimos = (x: string) => { const n = leerNumero(x); return n && n.decimalPlaces() <= 2 && n.gte(0) ? aCentimos(n) : 0n }
 const abs = (x: bigint) => (x < 0n ? -x : x)
 
-export function EditorAsiento({ empresaId, id, inicial, cuentas, plantillas, recuperar }: Props) {
+export function EditorAsiento({ empresaId, id, inicial, cuentas, plantillas, recuperar, saldos }: Props) {
   const router = useRouter(), form = useRef<HTMLFormElement>(null), guardado = `asiento-${empresaId}`
   const [nombres] = useState(() => new Map(cuentas.map((x) => [x.codigo, x.nombre])))
   const aLineas = (lista: ApuntePlantilla[], minimo = 3): Linea[] => [...lista, ...Array.from({ length: Math.max(0, minimo - lista.length) }, () => ({ cuenta: '', debe: '', haber: '' }))].map((x) => ({ ...x, k: ++clave, texto: x.cuenta && nombres.has(x.cuenta) ? `${x.cuenta} ${nombres.get(x.cuenta)}` : x.cuenta }))
-  const [d, setD] = useState<Estado>(() => ({ fecha: inicial.fecha, concepto: inicial.concepto, lineas: aLineas(inicial.apuntes) }))
+  const [d, setD] = useState<Estado>(() => ({ fecha: inicial.fecha, concepto: inicial.concepto, /* En los saldos queda una libre: casi siempre falta alguna cuenta */ lineas: aLineas(inicial.apuntes, saldos ? Math.max(3, inicial.apuntes.length + 1) : 3) }))
   const [errores, setErrores] = useState<Record<string, string>>({}), [fallo, setFallo] = useState(''), [hecho, setHecho] = useState(''), [vuelve, setVuelve] = useState(false)
   const [pendiente, empezar] = useTransition(), [plantilla, setPlantilla] = useState(false)
 
@@ -61,7 +62,7 @@ export function EditorAsiento({ empresaId, id, inicial, cuentas, plantillas, rec
   const enviar = (otro: boolean) => empezar(async () => {
     const llenas = d.lineas.filter((l) => l.texto.trim() || l.debe.trim() || l.haber.trim())
     setFallo(''); setHecho('')
-    const r = await guardar(empresaId, id, { fecha: d.fecha, concepto: d.concepto, apuntes: llenas.map(({ cuenta, debe, haber }) => ({ cuenta, debe, haber })) }).catch(() => ({ ok: false, mensaje: t('comun.errorInesperado'), errores: undefined }))
+    const r = await (saldos ?? guardar.bind(null, empresaId))(id, { fecha: d.fecha, concepto: d.concepto, apuntes: llenas.map(({ cuenta, debe, haber }) => ({ cuenta, debe, haber })) }).catch(() => ({ ok: false, mensaje: t('comun.errorInesperado'), errores: undefined }))
     if (!r.ok) {
       setErrores(Object.fromEntries(Object.entries(r.errores ?? {}).map(([x, v]) => { const m = x.match(/^apuntes\.(\d+)\.(.+)$/); return [m ? `${llenas[Number(m[1])]?.k}.${m[2]}` : x, v] })))
       setFallo(r.errores?.apuntes ?? r.mensaje ?? '')
@@ -74,7 +75,7 @@ export function EditorAsiento({ empresaId, id, inicial, cuentas, plantillas, rec
 
   const tecla = (e: KeyboardEvent<HTMLFormElement>) => {
     const x = e.target as HTMLElement
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!pendiente && !id) enviar(true); return }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!pendiente && !id) enviar(!saldos); return }
     if (!(x instanceof HTMLInputElement)) return
     if (e.key === 'Enter') {
       e.preventDefault()
@@ -98,8 +99,8 @@ export function EditorAsiento({ empresaId, id, inicial, cuentas, plantillas, rec
       {vuelve && <p role="status" className="flex flex-wrap items-center gap-3 rounded-xl bg-tinte px-4 py-2.5">{t('empresa.borrador')}<button type="button" onClick={vaciar} className="rounded font-semibold text-principal hover:underline">{t('manuales.deCero')}</button></p>}
       <Panel>
         <div className="grid gap-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
-          <Campo nombre="fecha" etiqueta={t('contabilidad.fecha')} type="date" value={d.fecha} error={errores.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
-          <Campo nombre="concepto" etiqueta={t('manuales.concepto')} placeholder={t('manuales.conceptoEjemplo')} autoComplete="off" value={d.concepto} error={errores.concepto} onChange={(e) => cambiar({ concepto: e.target.value })} />
+          <Campo nombre="fecha" etiqueta={t(saldos ? 'saldos.fecha' : 'contabilidad.fecha')} type="date" value={d.fecha} error={errores.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
+          {!saldos && <Campo nombre="concepto" etiqueta={t('manuales.concepto')} placeholder={t('manuales.conceptoEjemplo')} autoComplete="off" value={d.concepto} error={errores.concepto} onChange={(e) => cambiar({ concepto: e.target.value })} />}
         </div>
         {!id && plantillas.length > 0 && <div className="mt-4 flex flex-wrap items-center gap-2"><span className="text-sm text-suave">{t('manuales.usar')}</span>{plantillas.map((p) => (
           <span key={p.id} className="inline-flex items-center rounded-full border border-linea"><button type="button" className="min-h-9 rounded-full pr-1 pl-3.5 text-sm font-medium pulsable hover:text-principal" onClick={() => { cambiar({ concepto: p.concepto, lineas: aLineas(p.apuntes, p.apuntes.length + 1) }); setErrores({}) }}>{p.nombre}</button>
@@ -127,10 +128,10 @@ export function EditorAsiento({ empresaId, id, inicial, cuentas, plantillas, rec
       {fallo && <Aviso tono="error">{fallo}</Aviso>}
       {hecho && <Aviso tono="correcto">{hecho}</Aviso>}
       <div className="flex flex-wrap items-center gap-2.5">
-        <button type="submit" disabled={pendiente} className={estiloBoton({ tono: 'principal' })}>{pendiente ? <Girando /> : <Save size={16} aria-hidden />}{t(id ? 'manuales.guardarCambios' : 'manuales.guardar')}</button>
-        {!id && <Boton disabled={pendiente} onClick={() => enviar(true)}><Plus size={16} aria-hidden />{t('manuales.otro')}</Boton>}
-        {aPlantilla.length > 0 && <Boton tono="discreto" onClick={() => setPlantilla(true)}>{t('manuales.comoPlantilla')}</Boton>}
-        {!id && <p className="hidden basis-full text-sm text-suave sm:block">{([['Intro', 'teclaIntro'], ['=', 'teclaIgual'], ['Ctrl + Intro', 'teclaCtrl']] as const).map(([k, x]) => <span key={k} className="mr-4 whitespace-nowrap"><kbd className="rounded-md border border-linea bg-panel px-1.5 py-0.5 font-sans">{k}</kbd> {t(`manuales.${x}`)}</span>)}</p>}
+        <button type="submit" disabled={pendiente} className={estiloBoton({ tono: 'principal' })}>{pendiente ? <Girando /> : <Save size={16} aria-hidden />}{t(saldos ? (id ? 'saldos.guardarCambios' : 'saldos.guardar') : id ? 'manuales.guardarCambios' : 'manuales.guardar')}</button>
+        {!id && !saldos && <Boton disabled={pendiente} onClick={() => enviar(true)}><Plus size={16} aria-hidden />{t('manuales.otro')}</Boton>}
+        {aPlantilla.length > 0 && !saldos && <Boton tono="discreto" onClick={() => setPlantilla(true)}>{t('manuales.comoPlantilla')}</Boton>}
+        {!id && !saldos && <p className="hidden basis-full text-sm text-suave sm:block">{([['Intro', 'teclaIntro'], ['=', 'teclaIgual'], ['Ctrl + Intro', 'teclaCtrl']] as const).map(([k, x]) => <span key={k} className="mr-4 whitespace-nowrap"><kbd className="rounded-md border border-linea bg-panel px-1.5 py-0.5 font-sans">{k}</kbd> {t(`manuales.${x}`)}</span>)}</p>}
       </div>
     </form>
     {/* Fuera del formulario: lleva el suyo dentro */}

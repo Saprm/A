@@ -28,7 +28,7 @@ const SIN_DIBUJO = /[^\n\u0020-\u00ff\u0131\u0152\u0153\u2010-\u2026\u20ac\u2122
 const dibujable = (s: string) => s.replace(SIN_DIBUJO, (l) => ({ ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', '\t': ' ', '\r': '' })[l] ?? l.normalize('NFD').replace(/\p{M}/gu, '').replace(SIN_DIBUJO, '?'))
 const domicilio = (f: Fiscal) => [f.direccion, [f.codigoPostal, f.municipio].filter(Boolean).join(' '), f.provincia !== f.municipio ? f.provincia : null, f.pais && f.pais !== 'ES' ? PAISES[f.pais] : null].filter(Boolean) as string[]
 
-type Dibujable = Pick<Factura, 'codigo' | 'emisor' | 'cliente' | 'fecha' | 'lineas' | 'desglose' | 'preciosConIva' | 'cuotaRetencion' | 'retencionPct' | 'total' | 'notas' | 'formaPago' | 'descuento' | 'tipoDescuento' | 'base' | 'cuotaIva' | 'suplidos'>
+type Dibujable = Pick<Factura, 'codigo' | 'emisor' | 'cliente' | 'fecha' | 'desglose' | 'preciosConIva' | 'cuotaRetencion' | 'retencionPct' | 'total' | 'notas' | 'formaPago' | 'descuento' | 'tipoDescuento' | 'base' | 'cuotaIva' | 'suplidos'> & { lineas: Omit<Factura['lineas'][number], 'reparto'>[] }
   & { titulo: string; final: boolean; creado: Date | null; fechas: [string, string][]; rectifica?: { codigo: string; fecha: string; motivo: string }; vencimientos: { fecha: string; importe: bigint }[]; clienteOpcional?: boolean; legales?: string[]; sinPrecios?: boolean; firma?: boolean; entrega?: Entrega | null }
 
 /** Dibuja la factura solo con su copia fija: la misma factura da siempre el mismo documento. */

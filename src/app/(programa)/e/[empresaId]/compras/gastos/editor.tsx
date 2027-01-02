@@ -7,6 +7,7 @@ import { useBorrador } from '@/componentes/borrador'
 import { CamposContacto } from '@/componentes/campos-contacto'
 import { Confirmar } from '@/componentes/confirmar'
 import { Dialogo } from '@/componentes/dialogo'
+import { ElegirEtiquetas, PildorasEtiquetas } from '@/componentes/etiquetas'
 import { Formulario } from '@/componentes/formulario'
 import { Girando } from '@/componentes/movimiento'
 import { Nuevo } from '@/componentes/nuevo'
@@ -17,6 +18,7 @@ import { CLASES_PAPEL, DEDUCIBLES, MEDIOS_PAGO, REGIMENES, type Regimen } from '
 import { aCentimos, aEuros, euros, leerNumero, numero, paraEditar, repartir } from '@/modulos/dinero/calculo'
 import { sumarDias } from '@/modulos/dinero/fechas'
 import type { Duda, ProveedorLeido } from '@/modulos/escaner/tipos'
+import type { Reparto } from '@/modulos/etiquetas/tipos'
 import { esNifPersona } from '@/modulos/nif/calculo'
 import { t } from '@/textos'
 import { confirmar, guardar, nuevoProveedor, papelera, proveedor, type GastoGuardado } from './acciones'
@@ -24,7 +26,7 @@ import { ElegirPersona, type Personas } from './persona'
 import { RepartirPorcentaje } from './repartir'
 
 type Impuesto = { clave: string; clase: 'iva' | 'retencion'; nombre: string; porcentaje: string; desde: string; hasta: string | null }
-type LineaGuardada = EntradaGasto['lineas'][number] & { nombreCuenta: string }
+type LineaGuardada = EntradaGasto['lineas'][number] & { nombreCuenta: string; reparto: Reparto }
 export type EstadoEditor = Omit<EntradaGasto, 'lineas'> & { lineas: LineaGuardada[] }
 type Linea = LineaGuardada & { k: number; /** Escrita a mano: ya no se recalcula sola. */ cuotaPropia: boolean; /** La base ha salido del total. */ baseSola: boolean }
 type Estado = Omit<EstadoEditor, 'lineas'> & { lineas: Linea[]; venceSolo: boolean; retencionPropia: boolean; dias: number }
@@ -38,7 +40,7 @@ const etiqueta = 'mb-1.5 block font-medium', pequena = 'mb-1 block text-sm text-
 const Error_ = ({ children }: { children?: string }) => (children ? <p className="mt-1 text-sm font-medium text-error">{children}</p> : null)
 const leer = (v: string) => { const n = leerNumero(v); return n && n.decimalPlaces() <= 2 ? aCentimos(n) : 0n }
 const escribir = (c: bigint) => paraEditar(aEuros(c), 2)
-const vacia = (x: Partial<Linea> = {}): Linea => ({ k: ++clave, concepto: '', cuenta: '', nombreCuenta: '', base: '', iva: 'iva21', cuota: '', deduciblePct: '100', etiquetas: '', cuotaPropia: false, baseSola: true, ...x })
+const vacia = (x: Partial<Linea> = {}): Linea => ({ k: ++clave, concepto: '', cuenta: '', nombreCuenta: '', base: '', iva: 'iva21', cuota: '', deduciblePct: '100', reparto: [], cuotaPropia: false, baseSola: true, ...x })
 
 /** Todo lo que se calcula solo: lo que la persona ha escrito a mano no se toca. */
 function recalcular(d: Estado, pct: (clave: string | null) => string): Estado {
@@ -65,7 +67,7 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
     // Una línea en blanco es solo un hueco para escribir: no se guarda
     const llenas = d.lineas.map((l, i) => [l, i] as const).filter(([l]) => l.concepto.trim() || l.base.trim() || l.cuenta)
     const { clase, contactoId, numero, fecha, vence, regimen, conDatos, retencion, cuotaRetencion, total, pagadoMedio, empleadoId, tarjetaId, pagadoFecha, noDuplicado, notas } = d
-    const g = await guardar(empresaId, id, { clase, contactoId, numero, fecha, vence, regimen, conDatos, retencion, cuotaRetencion, total, pagadoMedio, empleadoId, tarjetaId, pagadoFecha, noDuplicado, notas, lineas: llenas.map(([{ concepto, cuenta, base, iva, cuota, deduciblePct, etiquetas }]) => ({ concepto, cuenta, base, iva, cuota, deduciblePct, etiquetas })) })
+    const g = await guardar(empresaId, id, { clase, contactoId, numero, fecha, vence, regimen, conDatos, retencion, cuotaRetencion, total, pagadoMedio, empleadoId, tarjetaId, pagadoFecha, noDuplicado, notas, lineas: llenas.map(([{ concepto, cuenta, base, iva, cuota, deduciblePct, reparto }]) => ({ concepto, cuenta, base, iva, cuota, deduciblePct, reparto })) })
     return { ...g, errores: Object.fromEntries(Object.entries(g.errores).map(([k, v]) => { const m = k.match(/^lineas\.(\d+)\.(.+)$/); return [m ? `lineas.${llenas[Number(m[1])]?.[1]}.${m[2]}` : k, v] })) }
   }, [empresaId])
   const [conPrimera] = useState(primera)
@@ -199,7 +201,7 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
           <Panel>
             <h2 className="mb-3 text-lg font-semibold">{t('compras.enQue')}</h2>
             <div className="flex flex-col gap-4" onChange={(e) => { if (/^(base|iva|cuota)-/.test((e.target as HTMLElement).id)) visto('lineas') }}>{d.lineas.map((l, i) => {
-              const fallos = ['concepto', 'base', 'cuota', 'deduciblePct', 'etiquetas'].map((k) => err(`lineas.${i}.${k}`)).filter(Boolean), otra = !(DEDUCIBLES as readonly string[]).includes(l.deduciblePct)
+              const fallos = ['concepto', 'base', 'cuota', 'deduciblePct', 'reparto'].map((k) => err(`lineas.${i}.${k}`)).filter(Boolean), otra = !(DEDUCIBLES as readonly string[]).includes(l.deduciblePct)
               return (
                 <div key={l.k} role="group" aria-label={t('compras.linea', { n: i + 1 })} className="animate-aparecer border-b border-linea pb-4 last:border-0 last:pb-0">
                   <div className="grid grid-cols-12 items-end gap-2">
@@ -213,7 +215,7 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
                     <div className="col-span-5 sm:col-span-3"><label htmlFor={`deducible-${l.k}`} className={pequena}>{t('compras.deducible')}</label><select id={`deducible-${l.k}`} value={otra ? 'otro' : l.deduciblePct} disabled={!Number(pct(l.iva))} onChange={(e) => linea(l.k, { deduciblePct: e.target.value === 'otro' ? '' : e.target.value })} className={cx(estiloEntrada, 'px-2 disabled:opacity-60')}>{DEDUCIBLES.map((x) => <option key={x} value={x}>{t(`deducibles.d${x}`)}</option>)}<option value="otro">{t('deducibles.otro')}</option></select></div>
                     <button type="button" aria-label={t('ventas.quitarLinea', { n: i + 1 })} onClick={() => cambiar((a) => ({ lineas: a.lineas.length > 1 ? a.lineas.filter((x) => x.k !== l.k) : [vacia()] }))} className="col-span-2 grid min-h-10 place-items-center rounded-full text-suave pulsable hover:bg-tinte hover:text-error sm:col-span-1"><Trash2 size={16} aria-hidden /></button>
                     {otra && <div className="col-span-12 flex animate-aparecer items-center gap-2 text-sm"><label htmlFor={`parte-${l.k}`}>{t('compras.deducibleParte')}</label><input id={`parte-${l.k}`} inputMode="decimal" autoComplete="off" value={l.deduciblePct} onChange={(e) => linea(l.k, { deduciblePct: e.target.value })} className={cx(estiloEntrada, 'w-20 text-right')} />%</div>}
-                    {(d.lineas.length > 1 || l.etiquetas) && <div className="col-span-12"><label htmlFor={`etiquetas-${l.k}`} className={pequena}>{t('compras.etiquetas')}</label><input id={`etiquetas-${l.k}`} value={l.etiquetas} autoComplete="off" placeholder={t('compras.etiquetasEjemplo')} onChange={(e) => linea(l.k, { etiquetas: e.target.value })} className={estiloEntrada} /></div>}
+                    <div className="col-span-12 -mx-1 flex flex-wrap items-center gap-2 empty:hidden"><PildorasEtiquetas reparto={l.reparto} /><ElegirEtiquetas valor={l.reparto} que={l.concepto || l.nombreCuenta || t('compras.linea', { n: i + 1 })} alGuardar={(reparto) => linea(l.k, { reparto })} /></div>
                   </div>
                   {dudas.has('lineas') && <p className="mt-1.5 text-sm font-medium text-aviso">{t('escaner.compruebaImportes')}</p>}
                   {l.deduciblePct === '50' && <p className="mt-1.5 animate-aparecer text-sm text-suave">{t('compras.mitadAyuda')}</p>}
@@ -232,7 +234,7 @@ export function Editor({ empresaId, id: idInicial, inicial, primera, nombreProve
               // Cada línea se parte en las mismas partes, y los céntimos que sobran van a la mayor: la suma no cambia
               lineas: a.lineas.filter((l) => l.base.trim()).flatMap((l) => {
                 const pesos = partes.map((p) => p.peso), bases = repartir(leer(l.base), pesos), cuotas = repartir(leer(l.cuota), pesos)
-                return partes.map((p, i) => vacia({ concepto: l.concepto, cuenta: l.cuenta, nombreCuenta: l.nombreCuenta, iva: l.iva, deduciblePct: l.deduciblePct, base: escribir(bases[i]!), cuota: escribir(cuotas[i]!), cuotaPropia: true, baseSola: false, etiquetas: [l.etiquetas, p.etiqueta].filter(Boolean).join(', ') }))
+                return partes.map((p, i) => vacia({ concepto: l.concepto, cuenta: l.cuenta, nombreCuenta: l.nombreCuenta, iva: l.iva, deduciblePct: l.deduciblePct, base: escribir(bases[i]!), cuota: escribir(cuotas[i]!), cuotaPropia: true, baseSola: false, reparto: p.etiqueta ? [...l.reparto.filter((x) => !p.grupo.includes(x.etiqueta)), { etiqueta: p.etiqueta, pct: '100' }] : l.reparto }))
               }),
             }))} />}</div>
           </Panel>

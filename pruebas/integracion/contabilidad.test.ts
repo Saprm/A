@@ -31,7 +31,7 @@ const capital = asiento([['57200000', '3000', ''], ['10000000', '', '3000']], { 
 const gasto = async (mas: Partial<EntradaGasto> = {}, ctx = c) => {
   const id = await guardarGasto(ctx, null, esquemaGasto.parse({
     clase: 'factura', contactoId: k, numero: `N-${++n}`, fecha: DIA, vence: DIA, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: '', total: '121', pagadoMedio: null, empleadoId: null, pagadoFecha: null, noDuplicado: true, notas: '',
-    lineas: [{ concepto: 'Cosa', cuenta: '62900000', base: '100', iva: 'iva21', cuota: '21', deduciblePct: '100', etiquetas: '' }], ...mas,
+    lineas: [{ concepto: 'Cosa', cuenta: '62900000', base: '100', iva: 'iva21', cuota: '21', deduciblePct: '100' }], ...mas,
   } satisfies EntradaGasto))
   await confirmarGasto(ctx, id)
   return id
@@ -146,7 +146,7 @@ describe('tarjetas de crédito', () => {
     await anularPago(c, g.pagos[0]!.id)
     await reabrirGasto(c, id)
     expect((await obtenerGasto(c, id))!).toMatchObject({ estado: 'borrador', pagadoMedio: 'tarjeta', tarjetaId: visa })
-    await guardarGasto(c, id, esquemaGasto.parse({ clase: 'factura', contactoId: k, numero: 'S/T', fecha: DIA, vence: null, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: '', total: '121', pagadoMedio: 'tarjeta', empleadoId: null, pagadoFecha: DIA, noDuplicado: true, notas: '', lineas: [{ concepto: 'Cosa', cuenta: '62900000', base: '100', iva: 'iva21', cuota: '21', deduciblePct: '100', etiquetas: '' }] }))
+    await guardarGasto(c, id, esquemaGasto.parse({ clase: 'factura', contactoId: k, numero: 'S/T', fecha: DIA, vence: null, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: '', total: '121', pagadoMedio: 'tarjeta', empleadoId: null, pagadoFecha: DIA, noDuplicado: true, notas: '', lineas: [{ concepto: 'Cosa', cuenta: '62900000', base: '100', iva: 'iva21', cuota: '21', deduciblePct: '100' }] }))
     await expect(confirmarGasto(c, id)).rejects.toThrow('con qué tarjeta')
     await guardarTarjeta(c, visa, { activa: false })
     expect((await tarjetasParaPagar(c)).map((x) => x.activa)).toEqual([false])

@@ -29,7 +29,10 @@
     "municipio": "Escribe el municipio.", "importeGasto": "Escribe un importe con dos decimales como mucho. Ejemplo: 121,00", "cadencia": "Elige cada cuánto se repite.",
     "importeAsiento": "Escribe un importe, por ejemplo 120,50.", "importeNegativo": "Escríbelo en positivo. Para restar, ponlo en la otra columna.", "eligeCuenta": "Elige una cuenta de la lista.",
     "conceptoAsiento": "Escribe qué ha pasado.", "dosLados": "Una línea va al Debe o al Haber, no a los dos.", "sinImporte": "Falta el importe.",
-    "dosCuentas": "Un asiento necesita al menos dos cuentas.", "motivo": "Escribe el motivo.", "medio": "Elige cómo se ha pagado."
+    "dosCuentas": "Un asiento necesita al menos dos cuentas.", "motivo": "Escribe el motivo.", "medio": "Elige cómo se ha pagado.", "vida": "Escribe los años, entre 1 y 200.",
+    "residual": "No puede ser más que el valor.", "inicioActivo": "No puede ser antes de la compra.", "previo": "Es más de lo que se puede amortizar de este activo.",
+    "tipoInteres": "Escribe un porcentaje entre 0 y 50.", "cuotas": "Escribe cuántas cuotas son, entre 1 y 600.", "carencia": "Tiene que ser menor que el número de cuotas.",
+    "primeraCuota": "No puede ser antes de recibir el préstamo.", "comision": "La comisión no puede ser mayor que el préstamo."
   },
   "nif": {
     "forma_mal_entidad": "El NIF de una empresa es una letra, 7 cifras y una cifra o letra final. Ejemplo: B12345674", "forma_mal": "El NIF de una sociedad es una letra y 8 cifras. Ejemplo: B12345674",
@@ -49,7 +52,8 @@
     "nuevoProducto": "Producto o servicio", "principal": "Menú principal", "inicio": "Inicio", "ajustes": "Ajustes", "plegar": "Plegar el menú", "desplegar": "Desplegar el menú",
     "empresa": "Cambiar de empresa", "misEmpresas": "Ver todas las empresas", "nuevaEmpresa": "Crear una empresa", "cuenta": "Mi cuenta", "salir": "Cerrar sesión", "temaClaro": "Usar el tema claro",
     "temaOscuro": "Usar el tema oscuro", "usuario": "Menú de {nombre}", "nuevoTique": "Ticket", "nuevoPresupuesto": "Presupuesto", "nuevoPedido": "Pedido", "nuevoAlbaran": "Albarán",
-    "nuevoContrato": "Contrato", "compras": "Compras", "nuevoGasto": "Gasto", "escanear": "Escanear gastos", "nuevoDesplazamiento": "Kilometraje o dieta", "nuevoAsiento": "Asiento a mano"
+    "nuevoContrato": "Contrato", "compras": "Compras", "nuevoGasto": "Gasto", "escanear": "Escanear gastos", "nuevoDesplazamiento": "Kilometraje o dieta", "nuevoAsiento": "Asiento a mano",
+    "nuevoActivo": "Activo", "nuevoPrestamo": "Préstamo"
   },
   "buscador": {
     "abrir": "Buscar", "titulo": "Buscar en todo el programa", "campo": "Documento, contacto, NIF, producto, cuenta o pantalla", "facturas": "Factura", "contactos": "Contacto", "productos": "Producto",
@@ -146,7 +150,12 @@
     "reembolsos_crear": "ha devuelto dinero a una persona el", "reembolsos_cambiar": "ha anulado la devolución del", "asientos_crear": "ha escrito el asiento",
     "asientos_cambiar": "ha cambiado el asiento", "apuntes_cambiar": "ha cambiado la cuenta de ingreso de una factura a la", "plantillas_asiento_crear": "ha guardado la plantilla",
     "plantillas_asiento_cambiar": "ha cambiado la plantilla", "plantillas_asiento_borrar": "ha borrado la plantilla", "bloqueos_crear": "ha cerrado el mes de",
-    "bloqueos_cambiar": "ha reabierto el mes de", "tarjetas_crear": "ha añadido la tarjeta", "tarjetas_cambiar": "ha cambiado la tarjeta", "apuntes_crear": "ha apuntado en la cuenta"
+    "bloqueos_cambiar": "ha reabierto el mes de", "tarjetas_crear": "ha añadido la tarjeta", "tarjetas_cambiar": "ha cambiado la tarjeta", "apuntes_crear": "ha apuntado en la cuenta",
+    "grupos_etiquetas_crear": "ha creado el grupo de etiquetas", "grupos_etiquetas_cambiar": "ha cambiado el grupo de etiquetas", "grupos_etiquetas_borrar": "ha borrado el grupo de etiquetas",
+    "etiquetas_crear": "ha creado la etiqueta", "etiquetas_cambiar": "ha cambiado la etiqueta", "etiquetas_borrar": "ha borrado la etiqueta", "activos_crear": "ha añadido el activo",
+    "activos_cambiar": "ha cambiado el activo", "activos_borrar": "ha borrado el activo", "amortizaciones_crear": "ha apuntado una amortización hasta el",
+    "amortizaciones_cambiar": "ha deshecho la amortización hasta el", "prestamos_crear": "ha añadido el préstamo", "prestamos_cambiar": "ha cambiado el préstamo",
+    "prestamos_borrar": "ha borrado el préstamo", "cuotas_crear": "ha calculado la cuota del", "cuotas_cambiar": "ha cambiado la cuota del", "cuotas_borrar": "ha borrado la cuota del"
   },
   "origenes": { "web": "Web", "movil": "Móvil", "tarea": "Tarea automática", "ia": "IA", "mcp": "MCP", "sistema": "Programa" },
   "campos": {
@@ -173,7 +182,12 @@
     "dudas": "Datos por comprobar", "leido_en": "Leído", "empleado_id": "Persona", "recurrente_id": "Gasto que se repite", "modelo_id": "Gasto que se copia", "reembolso_id": "Devolución",
     "inicio": "Primera fecha", "hasta": "Hasta", "pausado": "En pausa", "lugar": "Lugar", "noche": "Durmió fuera", "extranjero": "En otro país", "exceso": "Parte que tributa",
     "anula_id": "Asiento que deshace", "detalle": "Cuentas e importes", "mes": "Mes", "cerrado_por": "Cerrado por", "cerrado_en": "Cerrado", "reabierto_por": "Reabierto por",
-    "reabierto_en": "Reabierto", "tarjeta_id": "Tarjeta", "apuntes": "Cuentas e importes", "debe": "Debe", "haber": "Haber", "ejercicio": "Año"
+    "reabierto_en": "Reabierto", "tarjeta_id": "Tarjeta", "apuntes": "Cuentas e importes", "debe": "Debe", "haber": "Haber", "ejercicio": "Año", "grupo_id": "Grupo", "reparto": "Etiquetas",
+    "valor": "Cuánto costó", "residual": "Valor al final", "porcentaje": "Amortización al año (%)", "fecha_compra": "Fecha de compra", "previo": "Ya amortizado antes",
+    "previo_hasta": "Amortizado hasta el", "baja_fecha": "Fecha de venta o baja", "baja_motivo": "Venta o baja", "baja_precio": "Vendido por", "baja_factura_id": "Factura de venta",
+    "baja_asiento_id": "Asiento de la baja", "cuenta_amortizacion": "Cuenta de amortización", "cuenta_gasto": "Cuenta de gasto", "activo_id": "Activo", "prestamo_id": "Préstamo",
+    "anulada_en": "Deshecha", "tipo_interes": "Interés al año (%)", "cada": "Meses entre cuotas", "cuenta_corto": "Cuenta a corto plazo", "cuenta_largo": "Cuenta a largo plazo", "capital": "Capital",
+    "interes": "Intereses", "pagada_en": "Pagada"
   },
   "copias": {
     "texto": "Cada copia guarda todas las empresas en un archivo cifrado. Se hace una al día, en cuanto el ordenador está encendido.", "hacer": "Hacer una copia ahora",
@@ -310,7 +324,8 @@
     "verGasto": "Ver gasto", "verReembolso": "Ver lo que se debe a las personas", "resumen": "Resumen", "balances": "Balances", "aMano": "A mano", "deshecho": "Deshecho", "cambiar": "Cambiar",
     "duplicar": "Duplicar", "deshacer": "Deshacer", "verT": "Ver en T", "verTabla": "Ver la tabla", "asientoDel": "Asiento {n} del {fecha}",
     "saldoDebe": "El Debe suma {importe} más que el Haber: ese es el saldo.", "saldoHaber": "El Haber suma {importe} más que el Debe: ese es el saldo.",
-    "saldoCero": "Los dos lados suman lo mismo: la cuenta está a cero."
+    "saldoCero": "Los dos lados suman lo mismo: la cuenta está a cero.", "activos": "Activos", "prestamos": "Préstamos", "etiquetas": "Etiquetas", "saldos": "Saldos iniciales",
+    "esApertura": "Saldos iniciales", "verActivo": "Ver el activo", "verPrestamo": "Ver el préstamo"
   },
   "cuentas": {
     "codigo": "Número", "nombre": "Nombre", "anadir": "Añadir una cuenta", "guardar": "Añadir la cuenta", "codigoAyuda": "Con {n} cifras. Las primeras son las de una cuenta del cuadro oficial.",
@@ -821,7 +836,7 @@
     "c59": "Pérdidas de valor de inversiones a menos de un año.", "c60": "Lo que compras para vender o fabricar.", "c608": "Mercancía que devuelves a un proveedor: resta de tus compras.",
     "c609": "Descuentos por comprar mucho: restan de tus compras.", "c61": "Diferencia entre lo que había en el almacén al empezar el año y lo que hay al acabar.",
     "c62": "Servicios que pagas para trabajar.", "c621": "Alquileres.", "c622": "Reparaciones y mantenimiento.", "c623": "Trabajos de profesionales, como la gestoría o un abogado.",
-    "c624": "Transporte y mensajería.", "c625": "Seguros.", "c626": "Comisiones del banco.", "c627": "Publicidad.", "c628": "Luz, agua, gas, teléfono y combustible.",
+    "c624": "Transporte y mensajería.", "c625": "Seguros.", "c626": "Comisiones y otros gastos del banco.", "c627": "Publicidad.", "c628": "Luz, agua, gas, teléfono y combustible.",
     "c629": "Otros gastos, como viajes, material de oficina o limpieza.", "c63": "Impuestos.", "c630": "El impuesto sobre el beneficio de la empresa.",
     "c631": "Tasas e impuestos locales, como el IBI o la basura.", "c64": "Lo que cuesta el personal.", "c640": "Sueldos, antes de quitar retenciones.",
     "c642": "La Seguridad Social que paga la empresa por su personal.", "c65": "Pérdidas del día a día, como un cliente que no paga.",
@@ -831,7 +846,12 @@
     "c708": "Devoluciones y descuentos a clientes: restan de tus ventas.", "c709": "Descuentos por comprar mucho: restan de tus ventas.", "c71": "Cambio en lo que tienes fabricado en el almacén.",
     "c73": "Lo que la empresa ha fabricado o construido para ella misma.", "c74": "Ayudas y subvenciones del año.", "c75": "Otros ingresos, como el alquiler de un local tuyo.",
     "c76": "Lo que ganas por tener dinero invertido.", "c77": "Ganancias al vender bienes e ingresos fuera de lo normal.", "c79": "Recuperación de pérdidas que se habían apuntado antes.",
-    "c8": "Gastos que van directos al patrimonio, sin pasar por el resultado del año.", "c9": "Ingresos que van directos al patrimonio, sin pasar por el resultado del año."
+    "c8": "Gastos que van directos al patrimonio, sin pasar por el resultado del año.", "c9": "Ingresos que van directos al patrimonio, sin pasar por el resultado del año.",
+    "c5201": "Lo que debes al banco por pólizas y tarjetas de crédito.", "c671": "Lo que pierdes al vender o tirar un bien que aún valía algo en tus cuentas.",
+    "c771": "Lo que ganas al vender un bien por más de lo que valía en tus cuentas.", "c670": "Lo que pierdes al vender o dejar un programa o una marca que aún valía algo en tus cuentas.",
+    "c770": "Lo que ganas al vender un programa o una marca por más de lo que valía en tus cuentas.",
+    "c680": "Lo que pierden de valor este año tus programas y otros bienes que no se tocan. No sale dinero.",
+    "c681": "Lo que pierden de valor este año tus máquinas, muebles y demás bienes por usarlos. No sale dinero.", "c210": "Terrenos. No pierden valor por usarlos, así que no se amortizan."
   },
   "modelos": {
     "activo": "Activo", "anc": "Activo no corriente", "anc1": "Inmovilizado intangible", "anc2": "Inmovilizado material", "anc3": "Inversiones inmobiliarias",
@@ -869,7 +889,9 @@
     "cerrar": "Cerrar el mes", "cerrarIgual": "Cerrar de todos modos", "cerrarTitulo": "¿Cerrar {mes}?",
     "cerrarTexto": "No se podrá crear, cambiar ni anular nada de ese mes. Un administrador puede reabrirlo escribiendo el motivo.", "quedan": "Aún queda esto pendiente", "reabrir": "Reabrir el mes",
     "reabrirTitulo": "Reabrir {mes}", "reabrirTexto": "Se podrá volver a cambiar todo lo de ese mes. El motivo queda en el historial.", "motivo": "Por qué lo reabres",
-    "motivoEjemplo": "Ejemplo: ha llegado un gasto tarde"
+    "motivoEjemplo": "Ejemplo: ha llegado un gasto tarde", "sinAmortizar": "Hay {n} activos con amortización por apuntar", "unSinAmortizar": "Hay un activo con amortización por apuntar",
+    "cuotas": "Hay {n} cuotas de préstamo sin apuntar", "unaCuota": "Hay una cuota de préstamo sin apuntar", "sinFicha": "Hay {n} compras de bienes sin ficha",
+    "unaSinFicha": "Hay una compra de un bien sin ficha"
   },
   "manuales": {
     "noCuadra": "No cuadra: faltan {importe} € en el {lado}.", "otroAnio": "La fecha tiene que seguir en {anio}. Para otro año, deshaz este asiento y haz uno nuevo.",
@@ -915,5 +937,130 @@
     "resultadoAyuda": "Parte de lo que has vendido y va restando los gastos hasta llegar al resultado. Los gastos salen en negativo. Pulsa una línea para ver sus cuentas. Ejemplo: ventas de 10.000 € y gastos de 8.000 € dan un resultado de 2.000 €.",
     "sumasAyuda": "De cada cuenta, lo que suma su Debe, lo que suma su Haber y la diferencia. Abajo, el total del Debe y el del Haber tienen que ser iguales. Sirve para repasar que no haya nada raro.",
     "cuadra": "Cuadra: lo que tienes es igual a lo tuyo más lo que debes."
+  },
+  "tiposActivo": {
+    "maquinaria": "Maquinaria", "mobiliario": "Muebles", "informatica": "Ordenadores y equipos informáticos", "electronica": "Otros equipos electrónicos",
+    "instalaciones": "Instalaciones (aire, electricidad, alarma...)", "utiles": "Útiles y herramientas", "vehiculo": "Coches, furgonetas y motos", "camion": "Camiones",
+    "carretilla": "Transporte dentro del local", "programas": "Programas informáticos", "local": "Local, oficina o vivienda", "nave": "Nave industrial", "almacen": "Almacén", "terreno": "Terreno",
+    "otro": "Otro"
+  },
+  "activos": {
+    "titulo": "Activos", "texto": "Lo que has comprado para usarlo varios años y el valor que va perdiendo.",
+    "ayuda": "Una máquina que dura años no es un gasto entero del año en que la compras: cada año se apunta como gasto una parte. Eso es amortizar. Ejemplo: una máquina de 1.200,00 € que dura 4 años son 300,00 € de gasto al año. Si la compras el 1 de julio, el primer año solo cuentan seis meses: 150,00 €.",
+    "nuevo": "Nuevo activo", "nuevoTexto": "Con estos datos el programa calcula cuánto gasto va a cada año.", "vacio": "Aún no hay activos",
+    "vacioTexto": "Cuando compres algo que dure años, como una máquina o un ordenador, añade aquí su ficha.", "cambiando": "Cambiar {nombre}", "noExiste": "Este activo ya no existe.",
+    "yaNoEsta": "Este activo ya no está en la empresa.", "antesFicha": "Este gasto tiene una ficha en Activos: «{nombre}». Elimínala antes de corregir el gasto.",
+    "valorFijo": "Ya tiene amortizaciones apuntadas. Para cambiarlo, deshazlas antes.", "masQueCompra": "En esa compra quedan {importe} sin ficha.",
+    "esTerreno": "Está apuntado como terreno. Corrige antes la cuenta en el gasto.", "conAsientos": "Tiene amortizaciones apuntadas. Deshazlas antes de eliminarlo.",
+    "mesSinAcabar": "Solo se apuntan meses terminados.", "alDia": "No queda nada por apuntar.", "nadaQueDeshacer": "No hay nada que deshacer.",
+    "cambioDespues": "Después de esa amortización cambiaste los años o el valor. Ya no se puede deshacer.", "antesDeComprar": "No puede ser antes de la compra.",
+    "yaAmortizado": "Ya está amortizado hasta el {fecha}. Deshaz esa amortización o elige una fecha posterior.", "facturaCorta": "La factura {codigo} solo tiene {importe} de base.",
+    "conceptoAmortizacion": "Amortización de {nombre} hasta el {fecha}", "conceptoDeshacer": "Se deshace: {nombre}", "conceptoVenta": "Venta de {nombre}", "conceptoBaja": "Baja de {nombre}",
+    "nombre": "Qué es", "nombreEjemplo": "Ejemplo: tostadora de la tienda", "tipo": "Clase", "valor": "Cuánto costó", "valorAyuda": "Sin el IVA que te descuentas.", "fechaCompra": "Fecha de compra",
+    "inicio": "Empezó a usarse", "inicioAyuda": "Se cuenta desde el primer mes completo.", "vida": "Cuánto dura", "anios": "años", "porcentajeAnual": "% al año", "comoDura": "En años o en porcentaje",
+    "residual": "Valor al final", "residualAyuda": "Lo que esperas sacar al venderlo. Casi siempre, nada.", "previo": "Ya amortizado antes",
+    "previoAyuda": "Solo si ya lo tenías antes de usar este programa.", "previoHasta": "Amortizado hasta el", "notas": "Notas", "masDatos": "Más datos", "guardar": "Guardar el activo",
+    "fiscal": "Para esta clase, Hacienda admite hasta un {pct} % al año y que dure como mucho {anios} años.",
+    "pasa": "Pones un {pct} % al año. Lo que pasa del {maximo} % es gasto en tu contabilidad, pero ese año no te rebaja impuestos.",
+    "corto": "Es menos del mínimo de Hacienda. Lo que no amortices ahora quizá no lo puedas descontar después.", "cadaAnio": "Son {importe} de gasto al año.",
+    "primero": "El primer año, {importe} ({meses} meses).", "terreno": "Un terreno no pierde valor por usarlo: no se amortiza.", "deCompra": "Sale del gasto {codigo}.",
+    "soloAdelante": "El cambio vale de aquí en adelante. Lo ya apuntado no se toca.", "compro": "Costó", "amortizado": "Amortizado", "queda": "Le queda de valor", "pct": "{pct} % al año",
+    "sinFicha": "Compras que necesitan ficha", "sinFichaTexto": "Las apuntaste como algo que dura años. Sin ficha no se amortizan.", "hacerFicha": "Hacer la ficha",
+    "hacerFichaDe": "Hacer la ficha de {nombre}", "pendiente": "Amortización por apuntar", "pendienteTexto": "Hasta el {fecha} faltan {importe}.", "apuntar": "Apuntar la amortización",
+    "apuntarTitulo": "Apuntar la amortización", "apuntarTexto": "Se hará un asiento por cada activo y año. Se pueden deshacer.", "apuntada": "Amortización apuntada.",
+    "linea": "{nombre}, hasta el {fecha}", "cuadro": "Cuadro de amortización", "anio": "Año", "cuota": "Gasto del año", "acumulada": "Acumulado", "resto": "Queda", "antes": "Antes",
+    "asientos": "Asientos", "sinAsientos": "Aún no hay asientos de este activo.", "datos": "Datos", "cuenta": "Cuenta", "compra": "Compra", "factura": "Factura de venta",
+    "deshacer": "Deshacer la última amortización", "deshacerTitulo": "¿Deshacer la última amortización?", "deshacerTexto": "Se hace el asiento contrario y podrás volver a apuntarla.",
+    "vender": "Vender o dar de baja", "venderTitulo": "Vender o dar de baja", "venderTexto": "El programa amortiza hasta el último mes completo, quita el activo y apunta si has ganado o perdido.",
+    "motivo": "Qué ha pasado", "venta": "Lo he vendido", "baja": "Se ha roto, perdido o tirado", "fechaBaja": "Cuándo", "precio": "Por cuánto, sin IVA", "donde": "Dónde está apuntado lo cobrado",
+    "enFactura": "{codigo} · {cliente} · {base}", "enBanco": "No hay factura: entró en el banco", "enCaja": "No hay factura: entró en la caja",
+    "dondeAyuda": "Vender un activo suele llevar factura con IVA. Hazla antes en Ventas y elígela aquí: así no cuenta como una venta normal.", "confirmarBaja": "Quitarlo de mis activos",
+    "vendido": "Vendido", "deBaja": "De baja", "vendidoEl": "Vendido el {fecha} por {importe}.", "bajaEl": "Dado de baja el {fecha}.", "ganado": "Has ganado {importe}.",
+    "perdido": "Has perdido {importe}.", "niUno": "Ni has ganado ni has perdido.", "deshacerBaja": "Deshacer la baja", "deshacerBajaTitulo": "¿Deshacer la baja?",
+    "deshacerBajaTexto": "El activo vuelve a estar en la empresa. Se hace el asiento contrario.", "eliminarTitulo": "¿Eliminar esta ficha?",
+    "eliminarTexto": "La compra sigue apuntada. Solo desaparece la ficha, y dejará de amortizarse.", "verFinal": "Ver los {n} años", "activosDe": "Tus activos", "verAsientos": "Ver los {n} asientos",
+    "yaApuntado": "ya apuntado", "eliminar": "Eliminar la ficha"
+  },
+  "clasesPrestamo": { "prestamo": "Préstamo", "poliza": "Póliza de crédito" },
+  "cadaCuanto": { "m1": "Cada mes", "m3": "Cada tres meses", "m6": "Cada seis meses", "m12": "Cada año" },
+  "prestamos": {
+    "titulo": "Préstamos", "texto": "Lo que debes a los bancos, cuota a cuota.",
+    "ayuda": "Cada cuota tiene dos partes: el capital, que es devolver lo prestado, y los intereses, que son el gasto. Ejemplo: de una cuota de 860,66 €, si 50,00 € son intereses, solo esos 50,00 € son gasto; los otros 810,66 € bajan lo que debes. Lo que tienes que devolver en los próximos doce meses es deuda a corto plazo y el resto, a largo.",
+    "nuevo": "Nuevo préstamo", "nuevoTexto": "El programa calcula el cuadro de cuotas. Compáralo con el que te dio el banco.", "vacio": "Aún no hay préstamos",
+    "vacioTexto": "Añade un préstamo del banco o una póliza de crédito para llevar sus cuotas y sus intereses.", "noExiste": "Este préstamo ya no existe.",
+    "noCoincide": "En esas cuentas debes {saldo} y aquí pones {importe}. Tiene que ser lo mismo.", "conMovimientos": "Tiene cuotas o movimientos apuntados. Deshazlos antes de eliminarlo.",
+    "pagado": "Ya está todo pagado.", "demasiado": "Solo debes {importe}.", "ultima": "Es la última cuota: el capital tiene que ser {importe}.", "sinCuotas": "No hay cuotas pagadas.",
+    "sinCuotasDesde": "No quedan cuotas sin pagar desde ese día.", "nadaACorto": "No hay nada que pasar a corto plazo.", "sinLimite": "Solo te quedan {importe} de límite.",
+    "cuentaPoliza": "Póliza {nombre}", "cuentaCorto": "{nombre}, a corto plazo", "cuentaLargo": "{nombre}, a largo plazo", "concepto": "Entra el dinero de {nombre}",
+    "conceptoComision": "Comisión de {nombre}", "conceptoDeshacer": "Se deshace un asiento de {nombre}", "conceptoCuota": "Cuota {n} de {nombre}",
+    "conceptoCorto": "{nombre}: lo que vence en los doce meses desde el {fecha} pasa a corto plazo", "concepto_disponer": "Dinero que sacas de {nombre}",
+    "concepto_devolver": "Dinero que devuelves a {nombre}", "concepto_intereses": "Intereses de {nombre}", "clase": "Qué es",
+    "polizaAyuda": "Una póliza es un límite del que sacas y devuelves dinero cuando quieres.", "nombre": "Nombre", "nombreEjemplo": "Ejemplo: préstamo de la furgoneta", "importe": "Cuánto te prestan",
+    "importeQueda": "Cuánto te queda por devolver", "limite": "Límite", "fecha": "Cuándo entró el dinero", "fechaQueda": "Desde qué día", "fechaPoliza": "Desde cuándo", "vence": "Hasta cuándo",
+    "tipoInteres": "Interés al año (%)", "tipoAyuda": "El TIN que pone el contrato, no la TAE.", "cuotas": "Cuántas cuotas", "cuotasQuedan": "Cuántas cuotas quedan", "primera": "Primera cuota",
+    "primeraQueda": "Próxima cuota", "cada": "Cada cuánto", "comision": "Comisión de apertura", "comisionAyuda": "Si el banco la descontó al darte el dinero.", "carencia": "Cuotas solo de intereses",
+    "carenciaAyuda": "Al principio, si las hay.", "yaEstaba": "Ya lo tenía antes de usar este programa",
+    "yaEstabaAyuda": "No se apunta la entrada del dinero: la deuda ya está en tus saldos iniciales.", "cuentaLargoCampo": "Cuenta donde está lo de más de un año",
+    "cuentaCortoCampo": "Cuenta donde está lo de menos de un año", "cuentaPolizaCampo": "Cuenta donde está lo que debes", "abrirNueva": "Ninguna", "crear": "Guardar el préstamo",
+    "masDatos": "Más datos", "saldria": "Cuota de {cuota}. En total pagarás {intereses} de intereses.", "debes": "Debes", "corto": "En los próximos doce meses", "largo": "Más adelante",
+    "proxima": "Próxima cuota", "proximaTexto": "{importe} el {fecha}", "terminado": "Pagado", "atrasadas": "{n} cuotas sin apuntar", "unaAtrasada": "Una cuota sin apuntar",
+    "interes": "{pct} % al año", "dispuesto": "Has usado", "disponible": "Te queda de límite", "venceEl": "Vence el {fecha}", "pagar": "El banco ha cobrado la cuota", "pagarTitulo": "Cuota {n}",
+    "pagarTexto": "Comprueba que coincide con el recibo del banco. Si devuelves capital de más, súmalo aquí y las demás cuotas se calculan otra vez.", "pagarFecha": "Cuándo ha salido del banco",
+    "capital": "Capital", "intereses": "Intereses", "apuntada": "Cuota apuntada.", "apuntarCuota": "Apuntar la cuota", "revisar": "Ha cambiado el interés",
+    "revisarTexto": "Se calculan otra vez las cuotas que quedan, con las mismas fechas.", "nuevoTipo": "Nuevo interés al año (%)", "desde": "Cuotas que vencen desde el",
+    "revisado": "Cuotas calculadas otra vez.", "deshacerCuota": "Deshacer la última cuota", "deshacerCuotaTitulo": "¿Deshacer la última cuota?",
+    "deshacerCuotaTexto": "Se hace el asiento contrario y la cuota vuelve a estar sin pagar.", "cuadro": "Cuadro de cuotas", "numero": "N.º", "vencimiento": "Vence", "cuota": "Cuota", "queda": "Queda",
+    "pagada": "Pagada", "vencida": "Sin apuntar", "asientos": "Asientos", "sinAsientos": "Aún no hay asientos de este préstamo.", "pasar": "Pasar a corto plazo",
+    "pasarTitulo": "¿Pasar {importe} a corto plazo?", "pasarTexto": "Es la parte que tienes que devolver en los próximos doce meses. Solo cambia de cuenta: debes lo mismo.",
+    "pasarAviso": "{importe} de esta deuda ya vencen en menos de un año y siguen en la cuenta de largo plazo.",
+    "descuadre": "Según este cuadro debes {cuadro}, pero en tu contabilidad constan {saldo}. Revisa los saldos iniciales o los asientos a mano de las cuentas {cuentas}.", "disponer": "Sacar dinero",
+    "devolver": "Devolver dinero", "cargar": "Apuntar intereses", "movimiento": "Apuntar un movimiento", "que": "Qué ha pasado", "que_disponer": "He sacado dinero de la póliza",
+    "que_devolver": "He devuelto dinero", "que_intereses": "El banco ha cobrado intereses o comisiones", "movimientos": "Movimientos", "sinMovimientos": "Aún no hay movimientos.",
+    "deshacerMovimiento": "Deshacer", "deshacerMovimientoTitulo": "¿Deshacer este movimiento?", "deshacerMovimientoTexto": "Se hace el asiento contrario.", "deshecho": "Deshecho",
+    "cambiarNombre": "Cambiar el nombre", "eliminarTitulo": "¿Eliminar {nombre}?", "eliminarTexto": "Se deshace el asiento de entrada del dinero y el préstamo desaparece de la lista.",
+    "verTodas": "Ver las {n} cuotas", "eliminar": "Eliminar el préstamo"
+  },
+  "etiquetas": {
+    "titulo": "Etiquetas", "texto": "Separa lo que ganas y gastas por tienda, departamento, proyecto o lo que quieras.",
+    "ayuda": "Primero crea un grupo, como «Tienda», y dentro sus etiquetas: «Centro» y «Playa». Después elígelas en cada línea de una factura, de un gasto o de un asiento. Una línea se puede repartir, siempre que sume 100 %. Ejemplo: un alquiler de 1.000,00 € al 60 % para Centro y al 40 % para Playa son 600,00 € y 400,00 €.",
+    "noExiste": "Una de las etiquetas ya no existe. Elígela otra vez.", "noSuma": "En «{grupo}» los porcentajes tienen que sumar 100.", "grupoRepetido": "Ya tienes un grupo con ese nombre.",
+    "repetida": "Ya hay una etiqueta con ese nombre en el grupo.", "grupoUsado": "Alguna de sus etiquetas ya se ha usado: no se puede borrar. Puedes desactivarlas.",
+    "usada": "Ya se ha usado: no se puede borrar. Puedes desactivarla.", "sinApunte": "Ese apunte ya no existe.", "vacio": "Aún no hay etiquetas",
+    "vacioTexto": "Crea tu primer grupo. Sirve para saber cuánto gana cada tienda, cada departamento o cada proyecto.", "nuevoGrupo": "Nuevo grupo", "grupoNombre": "Nombre del grupo",
+    "grupoEjemplo": "Ejemplo: Tienda", "grupoEtiquetas": "Sus etiquetas", "grupoEtiquetasAyuda": "Separadas por comas. Ejemplo: Centro, Playa", "crearGrupo": "Crear el grupo",
+    "nueva": "Nueva etiqueta", "nuevaEn": "Nueva etiqueta en {grupo}", "nombre": "Nombre", "crear": "Añadir la etiqueta", "cambiar": "Cambiar {nombre}", "cambiarGrupo": "Cambiar el grupo {nombre}",
+    "desactivarTexto": "Si la desactivas, no saldrá al elegir. Lo que ya la lleva no cambia.", "activarTexto": "Si la activas, volverá a salir al elegir.", "borrar": "Borrar",
+    "borrarGrupoTitulo": "¿Borrar el grupo {nombre}?", "borrarGrupoTexto": "Solo se puede si no se ha usado ninguna de sus etiquetas.", "inactiva": "Inactiva", "ingresos": "Ingresos",
+    "gastos": "Gastos", "resultado": "Resultado", "sin": "Sin etiqueta", "etiqueta": "Etiqueta", "elegir": "Etiquetas", "elegirDe": "Etiquetas de {que}",
+    "elegirTexto": "Elige una de cada grupo. Lo que no quieras separar, déjalo vacío.", "ninguna": "Ninguna", "varias": "Repartir entre varias", "una": "Una sola", "parte": "Parte de {etiqueta} (%)",
+    "suma": "Suman {suma} %. Tienen que sumar 100.", "hecho": "Hecho", "guardar": "Guardar las etiquetas", "poner": "Poner etiquetas a {cuenta}", "anadir": "Añadir etiquetas"
+  },
+  "saldos": {
+    "titulo": "Saldos iniciales", "texto": "Lo que tenía y debía tu empresa el día en que empiezas a usar el programa.",
+    "ayuda": "Si tu empresa ya funcionaba, pídele a tu asesoría el balance de sumas y saldos del día anterior. Aquí pones el saldo de cada cuenta: lo que tienes o te deben va al Debe, y lo que debes y lo que pusieron los socios va al Haber. Ejemplo: 5.000,00 € en el banco al Debe y 5.000,00 € de capital al Haber. Las dos columnas tienen que sumar lo mismo.",
+    "concepto": "Saldos iniciales", "hayAntes": "Hay asientos desde el {fecha}. Los saldos iniciales tienen que ser de ese día o de antes.", "fecha": "Saldos al empezar el día",
+    "pegar": "Pegar los saldos", "pegarTitulo": "Pegar los saldos",
+    "pegarTexto": "Copia las filas de Excel o del balance de tu asesoría y pégalas aquí: cuenta, nombre, Debe y Haber. También vale un archivo CSV.", "pegarCampo": "Saldos copiados",
+    "pegarEjemplo": "57200000; Bancos; 5.000,00; 0\n10000000; Capital social; 0; 5.000,00", "archivo": "Elegir un archivo CSV", "leidas": "{n} cuentas listas. Debe {debe} y Haber {haber}.",
+    "noCuadra": "No cuadran por {importe}. Podrás corregirlo en la pantalla siguiente.", "malas": "No se han entendido estas líneas:", "nada": "No se ha encontrado ninguna cuenta con su saldo.",
+    "usar": "Usar estos saldos", "nuevas": "Se abrirán {n} cuentas nuevas con el nombre que traen.", "guardar": "Guardar los saldos iniciales", "guardarCambios": "Guardar los cambios",
+    "cerrado": "Su mes está cerrado. Para cambiarlos, reabre antes el mes.", "pista": "Si no cuadra, suele faltar el capital (100), las reservas (113) o los resultados de otros años (120 o 121).",
+    "hecho": "Ya tienes saldos iniciales. Puedes cambiarlos mientras su mes esté abierto."
+  },
+  "porqueBienes": {
+    "amortizacion_que": "{nombre} ha perdido {importe} de valor por el uso. Es un gasto, aunque no sale dinero.",
+    "amortizacion_despues": "El año que viene se apuntará su parte, hasta que no quede valor que repartir.",
+    "venta_activo_que": "Has vendido {nombre}. Sale de tus cuentas lo que costó y todo lo amortizado, y la diferencia con lo cobrado es lo que ganas o pierdes.",
+    "venta_activo_despues": "Ya no está en la empresa y no se amortiza más.",
+    "baja_activo_que": "{nombre} ya no sirve. Sale de tus cuentas lo que costó y todo lo amortizado, y el valor que le quedaba es una pérdida.",
+    "baja_activo_despues": "Ya no está en la empresa y no se amortiza más.", "anulacion_activo_que": "Se deshace un asiento de {nombre}: las mismas cuentas, con el Debe y el Haber cambiados.",
+    "anulacion_activo_despues": "Los dos asientos se compensan y todo queda como antes.", "prestamo_que": "El banco te ha dado el dinero de {nombre}. Entra en tu cuenta y a la vez nace la deuda.",
+    "prestamo_despues": "Cada cuota bajará la deuda y apuntará sus intereses como gasto.",
+    "cuota_que": "Has pagado una cuota de {nombre}: {importe}. Una parte devuelve lo prestado y el resto son intereses.", "cuota_despues": "Debes menos. Solo los intereses son gasto.",
+    "poliza_que": "Has movido dinero de {nombre}: {importe}.", "poliza_despues": "Lo que has usado de la póliza es lo que debes al banco.",
+    "reclasificacion_que": "{importe} de {nombre} se tienen que devolver en menos de doce meses. Pasan de la cuenta de largo plazo a la de corto.",
+    "reclasificacion_despues": "Debes lo mismo. Solo cambia el plazo en el que aparece en el balance.",
+    "anulacion_prestamo_que": "Se deshace un asiento de {nombre}: las mismas cuentas, con el Debe y el Haber cambiados.",
+    "anulacion_prestamo_despues": "Los dos asientos se compensan y todo queda como antes."
   }
 }

@@ -8,6 +8,7 @@ import { Autocompletar } from '@/componentes/autocompletar'
 import { CamposContacto } from '@/componentes/campos-contacto'
 import { Confirmar } from '@/componentes/confirmar'
 import { Dialogo } from '@/componentes/dialogo'
+import { ElegirEtiquetas, PildorasEtiquetas } from '@/componentes/etiquetas'
 import { Formulario } from '@/componentes/formulario'
 import { Girando } from '@/componentes/movimiento'
 import { alSalir } from '@/componentes/salida'
@@ -248,6 +249,7 @@ export function Editor({ clase, fechaImpuestos, empresaId, id: idInicial, inicia
                   <p className="col-span-5 flex min-h-10 items-center justify-end font-medium tabular-nums lg:col-span-1"><span className="sr-only">{t('ventas.importe')}: </span>{euros(calculo.importes[i]!)}</p>
                   <button type="button" aria-label={t('ventas.quitarLinea', { n: i + 1 })} onClick={() => cambiar({ lineas: d.lineas.length > 1 ? d.lineas.filter((x) => x.k !== l.k) : [vacia()] })} className="grid min-h-10 place-items-center rounded-full text-suave pulsable hover:bg-tinte hover:text-error"><Trash2 size={16} aria-hidden /></button>
                 </div>
+                {!previo && l.tipo !== 'suplido' && <div className="-mx-1 mt-1 flex flex-wrap items-center gap-2 empty:hidden"><PildorasEtiquetas reparto={l.reparto ?? []} /><ElegirEtiquetas valor={l.reparto ?? []} que={l.concepto || t('ventas.linea', { n: i + 1 })} alGuardar={(reparto) => linea(i, { reparto })} /></div>}
                 {Number(cifra(l.descuento)) > 0 && <ElegirDescuento id={`descuento-tipo-${l.k}`} valor={l.tipoDescuento} alElegir={(tipoDescuento) => linea(i, { tipoDescuento })} className="mt-2 lg:justify-end lg:pr-12" />}
                 {l.tipo === 'suplido' && <p className="mt-1.5 animate-aparecer text-sm text-suave">{t('ventas.suplidoAyuda')}</p>}
                 {fallos.map((f) => <Error_ key={f}>{f}</Error_>)}

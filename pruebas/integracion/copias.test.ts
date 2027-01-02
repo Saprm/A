@@ -117,7 +117,7 @@ it('restaura facturas, cobros, asientos, registros, PDF, gastos y sus documentos
   const foto = async () => ({ facturas: await listarFacturas(e, {}), gastos: await listarGastos(e, {}), personas: await listarEmpleados(e), recurrentes: await listarRecurrentes(e), cuentas: await listarCuentas(e, {}) })
   const contenido = Buffer.from('%PDF-1.7 documento inventado'), subido = (await subirDocumento(e, 'luz.pdf', contenido)).id
   const antes = await foto()
-  expect([antes.gastos.cuantos, antes.personas.length, antes.recurrentes.length]).toEqual([12, 1, 1])
+  expect([antes.gastos.cuantos, antes.personas.length, antes.recurrentes.length]).toEqual([13, 1, 1])
   const id = antes.facturas.filas.find((f) => f.codigo)!.id
   const pdf = await pdfFactura((await obtenerFactura(e, id))!)
   const ruta = path.join(entorno.datos, 'archivos/facturas', e.empresaId, `${id}.pdf`)

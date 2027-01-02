@@ -1,25 +1,13 @@
 'use server'
-import { revalidatePath } from 'next/cache'
 import type { Accion, Resultado } from '@/componentes/formulario'
 import { esquemaAsiento, esquemaPlantilla, type DatosPlantilla, type EntradaAsiento } from '@/modulos/contabilidad/esquema'
 import { borrarPlantilla, cambiarIngreso as cambiar, deshacerManual, guardarManual, guardarPlantilla } from '@/modulos/contabilidad/manuales'
-import { NoSePuede, SinPermiso } from '@/modulos/permisos/calculo'
-import { exigirArea, exigirId } from '@/modulos/sesion/servicio'
+import { esquemaReparto } from '@/modulos/etiquetas/esquema'
+import { cambiarReparto } from '@/modulos/etiquetas/servicio'
+import type { Reparto } from '@/modulos/etiquetas/tipos'
+import { exigirId } from '@/modulos/sesion/servicio'
 import { t } from '@/textos'
-
-const seguir = async (empresaId: string) => (await exigirArea(empresaId, 'contabilidad', 'cambiar')).contexto
-
-async function hacer(fn: () => Promise<unknown>): Promise<Resultado> {
-  try {
-    await fn()
-  } catch (e) {
-    if (e instanceof NoSePuede) return { mensaje: e.message, ...(e.campo ? { errores: { [e.campo]: e.message } } : {}) }
-    if (e instanceof SinPermiso) return { mensaje: t('errores.sinPermiso') }
-    throw e
-  }
-  revalidatePath('/', 'layout')
-  return { ok: true }
-}
+import { hacer, seguir } from '../hacer'
 
 export async function guardar(empresaId: string, id: string | null, datos: EntradaAsiento): Promise<Resultado> {
   const c = await seguir(empresaId), v = esquemaAsiento.safeParse(datos)
@@ -46,4 +34,10 @@ export async function crearPlantilla(empresaId: string, resto: Omit<DatosPlantil
 export async function quitarPlantilla(empresaId: string, id: string) {
   const c = await seguir(empresaId)
   return hacer(() => borrarPlantilla(c, exigirId(id)))
+}
+
+export async function etiquetar(empresaId: string, apunte: number, reparto: Reparto): Promise<Resultado> {
+  const c = await seguir(empresaId), v = esquemaReparto.safeParse(reparto)
+  if (!v.success || !Number.isSafeInteger(apunte)) return { mensaje: t('comun.revisa') }
+  return hacer(() => cambiarReparto(c, apunte, v.data))
 }

@@ -264,6 +264,47 @@ Un asiento escrito a mano se puede cambiar, duplicar y deshacer. Los que hace el
 
 Cuando un mes esté repasado, ábrelo en **Resumen** y pulsa **Cerrar el mes**. Desde ese momento no se puede crear, cambiar ni anular nada con fecha de ese mes. Si falta algo, el programa te avisa, pero te deja cerrarlo. Para reabrirlo hace falta un administrador, que tiene que escribir el motivo.
 
+### Saldos iniciales
+
+Si tu empresa ya funcionaba antes de usar el programa, pide a tu asesoría el balance de sumas y saldos del día anterior.
+
+1. Entra en Contabilidad, Asientos y pulsa **Saldos iniciales**.
+2. Pulsa «Pegar los saldos» y pega las filas copiadas de Excel, o elige un archivo CSV.
+3. Revisa lo que ha entendido y pulsa **Usar estos saldos**.
+4. Cuando el Debe y el Haber sumen lo mismo, pulsa **Guardar los saldos iniciales**.
+
+Las cuentas que falten se abren solas. Puedes cambiar los saldos mientras su mes no esté cerrado.
+
+### Activos
+
+Son las cosas que duran años: máquinas, ordenadores, vehículos. Cada año se apunta como gasto una parte.
+
+1. Apunta la compra en Gastos, con su tipo: «Maquinaria», «Equipos informáticos»…
+2. En Contabilidad, Activos, pulsa **Hacer la ficha** y di cuántos años durará. El programa te dice cuánto gasto sale al año y el máximo de Hacienda.
+3. Cuando termine un mes o el año, pulsa **Apuntar la amortización**.
+
+Para vender uno, haz antes su factura en Ventas. Después, en su ficha, pulsa **Vender o dar de baja** y elige esa factura. Si se ha roto, elige **Se ha roto, perdido o tirado**.
+
+### Préstamos y pólizas
+
+1. En Contabilidad, Préstamos, pulsa **Nuevo préstamo** y copia los datos del contrato. Usa el TIN, no la TAE.
+2. Compara el cuadro con el de tu banco.
+3. Cada vez que el banco cobre una cuota, pulsa **El banco ha cobrado la cuota**.
+
+Si devuelves dinero antes de tiempo, súmalo al capital de esa cuota. Si cambia el interés, pulsa **Ha cambiado el interés**. Si el préstamo es de antes de usar el programa, marca **Ya lo tenía antes**.
+
+Una póliza es un límite del que sacas y devuelves dinero: cada vez, pulsa **Apuntar un movimiento**.
+
+### Etiquetas
+
+Sirven para saber cuánto gana cada tienda, departamento o proyecto.
+
+1. En Contabilidad, Etiquetas, crea un grupo, como «Tienda», con sus etiquetas: «Centro, Playa».
+2. En cada línea de una factura o de un gasto, pulsa **Añadir etiquetas**. Puedes repartir una línea: 60 % y 40 %.
+3. En Etiquetas verás lo que gana y gasta cada una en el año.
+
+También puedes cambiarlas después, con el dibujo de la etiqueta que sale en el asiento.
+
 ## Registro de facturas
 
 En Ajustes, Facturas, **Comprobar el registro** revisa que nadie haya cambiado una factura a escondidas. No se envía nada a Hacienda.

@@ -4,6 +4,7 @@ import { cobros, contactos, documentosVenta, empresas, lineasVenta, series, venc
 import { asientoCobro, asientoFactura, RAIZ, raizMedio, raizMotivo } from '@/modulos/contabilidad/calculo'
 import { crearAsiento, cuentaDeCliente, cuentaGeneral, cuentaRecargo, exigirMesAbierto } from '@/modulos/contabilidad/servicio'
 import { aCentimos, aEuros, D, euros, numero, sumar } from '@/modulos/dinero/calculo'
+import { exigirRepartos } from '@/modulos/etiquetas/servicio'
 import { fecha as verFecha, hoy, inicioMes, mesAnterior } from '@/modulos/dinero/fechas'
 import { registrarAlta } from '@/modulos/facturacion/servicio'
 import { esUE, fueraDeLaUE } from '@/modulos/paises'
@@ -49,6 +50,7 @@ export async function escribirBorrador(tx: Tx, c: Contexto, antes: Documento | n
   const d = antes?.clase === 'rectificativa' ? { ...entrada, contactoId: antes.contactoId, preciosConIva: antes.preciosConIva, retencion: antes.retencion, descuento: antes.descuento, tipoDescuento: antes.tipoDescuento, plazos: antes.plazos }
     : clase === 'simplificada' ? { ...entrada, retencion: null } : entrada
   await exigirSerie(tx, c, d.serieId, clase)
+  await exigirRepartos(tx, c.empresaId, d.lineas.map((l) => l.reparto))
   const conRecargo = antes?.rectificaId ? antes.conRecargo : await llevaRecargo(tx, c, d.contactoId)
   const impuestos = await impuestosDe(tx, await fechaImpuestos(tx, { fecha: d.fecha, rectificaId: antes?.rectificaId ?? null }))
   const { lineas: _, clase: __, ...campos } = d
@@ -85,7 +87,7 @@ export const duplicarFactura = (c: Contexto, id: string) => conPermiso(c, 'venta
   if (!d || d.clase === 'rectificativa') throw new NoSePuede(t('ventas.noExiste'))
   const { contactoId, serieId, descuento, tipoDescuento, preciosConIva, retencion, formaPago, plazos, notas } = d
   const lineas = await tx.select().from(lineasVenta).where(eq(lineasVenta.documentoId, id)).orderBy(asc(lineasVenta.orden))
-  return { clase: d.clase, contactoId, serieId, fecha: hoy(), fechaOperacion: null, descuento, tipoDescuento, preciosConIva, retencion, formaPago, plazos, notas: notas ?? '', lineas: lineas.map(({ productoId, tipo, concepto, cantidad, precio, descuento, tipoDescuento, iva }) => ({ productoId, tipo, concepto, cantidad, precio, descuento, tipoDescuento, iva })) }
+  return { clase: d.clase, contactoId, serieId, fecha: hoy(), fechaOperacion: null, descuento, tipoDescuento, preciosConIva, retencion, formaPago, plazos, notas: notas ?? '', lineas: lineas.map(({ productoId, tipo, concepto, cantidad, precio, descuento, tipoDescuento, iva, reparto }) => ({ productoId, tipo, concepto, cantidad, precio, descuento, tipoDescuento, iva, reparto })) }
 })
 
 const bases = (grupos: { iva: string; base: bigint | string }[]) => { const m = new Map<string, bigint>(); for (const g of grupos) m.set(g.iva, (m.get(g.iva) ?? 0n) + BigInt(g.base)); return m }
@@ -178,7 +180,7 @@ export const emitirFactura = (c: Contexto, id: string) => conPermiso(c, 'ventas'
   if (calculo.total > 0n) await tx.insert(vencimientos).values(calcularVencimientos(d.fecha, calculo.total, d.plazos).map((v, orden) => ({ ...v, orden, empresaId: c.empresaId, documentoId: id })))
   const general = (raiz: string) => cuentaGeneral(tx, r.empresa, raiz)
   const raiz = d.motivo && raizMotivo(d.motivo)
-  const apuntes = asientoFactura(calculo, {
+  const apuntes = asientoFactura({ ...calculo, lineas: r.lineas.some((l) => l.reparto.length) ? r.lineas.filter((l) => l.tipo !== 'suplido') : undefined }, {
     cliente: await cuentaDeVenta(tx, r.empresa, r.contacto), retenciones: await general(RAIZ.retenciones), ventas: await general(raiz ?? RAIZ.ventas), servicios: await general(raiz ?? RAIZ.servicios), iva: await general(RAIZ.iva),
     ...(calculo.cuotaRecargo ? { recargo: await cuentaRecargo(tx, r.empresa) } : {}), ...(calculo.suplidos ? { suplidos: await general(RAIZ.suplidos) } : {}),
   })
@@ -208,7 +210,7 @@ export const crearRectificativa = (c: Contexto, id: string, d: { motivo: Motivo;
   const suyas = await tx.select().from(lineasVenta).where(eq(lineasVenta.documentoId, id)).orderBy(asc(lineasVenta.orden))
   const negativo = (v: string) => new D(v).neg().toString()
   let lineas
-  if (!esDescuento) lineas = suyas.map(({ productoId, tipo, concepto, cantidad, precio, descuento, tipoDescuento, iva, ivaPct }) => ({ productoId, tipo, concepto, cantidad: negativo(cantidad), precio, descuento, tipoDescuento, iva, ivaPct }))
+  if (!esDescuento) lineas = suyas.map(({ productoId, tipo, concepto, cantidad, precio, descuento, tipoDescuento, iva, ivaPct, reparto }) => ({ productoId, tipo, concepto, cantidad: negativo(cantidad), precio, descuento, tipoDescuento, iva, ivaPct, reparto }))
   else {
     // Una línea por cada IVA, separando productos y servicios por si llevan recargo
     lineas = calcular(conTipos(suyas, impuestos), opciones(o)).grupos.flatMap((g) => (['producto', 'servicio'] as const).flatMap((tipo) => {

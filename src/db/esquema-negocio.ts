@@ -7,6 +7,9 @@ import type { Fiscal, GrupoIva } from '../modulos/ventas/tipos'
 import { TIPOS_CAMPO, type Entrega } from '../modulos/contactos/tipos'
 import { CANALES, CLASES_ENVIO } from '../modulos/envios/tipos'
 import type { ApuntePlantilla } from '../modulos/contabilidad/tipos'
+import { TIPOS_ACTIVO } from '../modulos/activos/tipos'
+import type { Reparto } from '../modulos/etiquetas/tipos'
+import { CLASES_PRESTAMO } from '../modulos/prestamos/tipos'
 import { AVANCES, CLASES_PREVIO, ESTADOS_PREVIO } from '../modulos/previos/tipos'
 import { MODOS_LECTURA, TIPOS_ARCHIVO, type Duda, type ProveedorLeido } from '../modulos/escaner/tipos'
 import { CADENCIAS, CLASES_COMPRA, MEDIOS_PAGO, TIPOS_EMPLEADO, TIPOS_TRAMO, REGIMENES } from '../modulos/compras/tipos'
@@ -23,6 +26,8 @@ const eliminadoEn = () => momento('eliminado_en')
 const centimos = (n: string) => bigint(n, { mode: 'bigint' })
 const decimal = (n: string) => numeric(n, { precision: 18, scale: 6 })
 const porcentaje = (n: string) => numeric(n, { precision: 7, scale: 4 })
+/** Etiquetas de una línea o de un apunte, con su parte. */
+const reparto = () => jsonb('reparto').$type<Reparto>().notNull().default([])
 
 // ─── Tablas oficiales, comunes a todas las empresas ───
 
@@ -237,7 +242,7 @@ export const contadores = pgTable('contadores', {
   ultimo: integer('ultimo').notNull(),
 }, (t) => [primaryKey({ columns: [t.empresaId, t.clave, t.anio] })])
 
-export const TIPOS_ASIENTO = ['factura_emitida', 'cobro', 'anulacion_cobro', 'rectificativa', 'devolucion', 'gasto', 'anulacion_gasto', 'pago', 'anulacion_pago', 'devolucion_gasto', 'reembolso', 'anulacion_reembolso', 'manual'] as const
+export const TIPOS_ASIENTO = ['factura_emitida', 'cobro', 'anulacion_cobro', 'rectificativa', 'devolucion', 'gasto', 'anulacion_gasto', 'pago', 'anulacion_pago', 'devolucion_gasto', 'reembolso', 'anulacion_reembolso', 'manual', 'apertura', 'amortizacion', 'venta_activo', 'baja_activo', 'anulacion_activo', 'prestamo', 'cuota', 'poliza', 'reclasificacion', 'anulacion_prestamo'] as const
 export type TipoAsiento = (typeof TIPOS_ASIENTO)[number]
 
 export const asientos = pgTable('asientos', {
@@ -248,11 +253,13 @@ export const asientos = pgTable('asientos', {
   fecha: date('fecha').notNull(),
   tipo: text('tipo', { enum: TIPOS_ASIENTO }).notNull(),
   concepto: text('concepto').notNull(),
-  /** De qué nace: una venta, una compra o lo que se devuelve a una persona. Los escritos a mano no nacen de nada. */
+  /** De qué nace: una venta, una compra, lo que se devuelve a una persona, un bien o un préstamo. Los escritos a mano y los saldos iniciales no nacen de nada. */
   documentoId: uuid('documento_id'),
   compraId: uuid('compra_id'),
   reembolsoId: uuid('reembolso_id'),
-  /** El asiento escrito a mano que este deshace. */
+  activoId: uuid('activo_id'),
+  prestamoId: uuid('prestamo_id'),
+  /** El asiento que este deshace. */
   anulaId: uuid('anula_id'),
   /** Sus apuntes en una línea, solo en los escritos a mano: así el historial enseña qué había antes de un cambio. */
   detalle: text('detalle'),
@@ -266,7 +273,11 @@ export const asientos = pgTable('asientos', {
   foreignKey({ name: 'asientos_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
   foreignKey({ name: 'asientos_compra', columns: [t.empresaId, t.compraId], foreignColumns: [documentosCompra.empresaId, documentosCompra.id] }),
   index('asientos_de_compra').on(t.compraId),
-  check('asientos_origen', sql`num_nonnulls(${t.documentoId}, ${t.compraId}, ${t.reembolsoId}) = case when ${t.tipo} = 'manual' then 0 else 1 end and (${t.tipo} = 'manual') = (${t.detalle} is not null) and (${t.anulaId} is null or ${t.tipo} = 'manual')`),
+  foreignKey({ name: 'asientos_activo', columns: [t.empresaId, t.activoId], foreignColumns: [activos.empresaId, activos.id] }),
+  foreignKey({ name: 'asientos_prestamo', columns: [t.empresaId, t.prestamoId], foreignColumns: [prestamos.empresaId, prestamos.id] }),
+  index('asientos_de_activo').on(t.activoId),
+  index('asientos_de_prestamo').on(t.prestamoId),
+  check('asientos_origen', sql`num_nonnulls(${t.documentoId}, ${t.compraId}, ${t.reembolsoId}, ${t.activoId}, ${t.prestamoId}) = case when ${t.tipo} in ('manual', 'apertura') then 0 else 1 end and (${t.tipo} in ('manual', 'apertura')) = (${t.detalle} is not null) and (${t.anulaId} is null or ${t.tipo} in ('manual', 'apertura', 'anulacion_activo', 'anulacion_prestamo'))`),
   check('asientos_tipo', sql`${t.tipo} in (${lista(TIPOS_ASIENTO)})`),
   check('asientos_ejercicio', sql`${t.ejercicio} = extract(year from ${t.fecha})`),
 ])
@@ -279,6 +290,7 @@ export const apuntes = pgTable('apuntes', {
   cuenta: text('cuenta').notNull(),
   debe: centimos('debe').notNull(),
   haber: centimos('haber').notNull(),
+  reparto: reparto(),
 }, (t) => [
   index('apuntes_cuenta').on(t.empresaId, t.cuenta),
   index('apuntes_asiento').on(t.asientoId),
@@ -330,6 +342,145 @@ export const tarjetas = pgTable('tarjetas', {
   unique('tarjetas_nombre').on(t.empresaId, t.nombre),
   unique('tarjetas_cuenta').on(t.empresaId, t.cuenta),
   foreignKey({ name: 'tarjetas_de_cuenta', columns: [t.empresaId, t.cuenta], foreignColumns: [cuentas.empresaId, cuentas.codigo] }),
+])
+
+// ─── Etiquetas ───
+
+/** Tienda, departamento, proyecto... Lo que la persona quiera separar. */
+export const gruposEtiquetas = pgTable('grupos_etiquetas', {
+  id: id(),
+  empresaId: empresaId(),
+  nombre: text('nombre').notNull(),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [unique('grupos_de_empresa').on(t.empresaId, t.id), unique('grupos_nombre').on(t.empresaId, t.nombre)])
+
+export const etiquetas = pgTable('etiquetas', {
+  id: id(),
+  empresaId: empresaId(),
+  grupoId: uuid('grupo_id').notNull(),
+  nombre: text('nombre').notNull(),
+  activa: boolean('activa').notNull().default(true),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [
+  unique('etiquetas_nombre').on(t.grupoId, t.nombre),
+  foreignKey({ name: 'etiquetas_de_grupo', columns: [t.empresaId, t.grupoId], foreignColumns: [gruposEtiquetas.empresaId, gruposEtiquetas.id] }),
+])
+
+// ─── Bienes que duran años ───
+
+export const activos = pgTable('activos', {
+  id: id(),
+  empresaId: empresaId(),
+  nombre: text('nombre').notNull(),
+  tipo: text('tipo', { enum: TIPOS_ACTIVO }).notNull(),
+  cuenta: text('cuenta').notNull(),
+  /** Vacías en un terreno, que no se amortiza. */
+  cuentaAmortizacion: text('cuenta_amortizacion'),
+  cuentaGasto: text('cuenta_gasto'),
+  valor: centimos('valor').notNull(),
+  residual: centimos('residual').notNull(),
+  /** Tanto por ciento que se amortiza al año, con decimales para que 3 años sean 3 años. */
+  porcentaje: numeric('porcentaje', { precision: 12, scale: 9 }).notNull(),
+  fechaCompra: date('fecha_compra').notNull(),
+  /** Puesta en marcha: desde aquí se cuentan los meses. */
+  inicio: date('inicio').notNull(),
+  /** Lo amortizado antes de usar el programa o antes del último cambio de porcentaje, y hasta qué día. */
+  previo: centimos('previo').notNull(),
+  previoHasta: date('previo_hasta'),
+  compraId: uuid('compra_id'),
+  notas: text('notas'),
+  bajaFecha: date('baja_fecha'),
+  bajaMotivo: text('baja_motivo', { enum: ['venta', 'baja'] }),
+  /** Por cuánto se vendió, sin IVA. */
+  bajaPrecio: centimos('baja_precio'),
+  bajaFacturaId: uuid('baja_factura_id'),
+  bajaAsientoId: uuid('baja_asiento_id'),
+  eliminadoEn: eliminadoEn(),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [
+  unique('activos_de_empresa').on(t.empresaId, t.id),
+  foreignKey({ name: 'activos_cuenta', columns: [t.empresaId, t.cuenta], foreignColumns: [cuentas.empresaId, cuentas.codigo] }),
+  foreignKey({ name: 'activos_compra', columns: [t.empresaId, t.compraId], foreignColumns: [documentosCompra.empresaId, documentosCompra.id] }),
+  foreignKey({ name: 'activos_factura', columns: [t.empresaId, t.bajaFacturaId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
+  check('activos_importes', sql`${t.valor} > 0 and ${t.residual} between 0 and ${t.valor} and ${t.previo} between 0 and ${t.valor} - ${t.residual} and ${t.porcentaje} between 0 and 100`),
+  check('activos_amortiza', sql`(${t.porcentaje} = 0) = (${t.cuentaAmortizacion} is null) and (${t.cuentaAmortizacion} is null) = (${t.cuentaGasto} is null)`),
+  check('activos_fechas', sql`${t.inicio} >= ${t.fechaCompra} and (${t.previo} = 0 or ${t.previoHasta} is not null)`),
+  check('activos_baja', sql`num_nonnulls(${t.bajaFecha}, ${t.bajaMotivo}, ${t.bajaPrecio}, ${t.bajaAsientoId}) in (0, 4)`),
+])
+
+/** Lo amortizado de cada bien, con su asiento. */
+export const amortizaciones = pgTable('amortizaciones', {
+  id: id(),
+  empresaId: empresaId(),
+  activoId: uuid('activo_id').notNull(),
+  /** Último día que cubre. */
+  hasta: date('hasta').notNull(),
+  importe: centimos('importe').notNull(),
+  asientoId: uuid('asiento_id').notNull(),
+  anuladaEn: momento('anulada_en'),
+  creadoEn: creadoEn(),
+}, (t) => [
+  index('amortizaciones_activo').on(t.activoId),
+  foreignKey({ name: 'amortizaciones_de_activo', columns: [t.empresaId, t.activoId], foreignColumns: [activos.empresaId, activos.id] }),
+  foreignKey({ name: 'amortizaciones_asiento', columns: [t.empresaId, t.asientoId], foreignColumns: [asientos.empresaId, asientos.id] }),
+  check('amortizaciones_importe', sql`${t.importe} > 0`),
+])
+
+// ─── Préstamos ───
+
+export const prestamos = pgTable('prestamos', {
+  id: id(),
+  empresaId: empresaId(),
+  /** Una póliza es un crédito del que se saca y se devuelve dinero cuando hace falta, hasta un límite. */
+  clase: text('clase', { enum: CLASES_PRESTAMO }).notNull(),
+  nombre: text('nombre').notNull(),
+  /** Lo prestado, o lo que quedaba por devolver al empezar. En una póliza, su límite. */
+  importe: centimos('importe').notNull(),
+  fecha: date('fecha').notNull(),
+  /** Interés anual vigente. */
+  tipoInteres: porcentaje('tipo_interes').notNull(),
+  /** Meses entre cuotas. Vacío en una póliza. */
+  cada: integer('cada'),
+  vence: date('vence').notNull(),
+  cuentaCorto: text('cuenta_corto').notNull(),
+  /** Una póliza solo tiene la de corto. */
+  cuentaLargo: text('cuenta_largo'),
+  /** Asiento con el que entró el dinero. Vacío si ya estaba en los saldos iniciales. */
+  asientoId: uuid('asiento_id'),
+  eliminadoEn: eliminadoEn(),
+  creadoEn: creadoEn(),
+  actualizadoEn: actualizadoEn(),
+}, (t) => [
+  unique('prestamos_de_empresa').on(t.empresaId, t.id),
+  unique('prestamos_corto').on(t.empresaId, t.cuentaCorto),
+  unique('prestamos_largo').on(t.empresaId, t.cuentaLargo),
+  foreignKey({ name: 'prestamos_cuenta_corto', columns: [t.empresaId, t.cuentaCorto], foreignColumns: [cuentas.empresaId, cuentas.codigo] }),
+  foreignKey({ name: 'prestamos_cuenta_largo', columns: [t.empresaId, t.cuentaLargo], foreignColumns: [cuentas.empresaId, cuentas.codigo] }),
+  check('prestamos_importe', sql`${t.importe} > 0 and ${t.tipoInteres} between 0 and 100`),
+  check('prestamos_clase', sql`(${t.clase} = 'prestamo') = (${t.cada} is not null) and (${t.clase} = 'prestamo') = (${t.cuentaLargo} is not null)`),
+])
+
+export const cuotas = pgTable('cuotas', {
+  id: id(),
+  empresaId: empresaId(),
+  prestamoId: uuid('prestamo_id').notNull(),
+  numero: integer('numero').notNull(),
+  fecha: date('fecha').notNull(),
+  capital: centimos('capital').notNull(),
+  interes: centimos('interes').notNull(),
+  /** Interés anual con el que se ha calculado. */
+  tipoInteres: porcentaje('tipo_interes').notNull(),
+  /** Con su asiento, está pagada. */
+  pagadaEn: date('pagada_en'),
+  asientoId: uuid('asiento_id'),
+}, (t) => [
+  unique('cuotas_numero').on(t.prestamoId, t.numero),
+  foreignKey({ name: 'cuotas_de_prestamo', columns: [t.empresaId, t.prestamoId], foreignColumns: [prestamos.empresaId, prestamos.id] }),
+  foreignKey({ name: 'cuotas_asiento', columns: [t.empresaId, t.asientoId], foreignColumns: [asientos.empresaId, asientos.id] }),
+  check('cuotas_importes', sql`${t.capital} >= 0 and ${t.interes} >= 0 and (${t.pagadaEn} is null) = (${t.asientoId} is null)`),
 ])
 
 // ─── Ventas ───
@@ -443,6 +594,7 @@ export const lineasVenta = pgTable('lineas_venta', {
   importe: centimos('importe').notNull(),
   /** Línea del presupuesto, pedido o albarán de la que sale. */
   origenId: uuid('origen_id'),
+  reparto: reparto(),
 }, (t) => [
   index('lineas_documento').on(t.documentoId),
   foreignKey({ name: 'lineas_de_documento', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosVenta.empresaId, documentosVenta.id] }),
@@ -735,7 +887,7 @@ export const lineasCompra = pgTable('lineas_compra', {
   ivaPct: porcentaje('iva_pct').notNull(),
   cuota: centimos('cuota').notNull(),
   deduciblePct: porcentaje('deducible_pct').notNull().default('100'),
-  etiquetas: text('etiquetas').array().notNull().default(sql`'{}'::text[]`),
+  reparto: reparto(),
 }, (t) => [
   index('lineas_compra_documento').on(t.documentoId),
   foreignKey({ name: 'lineas_de_compra', columns: [t.empresaId, t.documentoId], foreignColumns: [documentosCompra.empresaId, documentosCompra.id] }),

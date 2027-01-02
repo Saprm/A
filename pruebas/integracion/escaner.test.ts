@@ -48,7 +48,7 @@ describe('del documento al borrador', () => {
     const id = await leido('E-2'), g = (await obtenerGasto(c, id))!
     expect(g).toMatchObject({ contactoId: k, vence: '2027-01-07', lectura: { proveedor: null } })
     const { contactoId, numero, fecha, vence, regimen, conDatos } = g
-    await guardarGasto(c, id, esquemaGasto.parse({ clase: 'factura', contactoId, numero, fecha, vence, regimen, conDatos, retencion: null, cuotaRetencion: '', total: '185,13', pagadoMedio: null, empleadoId: null, pagadoFecha: null, noDuplicado: false, notas: '', lineas: [{ concepto: '', cuenta: '62900000', base: '153', iva: 'iva21', cuota: '32,13', deduciblePct: '50', etiquetas: '' }] }))
+    await guardarGasto(c, id, esquemaGasto.parse({ clase: 'factura', contactoId, numero, fecha, vence, regimen, conDatos, retencion: null, cuotaRetencion: '', total: '185,13', pagadoMedio: null, empleadoId: null, pagadoFecha: null, noDuplicado: false, notas: '', lineas: [{ concepto: '', cuenta: '62900000', base: '153', iva: 'iva21', cuota: '32,13', deduciblePct: '50' }] }))
     await confirmarGasto(c, id)
     expect((await obtenerGasto(c, await leido('E-3')))!).toMatchObject({ contactoId: k, lineas: [{ cuenta: '62900000' }], lectura: { dudas: [] } })
   })

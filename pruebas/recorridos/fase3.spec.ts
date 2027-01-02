@@ -107,7 +107,8 @@ test('fase 3, parte 1: gastos a mano, su asiento y los pagos', async ({ page: p 
     await expect(p.getByLabel('Importe sin IVA').last()).toHaveValue('10,00')
     await p.getByLabel('IVA que descuentas', { exact: true }).last().selectOption('0')
     await cuenta('publicidad', /Publicidad/)
-    await p.getByLabel('Etiquetas').last().fill('feria')
+    // Sin grupos creados no se habla de etiquetas
+    await expect(boton(/etiquetas/i)).toHaveCount(0)
     await expect(p.getByText('Cuadra con el total')).toBeVisible()
     await foto(p, '05-tique')
     await boton('Confirmar').click()
@@ -152,7 +153,7 @@ test('fase 3, parte 1: gastos a mano, su asiento y los pagos', async ({ page: p 
         await foto(p, `1-${que}-${n}`)
       }
       await p.goto(`${ejemplo}/compras/gastos?q=Gil`)
-      await p.getByRole('link', { name: 'Taller Hermanos Gil SL' }).click()
+      await p.getByRole('link', { name: 'Taller Hermanos Gil SL' }).first().click()
       await expect(p.getByText('IVA que no descuentas')).toBeVisible()
       await accesible(p)
       expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `ficha ${n}`).toBe(true)

@@ -80,7 +80,7 @@ async function rellenar(tx: Tx, c: Contexto, id: string, x: Leido, modo: ModoLec
   await escribirGasto(tx, c, id, {
     clase: x.clase, contactoId: k?.id ?? null, numero: x.numero?.slice(0, 60) ?? null, fecha, vence: x.clase === 'tique' ? null : x.vence ?? sumarDias(fecha, k?.diasVencimiento ?? 0), regimen, conDatos: x.conDatos,
     retencion: clave || null, cuotaRetencion: clave ? x.cuotaRetencion : 0n, total: x.total, pagadoMedio: x.pagado, empleadoId: null, tarjetaId: null, pagadoFecha: x.pagado && fecha, noDuplicado: false, notas: null,
-    lineas: (x.lineas.length ? x.lineas : [{ base: 0n, iva: 'iva21', cuota: 0n }]).map((l) => ({ ...l, concepto: '', cuenta: vale ? cuenta : '', deduciblePct: habitual?.deduciblePct ?? '100', etiquetas: [] })),
+    lineas: (x.lineas.length ? x.lineas : [{ base: 0n, iva: 'iva21', cuota: 0n }]).map((l) => ({ ...l, concepto: '', cuenta: vale ? cuenta : '', deduciblePct: habitual?.deduciblePct ?? '100', reparto: [] })),
   })
   await tx.update(lecturasOcr).set({ estado: 'leida', modo, proveedor: k ? null : x.proveedor, dudas: [...dudas], leidoEn: new Date() }).where(eq(lecturasOcr.documentoId, id))
 }

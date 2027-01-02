@@ -19,7 +19,7 @@ const cifra = (c: bigint) => (c ? paraEditar(aEuros(c), 2) : '')
 export const aEditar = (g: Gasto): EstadoEditor => ({
   clase: g.clase === 'tique' ? 'tique' : 'factura', contactoId: g.contactoId, numero: g.numero ?? '', fecha: g.fecha, vence: g.vence, regimen: g.regimen, conDatos: g.conDatos, retencion: g.retencion, cuotaRetencion: cifra(g.cuotaRetencion), total: cifra(g.total),
   pagadoMedio: g.pagadoMedio, empleadoId: g.empleadoId, tarjetaId: g.tarjetaId, pagadoFecha: g.pagadoFecha, noDuplicado: g.noDuplicado, notas: g.notas ?? '',
-  lineas: g.lineas.map((l) => ({ concepto: l.concepto, cuenta: l.cuenta, nombreCuenta: l.nombreCuenta, base: cifra(l.base), iva: l.iva, cuota: cifra(l.cuota), deduciblePct: paraEditar(l.deduciblePct), etiquetas: l.etiquetas.join(', ') })),
+  lineas: g.lineas.map((l) => ({ concepto: l.concepto, cuenta: l.cuenta, nombreCuenta: l.nombreCuenta, base: cifra(l.base), iva: l.iva, cuota: cifra(l.cuota), deduciblePct: paraEditar(l.deduciblePct), reparto: l.reparto })),
 })
 
 /** Un desplazamiento guardado, como se escribe. */

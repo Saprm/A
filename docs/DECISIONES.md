@@ -133,3 +133,19 @@
 | 02/01/2027 | Un asiento a mano se cambia entero dentro de su mismo año. Deshacerlo añade el contrario con la misma fecha, no lo borra | Línea 101 de la especificación, y la numeración del diario no puede tener huecos | Sí |
 | 02/01/2027 | En el asiento de una factura emitida solo se cambia la cuenta de ingreso | Línea 101 de la especificación | Sí |
 | 02/01/2027 | Al escribir «banco» en un asiento sale primero la 572, y en un gasto la 626 | En un asiento es donde está el dinero. En un gasto, la comisión | Sí |
+| 02/01/2027 | La amortización se cuenta por meses completos: un bien que empieza a usarse a mitad de mes empieza a contar el mes siguiente | Apartado 7.5. 1.200 € a 4 años desde el 1 de julio dan 150 € el primer año | Sí |
+| 02/01/2027 | Las sociedades ven los máximos de la tabla de la Ley 27/2014 y los autónomos los de la tabla simplificada de 1998. Se puede pasar del máximo, con aviso | Apartado 7.5: permitir ajustar y ver el máximo fiscal. Son las dos tablas vigentes | Sí |
+| 02/01/2027 | Cambiar los años o el valor final de un activo vale de aquí en adelante | El plan de pymes trata los cambios de estimación hacia delante, sin tocar lo ya apuntado | Sí |
+| 02/01/2027 | Un asiento de amortización por activo y año como mínimo, apuntado a mano con un botón y no solo | Se ve antes de hacerlo y se puede deshacer | Sí |
+| 02/01/2027 | Si el activo se vendió con factura, lo cobrado se quita de la cuenta de ventas y va al resultado del activo | Vender una máquina no es una venta de la actividad, y el IVA ya lo lleva la factura | Sí |
+| 02/01/2027 | Un préstamo tiene dos cuentas, 5200 y 170, y las cuotas son iguales (sistema francés), con opción de empezar pagando solo intereses | Es lo normal en los bancos españoles. Otros sistemas se podrán añadir | Sí |
+| 02/01/2027 | La comisión de apertura va entera a gasto, en la 626 | La norma de pasivos financieros de pymes permite llevar los gastos de la operación a resultados desde el principio | Sí |
+| 02/01/2027 | Si se devuelve capital de más, las demás cuotas se calculan otra vez con las mismas fechas. Lo mismo al cambiar el interés | Es la opción de reducir cuota | Sí |
+| 02/01/2027 | Una póliza de crédito usa la 5201, con cuenta propia y su límite | Definición de la 5201: crédito dispuesto | Sí |
+| 02/01/2027 | Las etiquetas van en grupos y cada línea puede repartirse. En cada grupo usado los porcentajes suman 100, y lo comprueba también la base de datos | Apartado 7.8 | Sí |
+| 02/01/2027 | Las etiquetas de texto libre que ya había pasan a un grupo «Etiquetas». Los asientos hechos antes no las llevan | Un asiento anterior no se reescribe. Se pueden poner a mano en el propio asiento | Sí |
+| 02/01/2027 | Las etiquetas de un asiento se pueden cambiar siempre, también con el mes cerrado | No cambian ninguna cifra | Sí |
+| 02/01/2027 | Los saldos iniciales se pegan desde Excel o se cargan en CSV, y quedan en una pantalla donde se corrigen antes de guardar. Solo hay unos por empresa y no puede haber asientos anteriores | Apartado 12.2. Leer el archivo .xlsx directamente llegará con las importaciones | Sí |
+| 02/01/2027 | Si una cuenta de los saldos iniciales se llama igual que un contacto, el contacto se queda con esa cuenta | Así sus próximas facturas siguen en la misma | Sí |
+| 02/01/2027 | Los saldos iniciales no cuentan como ingresos ni gastos del mes, pero sí en el balance | Vienen de otro programa | Sí |
+| 02/01/2027 | El historial no enseña el cálculo de cada cuota, solo el cambio del préstamo | Un préstamo a 20 años serían 240 líneas | Sí |

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { D, leerNumero } from '@/modulos/dinero/calculo'
 import { esFecha } from '@/modulos/dinero/fechas'
+import { esquemaReparto } from '@/modulos/etiquetas/esquema'
 import { t } from '@/textos'
 import { FORMAS_PAGO, MEDIOS_COBRO, MOTIVOS, MOTIVOS_DESCUENTO, TIPOS_DESCUENTO, TIPOS_LINEA } from './tipos'
 
@@ -26,6 +27,7 @@ export const esquemaBorrador = z.object({
     productoId: uuid, tipo: z.enum(TIPOS_LINEA), concepto: z.string().trim().max(1000, t('errores.largo', { max: 1000 })),
     cantidad: cifra(t('errores.cantidad'), -1e7, 1e7, 6), precio: cifra(t('errores.precioLinea'), -1e8, 1e8, 6), descuento: cifra(t('errores.porcentaje'), 0, 100, 2), tipoDescuento, iva: z.string().max(20),
     /** Línea del presupuesto, pedido o albarán de la que sale. */ origenId: uuid.optional(),
+    reparto: esquemaReparto.optional(),
   })).max(300, t('errores.muchasLineas')),
 })
 export type EntradaBorrador = z.input<typeof esquemaBorrador>

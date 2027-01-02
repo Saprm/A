@@ -23,7 +23,7 @@ const codigo = (p: Promise<unknown>) => p.then(() => 'sin error', codigoError)
 const HOY = hoy(), AYER = sumarDias(HOY, -1)
 
 type L = EntradaGasto['lineas'][number]
-const linea = (mas: Partial<L> = {}): L => ({ concepto: 'Cosa', cuenta: '62900000', base: '100', iva: 'iva21', cuota: '21', deduciblePct: '100', etiquetas: '', ...mas })
+const linea = (mas: Partial<L> = {}): L => ({ concepto: 'Cosa', cuenta: '62900000', base: '100', iva: 'iva21', cuota: '21', deduciblePct: '100', ...mas })
 let eva: string, c: Contexto, casero: string, n = 0
 const borrador = (mas: Partial<EntradaGasto> = {}, ctx = c) => guardarGasto(ctx, null, esquemaGasto.parse({
   clase: 'factura', contactoId: casero, numero: `N-${++n}`, fecha: HOY, vence: HOY, regimen: 'nacional', conDatos: true, retencion: null, cuotaRetencion: '', total: '121', pagadoMedio: null, empleadoId: null, pagadoFecha: null, noDuplicado: true, notas: '', lineas: [linea()], ...mas,
@@ -241,7 +241,7 @@ describe('permisos, listado y separación', () => {
 
   it('la empresa de ejemplo trae gastos cuadrados y se borra entera', async () => {
     const empresaId = await crearEjemplo({ usuarioId: eva, origen: 'web' }), m: Contexto = { ...c, empresaId }
-    expect(await resumenGastos(m)).toMatchObject({ hay: 11, porConfirmar: 1 })
+    expect(await resumenGastos(m)).toMatchObject({ hay: 12, porConfirmar: 1 })
     await borrarEjemplo(m)
     expect(await bd().select().from(contactos).where(eq(contactos.empresaId, empresaId))).toEqual([])
   })

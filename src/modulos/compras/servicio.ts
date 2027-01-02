@@ -1,11 +1,12 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or, sql, type SQL } from 'drizzle-orm'
 import type { Contexto, Tx } from '@/db/conexion'
-import { contactos, cuentas, documentosCompra, empleados, empresas, gastosRecurrentes, lecturasOcr, lineasCompra, pagos, planCuentas, tiposImpuesto, tramos, type TipoAsiento } from '@/db/esquema'
+import { activos, contactos, cuentas, documentosCompra, empleados, empresas, gastosRecurrentes, lecturasOcr, lineasCompra, pagos, planCuentas, tiposImpuesto, tramos, type TipoAsiento } from '@/db/esquema'
 import { asientoGasto, asientoPago, RAIZ, raizMedio, raizProveedor, subcuenta } from '@/modulos/contabilidad/calculo'
 import { alReves, asegurarCuentas, crearAsiento, cuentaDeEmpleado, cuentaDeProveedor, cuentaGeneral, exigirMesAbierto, nombresDeCuentas, siguiente } from '@/modulos/contabilidad/servicio'
 import type { DatosContacto } from '@/modulos/contactos/esquema'
 import { D, euros, sumar } from '@/modulos/dinero/calculo'
 import { hoy, sumarMeses } from '@/modulos/dinero/fechas'
+import { exigirRepartos } from '@/modulos/etiquetas/servicio'
 import { empleadoDe, miEmpleado, saldoDe } from '@/modulos/empleados/servicio'
 import { esUE, zonaCliente } from '@/modulos/paises'
 import { NoSePuede } from '@/modulos/permisos/calculo'
@@ -50,6 +51,7 @@ export const guardarGasto = (c: Contexto, id: string | null, d: DatosGasto) => c
 
 export async function escribirGasto(tx: Tx, c: Contexto, id: string | null, d: DatosGasto, soloMios = false) {
   if (d.contactoId && !await contactoDe(tx, c, d.contactoId)) throw new NoSePuede(t('compras.sinContacto'))
+  await exigirRepartos(tx, c.empresaId, d.lineas.map((l) => l.reparto))
   // Quien solo accede a los suyos no elige persona: es él
   const empleadoId = d.pagadoMedio !== 'empleado' ? null : soloMios ? (await miEmpleado(tx, c)).id : d.empleadoId && (await empleadoDe(tx, c, d.empleadoId)).id
   const tarjetaId = d.pagadoMedio === 'tarjeta' && d.tarjetaId ? (await tarjetaDe(tx, c, d.tarjetaId)).id : null
@@ -187,6 +189,8 @@ export const confirmarGasto = (c: Contexto, id: string) => conGastos(c, 'cambiar
 export const reabrirGasto = (c: Contexto, id: string) => conGastos(c, 'cambiar', async (tx, soloMios) => {
   const d = await bloquear(tx, c, id, soloMios)
   if (d.estado !== 'confirmado') throw new NoSePuede(t('compras.noConfirmado'))
+  const [bien] = await tx.select({ nombre: activos.nombre }).from(activos).where(and(eq(activos.empresaId, c.empresaId), eq(activos.compraId, id), isNull(activos.eliminadoEn))).limit(1)
+  if (bien) throw new NoSePuede(t('activos.antesFicha', { nombre: bien.nombre }))
   const vivos = await tx.select().from(pagos).where(and(eq(pagos.documentoId, id), isNull(pagos.anuladoEn)))
   // El pago que se apuntó al confirmar se deshace también, y volverá a hacerse. Los demás los anula antes la persona
   const suyo = d.pagadoMedio && vivos.length === 1 && vivos[0]!.importe === d.total && vivos[0]!.medio === d.pagadoMedio && vivos[0]!.fecha === d.pagadoFecha

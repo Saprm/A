@@ -1,5 +1,9 @@
 import { ChevronDown, History } from 'lucide-react'
 import Link from '@/componentes/enlace'
+import { PildorasEtiquetas } from '@/componentes/etiquetas'
+import { TIPOS_ACTIVO, type TipoActivo } from '@/modulos/activos/tipos'
+import type { Reparto } from '@/modulos/etiquetas/tipos'
+import { CLASES_PRESTAMO, type ClasePrestamo } from '@/modulos/prestamos/tipos'
 import { Titulo } from '@/componentes/pagina'
 import { estiloBoton, Panel, Pildora } from '@/componentes/ui'
 import { euros } from '@/modulos/dinero/calculo'
@@ -13,17 +17,21 @@ import { fechaHora, nombreMes, t, type ClaveTexto } from '@/textos'
 export const metadata = { title: t('ajustes.historial') }
 
 /** Identificadores internos: están guardados, pero a la persona no le dicen nada. */
-const OCULTOS = ['id', 'empresa_id', 'usuario_id', 'contacto_id', 'serie_id', 'documento_id', 'producto_id', 'asiento_id', 'asiento_anulacion_id', 'compra_id', 'creado_por', 'empleado_id', 'recurrente_id', 'modelo_id', 'reembolso_id', 'anula_id', 'tarjeta_id', 'cerrado_por', 'reabierto_por']
-const IMPORTES = ['base', 'cuota_iva', 'cuota_retencion', 'total', 'importe', 'no_deducible', 'cuota', 'exceso', 'debe', 'haber']
+const OCULTOS = ['id', 'empresa_id', 'usuario_id', 'contacto_id', 'serie_id', 'documento_id', 'producto_id', 'asiento_id', 'asiento_anulacion_id', 'compra_id', 'creado_por', 'empleado_id', 'recurrente_id', 'modelo_id', 'reembolso_id', 'anula_id', 'tarjeta_id', 'cerrado_por', 'reabierto_por', 'activo_id', 'prestamo_id', 'grupo_id', 'baja_factura_id', 'baja_asiento_id']
+const IMPORTES = ['base', 'cuota_iva', 'cuota_retencion', 'total', 'importe', 'no_deducible', 'cuota', 'exceso', 'debe', 'haber', 'valor', 'residual', 'previo', 'baja_precio', 'capital', 'interes']
 
 function valor(campo: string, v: unknown) {
   if (v === null || v === undefined || v === '') return <em className="text-suave">{t('historial.vacioValor')}</em>
   if (campo === 'rol' && ROLES.includes(v as Rol)) return t(`roles.${v as Rol}`)
   if (campo === 'tipo' && TIPOS_EMPRESA.includes(v as TipoEmpresa)) return t(`tipos.${v as TipoEmpresa}`)
+  if (campo === 'tipo' && TIPOS_ACTIVO.includes(v as TipoActivo)) return t(`tiposActivo.${v as TipoActivo}`)
+  if (campo === 'clase' && CLASES_PRESTAMO.includes(v as ClasePrestamo)) return t(`clasesPrestamo.${v as ClasePrestamo}`)
+  if (campo === 'baja_motivo') return t(v === 'venta' ? 'activos.vendido' : 'activos.deBaja')
+  if (campo === 'reparto') return (v as Reparto).length ? <PildorasEtiquetas reparto={v as Reparto} /> : <em className="text-suave">{t('historial.vacioValor')}</em>
   if (campo === 'tipo_descuento') return t(`descuentos.${v as TipoDescuento}`)
   if (campo === 'mes') return nombreMes(String(v))
   if (typeof v === 'boolean') return t(v ? 'comun.si' : 'comun.no')
-  if (campo.startsWith('fecha') || campo === 'ultima_fecha') return fechaDia(String(v))
+  if (typeof v === 'string' && esFecha(v)) return fechaDia(String(v))
   if (IMPORTES.includes(campo)) return euros(BigInt(v as number))
   if (Array.isArray(v) && v.every((x) => typeof x === 'string')) return v.join(', ')
   // Copias fijas, imágenes y otros datos largos: basta saber que han cambiado
@@ -51,7 +59,7 @@ export default async function Historial({ params, searchParams }: { params: Prom
                 <details className="group">
                   <summary className="flex list-none flex-wrap items-center gap-x-4 gap-y-1 rounded-xl py-3.5">
                     <ChevronDown size={16} className="shrink-0 text-suave transition-transform duration-200 group-open:rotate-180" aria-hidden />
-                    <span className="min-w-0 flex-1 basis-60"><strong className="font-semibold">{f.usuarioNombre ?? t('historial.sistema')}</strong> {t(`frases.${f.entidad}_${f.accion}` as ClaveTexto)} {(f.entidad === 'cobros' || f.entidad === 'pagos') && /^\d{4}-\d\d-\d\d$/.test(f.descripcion ?? '') ? fechaDia(f.descripcion!) : f.entidad === 'bloqueos' && esFecha(f.descripcion ?? '') ? nombreMes(f.descripcion!) : f.descripcion}</span>
+                    <span className="min-w-0 flex-1 basis-60"><strong className="font-semibold">{f.usuarioNombre ?? t('historial.sistema')}</strong> {t(`frases.${f.entidad}_${f.accion}` as ClaveTexto)} {f.entidad !== 'bloqueos' && esFecha(f.descripcion ?? '') ? fechaDia(f.descripcion!) : f.entidad === 'bloqueos' && esFecha(f.descripcion ?? '') ? nombreMes(f.descripcion!) : f.descripcion}</span>
                     <Pildora tono="neutro">{t(`origenes.${f.origen}`)}</Pildora>
                     <time dateTime={f.fecha.toISOString()} className="text-suave tabular-nums">{fechaHora(f.fecha)}</time>
                   </summary>

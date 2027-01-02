@@ -25,7 +25,7 @@ export function TablaLineas<L extends Linea>({ lineas, nota }: { lineas: L[]; /*
 }
 
 /** Descuentos, bases, cuotas y retención. */
-export const Desglose = ({ d: f }: { d: Pick<Factura, 'lineas' | 'descuento' | 'tipoDescuento' | 'base' | 'cuotaIva' | 'preciosConIva' | 'desglose' | 'cuotaRetencion' | 'retencionPct' | 'suplidos'> }) => (
+export const Desglose = ({ d: f }: { d: Pick<Factura, 'descuento' | 'tipoDescuento' | 'base' | 'cuotaIva' | 'preciosConIva' | 'desglose' | 'cuotaRetencion' | 'retencionPct' | 'suplidos'> & { lineas: Omit<Factura['lineas'][number], 'reparto'>[] } }) => (
   <dl className="flex flex-col gap-1.5 tabular-nums">{([
     ...descuentosDe(f), ...f.desglose.flatMap((g) => [[t('ventas.baseDe', { iva: g.nombre }), BigInt(g.base)], ...(g.mencion ? [] : [[g.nombre, BigInt(g.cuota)]]), ...(g.recargo ? [[t('ventas.recargo', { pct: numero(g.recargoPct!) }), BigInt(g.recargo)]] : [])]), ...(f.cuotaRetencion ? [[t('ventas.retencionDe', { pct: numero(f.retencionPct) }), -f.cuotaRetencion]] : []), ...(f.suplidos ? [[t('ventas.suplidos'), f.suplidos]] : []),
   ] as [string, bigint][]).map(([k, v], i) => <div key={i} className="flex justify-between gap-4"><dt className="text-suave">{k}</dt><dd>{euros(v)}</dd></div>)}</dl>

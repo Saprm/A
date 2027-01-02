@@ -38,6 +38,11 @@
 | Modelos de balance y de pérdidas y ganancias de pymes, y qué cuentas van en cada línea (RD 1515/2007, tercera parte). Los gastos e ingresos excepcionales van en «Otros resultados» (norma 6.ª, punto 6) | `modulos/contabilidad/modelos.ts` | [BOE, texto consolidado](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
 | Modelos abreviados, para las cuentas que el de pymes no nombra (RD 1514/2007, tercera parte) | `modulos/contabilidad/modelos.ts` | [BOE, texto consolidado](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19884-consolidado.pdf) | 02/01/2027 |
 | Qué es cada cuenta: 5200 préstamos y 5201 crédito dispuesto. Las tarjetas no se nombran: llevarlas a la 5201 es una interpretación (quinta parte) | `modulos/compras/tarjetas.ts`, `significados.ts` | [BOE, texto consolidado](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
+| Porcentaje máximo y años máximos de amortización de cada clase de bien (art. 12.1.a). Intangibles: la veinteava parte como máximo (art. 12.2) | `modulos/activos/tipos.ts` | [Ley 27/2014, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328) | 02/01/2027 |
+| Tabla de amortización simplificada para autónomos en estimación directa simplificada | `modulos/activos/tipos.ts` | [Orden de 27 de marzo de 1998, BOE](https://www.boe.es/buscar/act.php?id=BOE-A-1998-7200) | 02/01/2027 |
+| Amortización según la vida útil y el valor residual, y cambios de estimación hacia delante (pymes, normas de inmovilizado material y de cambios de criterio) | `modulos/activos` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
+| Cuentas 280, 281, 282, 670, 671, 672, 680, 681, 682, 770, 771 y 772 (quinta parte) | `modulos/activos/calculo.ts` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
+| Cuentas 170, 520, 626 y 662, y gastos de la operación a resultados (pymes, norma de pasivos financieros, 2.1.1) | `modulos/prestamos` | [RD 1515/2007, BOE](https://www.boe.es/buscar/pdf/2007/BOE-A-2007-19966-consolidado.pdf) | 02/01/2027 |
 
 ## Sin fuente oficial
 
@@ -62,6 +67,8 @@ El cuadro consolidado repite o cambia algunos nombres. Se han corregido con la q
 - En los dos: espacios que faltaban entre palabras y una tilde de más.
 
 ## Volver a comprobar
+
+La tabla simplificada de amortización de autónomos es de 1998 y seguía vigente al consultarla. Mírala otra vez antes de preparar una declaración de la renta (fase 5). Para cada clase de bien se ha elegido la línea más parecida de la tabla: un bien poco corriente puede tener otra.
 
 Los límites de dietas y kilometraje, cada año: el programa usa los mismos para cualquier fecha. Tampoco comprueba los nueve meses seguidos en un mismo sitio, a partir de los cuales las dietas tributan.
 

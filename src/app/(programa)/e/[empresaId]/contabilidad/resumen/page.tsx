@@ -30,6 +30,9 @@ export default async function Resumen({ params, searchParams }: { params: Promis
     [v.sinDocumento, t(v.sinDocumento === 1 ? 'meses.unSinDocumento' : 'meses.sinDocumento', { n: v.sinDocumento }), `${base}/compras/gastos?${entre}`],
     ...v.raras.map((x) => [1, t('meses.rara', { cuenta: `${x.codigo} ${x.nombre}`, saldo: euros(x.saldo) }), `${base}/contabilidad/mayor?cuenta=${x.codigo}`] as const),
     [v.pendientes ? 1 : 0, t('meses.pendientes', { importe: euros(abs(v.pendientes)) }), `${base}/contabilidad/mayor?cuenta=555`],
+    [v.sinFicha, t(v.sinFicha === 1 ? 'meses.unaSinFicha' : 'meses.sinFicha', { n: v.sinFicha }), `${base}/contabilidad/activos`],
+    [v.activos, t(v.activos === 1 ? 'meses.unSinAmortizar' : 'meses.sinAmortizar', { n: v.activos }), `${base}/contabilidad/activos`],
+    [v.cuotas, t(v.cuotas === 1 ? 'meses.unaCuota' : 'meses.cuotas', { n: v.cuotas }), `${base}/contabilidad/prestamos`],
     [v.ivaVentas ? 1 : 0, t('meses.ivaVentas', { importe: euros(abs(v.ivaVentas)) }), `${base}/contabilidad/mayor?cuenta=477&${entre}`],
     [v.ivaCompras ? 1 : 0, t('meses.ivaCompras', { importe: euros(abs(v.ivaCompras)) }), `${base}/contabilidad/mayor?cuenta=472&${entre}`],
   ] as [number, string, string][]).filter(([n]) => n)

@@ -1,4 +1,9 @@
 import { sql } from 'drizzle-orm'
+import { esquemaActivo } from '@/modulos/activos/esquema'
+import { guardarActivo } from '@/modulos/activos/servicio'
+import { crearGrupo, listarGrupos } from '@/modulos/etiquetas/servicio'
+import { esquemaPrestamo } from '@/modulos/prestamos/esquema'
+import { crearPrestamo, obtenerPrestamo, pagarCuota } from '@/modulos/prestamos/servicio'
 import type { Contexto, ContextoUsuario } from '@/db/conexion'
 import { esquemaGasto, type EntradaGasto } from '@/modulos/compras/esquema'
 import { confirmarGasto, guardarGasto } from '@/modulos/compras/servicio'
@@ -13,7 +18,7 @@ import { repetirGasto } from '@/modulos/recurrentes/servicio'
 import { borrarDocumentos } from '@/modulos/escaner/servicio'
 import { crearContacto } from '@/modulos/contactos/servicio'
 import type { DatosContacto } from '@/modulos/contactos/esquema'
-import { hoy, sumarDias } from '@/modulos/dinero/fechas'
+import { hoy, sumarDias, sumarMeses } from '@/modulos/dinero/fechas'
 import { crearEmpresa } from '@/modulos/empresas/servicio'
 import { controlSociedadCuadra } from '@/modulos/nif/calculo'
 import { SinPermiso } from '@/modulos/permisos/calculo'
@@ -72,12 +77,13 @@ const PROVEEDORES = [
 ] as const
 
 /** Importes en euros, como se escriben. `hace` y `vence`, en días. */
-type GastoEjemplo = { hace: number; proveedor: number | null; numero?: string; cuenta: string; base: string; iva: string; cuota: string; total: string; vence?: number; retencion?: string; deducible?: string; concepto?: string; pagado?: 'banco' | 'caja' | 'empleado' | 'tarjeta'; repite?: boolean; mas?: Partial<Pick<EntradaGasto, 'clase' | 'conDatos' | 'regimen'>>; borrador?: boolean }
-const alquiler = (hace: number, n: number, pagado?: 'banco'): GastoEjemplo => ({ hace, proveedor: 0, numero: `AL-${n}`, cuenta: '62100000', concepto: 'Alquiler de la tienda', base: '800', iva: 'iva21', cuota: '168', retencion: '152', total: '816', pagado })
+type GastoEjemplo = { hace: number; /** Parte de cada etiqueta, en tanto por ciento: la tienda e internet. */ canal?: [string, string?]; proveedor: number | null; numero?: string; cuenta: string; base: string; iva: string; cuota: string; total: string; vence?: number; retencion?: string; deducible?: string; concepto?: string; pagado?: 'banco' | 'caja' | 'empleado' | 'tarjeta'; repite?: boolean; mas?: Partial<Pick<EntradaGasto, 'clase' | 'conDatos' | 'regimen'>>; borrador?: boolean }
+const alquiler = (hace: number, n: number, pagado?: 'banco'): GastoEjemplo => ({ hace, proveedor: 0, numero: `AL-${n}`, cuenta: '62100000', canal: ['100'], concepto: 'Alquiler de la tienda', base: '800', iva: 'iva21', cuota: '168', retencion: '152', total: '816', pagado })
 const GASTOS: GastoEjemplo[] = [
+  { hace: 69, proveedor: 3, numero: 'V-118', cuenta: '21800000', concepto: 'Furgoneta de reparto', base: '6000', iva: 'iva21', cuota: '1260', deducible: '50', total: '7260', pagado: 'banco' },
   alquiler(62, 1, 'banco'), alquiler(32, 2, 'banco'),
   { hace: 45, proveedor: 1, numero: '2231', cuenta: '60000000', concepto: 'Café verde, 120 kg', base: '960', iva: 'iva10', cuota: '96', total: '1056', vence: 30 },
-  { hace: 30, proveedor: 2, numero: 'E-88120', cuenta: '62800000', concepto: 'Luz de la tienda', base: '142,30', iva: 'iva21', cuota: '29,88', total: '172,18', pagado: 'banco' },
+  { hace: 30, proveedor: 2, numero: 'E-88120', cuenta: '62800000', canal: ['70', '30'], concepto: 'Luz de la tienda', base: '142,30', iva: 'iva21', cuota: '29,88', total: '172,18', pagado: 'banco' },
   { hace: 20, proveedor: 3, numero: '514', cuenta: '62200000', concepto: 'Revisión de la furgoneta', base: '180', iva: 'iva21', cuota: '37,80', total: '217,80', deducible: '50', pagado: 'tarjeta' },
   { hace: 12, proveedor: 4, numero: 'R-2210', cuenta: '21300000', concepto: 'Tostadora', base: '2400', iva: 'iva21', cuota: '', total: '2400', vence: 30, mas: { regimen: 'intracomunitaria' } },
   { hace: 6, proveedor: null, cuenta: '62900000', concepto: 'Papelería', base: '18,40', iva: 'exenta20', cuota: '', total: '18,40', pagado: 'caja', mas: { clase: 'tique', conDatos: false } },
@@ -173,13 +179,20 @@ export async function crearEjemplo(u: ContextoUsuario): Promise<string> {
   const aMano = (hace: number, concepto: string, debe: string, haber: string, importe: string) => guardarManual(c, null, esquemaAsiento.parse({ fecha: sumarDias(dia, -hace), concepto, apuntes: [{ cuenta: debe, debe: importe, haber: '' }, { cuenta: haber, debe: '', haber: importe }] }))
   await aMano(80, 'Los socios ponen el dinero para empezar', '57200000', '10000000', '3000')
   await aMano(33, 'Comisión del banco', '62600000', '57200000', '12')
+  // Un préstamo para la furgoneta, con su primera cuota pagada y las demás por apuntar
+  const entra = sumarDias(dia, -70), prestamo = await crearPrestamo(c, esquemaPrestamo.parse({ clase: 'prestamo', nombre: 'Préstamo de la furgoneta', importe: '8000', fecha: entra, tipoInteres: '5,5', cuotas: '36', primera: sumarMeses(entra, 1), cada: '1', comision: '40' }))
+  const primera = (await obtenerPrestamo(c, prestamo))!.cuotas[0]!
+  await pagarCuota(c, prestamo, { fecha: primera.fecha, capital: primera.capital, interes: primera.interes })
+  await crearGrupo(c, { nombre: 'Canal', etiquetas: ['Tienda', 'Internet'] })
+  const suyas = (await listarGrupos(c))[0]!.etiquetas, canales = ['Tienda', 'Internet'].map((x) => suyas.find((e) => e.nombre === x)!.id)
   for (const g of GASTOS) {
     const fecha = sumarDias(dia, -g.hace)
     const id = await guardarGasto(c, null, esquemaGasto.parse({
       clase: 'factura', contactoId: g.proveedor === null ? null : proveedores[g.proveedor]!, numero: g.numero ?? '', fecha, vence: g.mas?.clase === 'tique' ? null : sumarDias(fecha, g.vence ?? 5), regimen: 'nacional', conDatos: true, retencion: g.retencion ? 'irpf19' : null, cuotaRetencion: g.retencion ?? '',
-      total: g.total, pagadoMedio: g.pagado ?? null, pagadoFecha: g.pagado ? fecha : null, empleadoId: g.pagado === 'empleado' ? lucia : null, tarjetaId: g.pagado === 'tarjeta' ? tarjeta : null, noDuplicado: false, notas: '', lineas: [{ concepto: g.concepto ?? '', cuenta: g.cuenta, base: g.base, iva: g.iva, cuota: g.cuota, deduciblePct: g.deducible ?? '100', etiquetas: '' }], ...g.mas,
+      total: g.total, pagadoMedio: g.pagado ?? null, pagadoFecha: g.pagado ? fecha : null, empleadoId: g.pagado === 'empleado' ? lucia : null, tarjetaId: g.pagado === 'tarjeta' ? tarjeta : null, noDuplicado: false, notas: '', lineas: [{ concepto: g.concepto ?? '', cuenta: g.cuenta, base: g.base, iva: g.iva, cuota: g.cuota, deduciblePct: g.deducible ?? '100', reparto: (g.canal ?? []).map((pct, i) => ({ etiqueta: canales[i]!, pct: pct! })) }], ...g.mas,
     } satisfies EntradaGasto))
     if (!g.borrador) await confirmarGasto(c, id)
+    if (g.cuenta === '21800000') await guardarActivo(c, null, esquemaActivo.parse({ nombre: g.concepto, tipo: 'vehiculo', valor: '6630', fechaCompra: fecha, inicio: fecha, vida: '8', compraId: id, cuenta: g.cuenta }))
     if (g.repite) { const proxima = cuotaDesde(fecha, 1, sumarDias(dia, 1)); await repetirGasto(c, id, { cadaMeses: 1, proxima, hasta: null }) }
   }
   await confirmarGasto(c, await guardarDesplazamiento(c, null, esquemaDesplazamiento.parse({

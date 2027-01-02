@@ -1,0 +1,1 @@
+ALTER TABLE "lineas_compra" DROP COLUMN "etiquetas";

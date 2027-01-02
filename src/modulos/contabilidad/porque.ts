@@ -113,3 +113,12 @@ export function explicarManual(a: AsientoLista): Porque {
     despues: t(a.anula ? 'asientos.manual_deshace_despues' : a.anulado ? 'asientos.manual_deshecho' : a.cerrado ? 'asientos.manual_cerrado' : 'asientos.manual_despues'),
   }
 }
+
+/** Un asiento de un bien que dura años o de un préstamo. */
+export function explicarBien(a: AsientoLista): Porque {
+  const v = { nombre: a.codigo, importe: euros(a.total) }, tipo = a.tipo as 'amortizacion'
+  return {
+    que: t(`porqueBienes.${tipo}_que`, v), despues: t(`porqueBienes.${tipo}_despues`, v), notas: [t('asientos.cuadra', { total: euros(a.total) })],
+    cuentas: a.apuntes.map((x) => ({ ...x, texto: `${significado(x.cuenta)} ${lado(x.cuenta, !!x.debe)}`.trim() })),
+  }
+}

@@ -60,7 +60,7 @@ export const generarRecurrentes = (c: Contexto) => conPermiso(c, 'gastos', 'camb
     const [d] = await tx.select().from(documentosCompra).where(and(eq(documentosCompra.empresaId, c.empresaId), isNull(documentosCompra.eliminadoEn), sql`(${documentosCompra.id} = ${r.modeloId} or (${documentosCompra.recurrenteId} = ${r.id} and ${documentosCompra.estado} = 'confirmado'))`)).orderBy(desc(documentosCompra.fecha), desc(documentosCompra.creadoEn)).limit(1)
     // Se corrigió el original y acabó en la papelera: ya no hay nada que repetir
     if (!d) { await tx.update(gastosRecurrentes).set({ eliminadoEn: new Date() }).where(eq(gastosRecurrentes.id, r.id)); continue }
-    const lineas = (await tx.select().from(lineasCompra).where(eq(lineasCompra.documentoId, d.id)).orderBy(asc(lineasCompra.orden))).map(({ concepto, cuenta, base, iva, cuota, deduciblePct, etiquetas }) => ({ concepto, cuenta, base, iva, cuota, deduciblePct, etiquetas }))
+    const lineas = (await tx.select().from(lineasCompra).where(eq(lineasCompra.documentoId, d.id)).orderBy(asc(lineasCompra.orden))).map(({ concepto, cuenta, base, iva, cuota, deduciblePct, reparto }) => ({ concepto, cuenta, base, iva, cuota, deduciblePct, reparto }))
     let fecha = r.proxima
     while (fecha && fecha <= dia) {
       const id = await escribirGasto(tx, c, null, {

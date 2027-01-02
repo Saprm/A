@@ -11,9 +11,9 @@ import type { DatosAsiento, DatosPlantilla } from './esquema'
 import { alReves, asegurarCuentas, crearAsiento, exigirMesAbierto, nombresDeCuentas } from './servicio'
 import type { CuentaOpcion } from './tipos'
 
-const detallar = (lista: ApunteNuevo[]) => lista.map((a) => `${a.cuenta} ${t(a.debe ? 'contabilidad.debe' : 'contabilidad.haber')} ${importe(a.debe || a.haber)}`).join('; ')
+export const detallar = (lista: ApunteNuevo[]) => lista.map((a) => `${a.cuenta} ${t(a.debe ? 'contabilidad.debe' : 'contabilidad.haber')} ${importe(a.debe || a.haber)}`).join('; ')
 
-async function comprobar(tx: Tx, c: Contexto, d: DatosAsiento) {
+export async function comprobar(tx: Tx, c: Contexto, d: DatosAsiento) {
   const anio = Number(d.fecha.slice(0, 4))
   if (anio < 2000 || anio > Number(hoy().slice(0, 4)) + 1) throw new NoSePuede(t('errores.fecha'), 'fecha')
   if (!cuadra(d.apuntes)) {
@@ -36,8 +36,9 @@ export const guardarManual = (c: Contexto, id: string | null, d: DatosAsiento) =
   if (Number(d.fecha.slice(0, 4)) !== a.ejercicio) throw new NoSePuede(t('manuales.otroAnio', { anio: a.ejercicio }), 'fecha')
   await exigirMesAbierto(tx, c.empresaId, d.fecha)
   await comprobar(tx, c, d)
-  await tx.delete(apuntes).where(eq(apuntes.asientoId, id))
-  await tx.insert(apuntes).values(d.apuntes.map((x, orden) => ({ ...x, empresaId: c.empresaId, asientoId: id, orden })))
+  // Cada cuenta conserva las etiquetas que tenía
+  const antes = new Map((await tx.delete(apuntes).where(eq(apuntes.asientoId, id)).returning({ cuenta: apuntes.cuenta, reparto: apuntes.reparto })).map((x) => [x.cuenta, x.reparto]))
+  await tx.insert(apuntes).values(d.apuntes.map((x, orden) => ({ reparto: antes.get(x.cuenta), ...x, empresaId: c.empresaId, asientoId: id, orden })))
   await tx.update(asientos).set({ fecha: d.fecha, concepto: d.concepto, detalle: detallar(d.apuntes) }).where(eq(asientos.id, id))
   return id
 })
@@ -45,7 +46,7 @@ export const guardarManual = (c: Contexto, id: string | null, d: DatosAsiento) =
 /** Uno escrito a mano que todavía se puede tocar. */
 async function suyo(tx: Tx, c: Contexto, id: string) {
   const [a] = await tx.select().from(asientos).where(and(eq(asientos.empresaId, c.empresaId), eq(asientos.id, id))).for('update')
-  if (!a || a.tipo !== 'manual') throw new NoSePuede(t('manuales.automatico'))
+  if (!a || (a.tipo !== 'manual' && a.tipo !== 'apertura')) throw new NoSePuede(t('manuales.automatico'))
   const [otro] = await tx.select({ id: asientos.id }).from(asientos).where(eq(asientos.anulaId, id))
   if (a.anulaId || otro) throw new NoSePuede(t('manuales.yaDeshecho'))
   await exigirMesAbierto(tx, c.empresaId, a.fecha)
@@ -55,7 +56,7 @@ async function suyo(tx: Tx, c: Contexto, id: string) {
 /** No se borra: se apunta el contrario, con la misma fecha. */
 export const deshacerManual = (c: Contexto, id: string) => conPermiso(c, 'contabilidad', 'cambiar', async (tx) => {
   const a = await suyo(tx, c, id), contrarios = await alReves(tx, id)
-  return crearAsiento(tx, c.empresaId, { fecha: a.fecha, tipo: 'manual', concepto: t('manuales.conceptoDeshacer', { n: a.numero, concepto: a.concepto }), detalle: detallar(contrarios), anulaId: id, apuntes: contrarios })
+  return crearAsiento(tx, c.empresaId, { fecha: a.fecha, tipo: a.tipo, concepto: t('manuales.conceptoDeshacer', { n: a.numero, concepto: a.concepto }), detalle: detallar(contrarios), anulaId: id, apuntes: contrarios })
 })
 
 /** Lo único que se cambia en el asiento de una factura emitida: en qué ingreso se apunta. */

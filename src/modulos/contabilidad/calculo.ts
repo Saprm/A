@@ -1,13 +1,14 @@
-import { sumar } from '@/modulos/dinero/calculo'
+import { repartir, sumar } from '@/modulos/dinero/calculo'
 import { deducibleDe, type LineaImporte } from '@/modulos/compras/calculo'
 import type { Regimen, TipoEmpleado } from '@/modulos/compras/tipos'
+import { clave, type Reparto } from '@/modulos/etiquetas/calculo'
 import type { Grupo } from '@/modulos/ventas/calculo'
-import type { MedioCobro, Motivo } from '@/modulos/ventas/tipos'
+import type { MedioCobro, Motivo, TipoLinea } from '@/modulos/ventas/tipos'
 
-export type ApunteNuevo = { cuenta: string; debe: bigint; haber: bigint }
+export type ApunteNuevo = { cuenta: string; debe: bigint; haber: bigint; /** A qué etiquetas va. */ reparto?: Reparto }
 
 /** Cuentas del cuadro oficial que usan los asientos automáticos. */
-export const RAIZ = { clientes: '430', retenciones: '473', ventas: '700', servicios: '705', iva: '477', banco: '572', caja: '570', prontoPago: '706', devoluciones: '708', rappels: '709', suplidos: '440', proveedores: '400', acreedores: '410', inmovilizado: '523', inmovilizadoLargo: '173', soportado: '472', practicadas: '4751', viajes: '629', empleado: '465', socio: '551', titular: '550', tarjeta: '5201' } as const
+export const RAIZ = { clientes: '430', retenciones: '473', ventas: '700', servicios: '705', iva: '477', banco: '572', caja: '570', prontoPago: '706', devoluciones: '708', rappels: '709', suplidos: '440', proveedores: '400', acreedores: '410', inmovilizado: '523', inmovilizadoLargo: '173', soportado: '472', practicadas: '4751', viajes: '629', empleado: '465', socio: '551', titular: '550', tarjeta: '5201', prestamo: '5200', prestamoLargo: '170', intereses: '662', comisiones: '626', capital: '100' } as const
 
 /** «705» con 8 cifras es 70500000. Con número, 43000001. */
 export function subcuenta(raiz: string, longitud: number, numero = 0) {
@@ -17,19 +18,26 @@ export function subcuenta(raiz: string, longitud: number, numero = 0) {
 }
 
 /** Un importe negativo en un lado es uno positivo en el otro. Los de cero no se apuntan. */
-function apunte(cuenta: string, lado: 'debe' | 'haber', importe: bigint): ApunteNuevo[] {
+export function apunte(cuenta: string, lado: 'debe' | 'haber', importe: bigint, reparto?: Reparto): ApunteNuevo[] {
   if (importe === 0n) return []
   const alDebe = (lado === 'debe') === importe > 0n
   const v = importe < 0n ? -importe : importe
-  return [{ cuenta, debe: alDebe ? v : 0n, haber: alDebe ? 0n : v }]
+  return [{ cuenta, debe: alDebe ? v : 0n, haber: alDebe ? 0n : v, ...(reparto?.length ? { reparto } : {}) }]
 }
 
-export function asientoFactura(f: { grupos: Grupo[]; cuotaRetencion: bigint; suplidos: bigint; total: bigint }, cuentas: { cliente: string; retenciones: string; ventas: string; servicios: string; iva: string; recargo?: string; suplidos?: string }) {
+type LineaIngreso = { tipo?: TipoLinea; importe: bigint; reparto: Reparto }
+export function asientoFactura(f: { grupos: Grupo[]; cuotaRetencion: bigint; suplidos: bigint; total: bigint; /** Solo si alguna lleva etiquetas: cada reparto distinto va en su apunte. */ lineas?: LineaIngreso[] }, cuentas: { cliente: string; retenciones: string; ventas: string; servicios: string; iva: string; recargo?: string; suplidos?: string }) {
+  const ingreso = (cuenta: string, tipo: 'producto' | 'servicio') => {
+    const total = sumar(f.grupos.map((g) => g.ingresos[tipo])), grupos = [...Map.groupBy((f.lineas ?? []).filter((l) => (l.tipo ?? 'servicio') === tipo), (l) => clave(l.reparto)).values()]
+    if (!grupos.length) return apunte(cuenta, 'haber', total)
+    const partes = repartir(total, grupos.map((g) => sumar(g.map((l) => l.importe))))
+    return grupos.flatMap((g, i) => apunte(cuenta, 'haber', partes[i]!, g[0]!.reparto))
+  }
   return [
     ...apunte(cuentas.cliente, 'debe', f.total),
     ...apunte(cuentas.retenciones, 'debe', f.cuotaRetencion),
-    ...apunte(cuentas.ventas, 'haber', sumar(f.grupos.map((g) => g.ingresos.producto))),
-    ...apunte(cuentas.servicios, 'haber', sumar(f.grupos.map((g) => g.ingresos.servicio))),
+    ...ingreso(cuentas.ventas, 'producto'),
+    ...ingreso(cuentas.servicios, 'servicio'),
     ...apunte(cuentas.iva, 'haber', sumar(f.grupos.map((g) => g.cuota))),
     ...(cuentas.suplidos ? apunte(cuentas.suplidos, 'haber', f.suplidos) : []),
     ...(cuentas.recargo ? apunte(cuentas.recargo, 'haber', sumar(f.grupos.map((g) => g.recargo))) : []),
@@ -62,10 +70,10 @@ export const raizEmpleado = (x: TipoEmpleado) => RAIZ[x]
 const ordenar = (x: ApunteNuevo[]) => [...x.filter((a) => a.debe), ...x.filter((a) => !a.debe)]
 
 /** El IVA que no se puede deducir aumenta el gasto. Con inversión del sujeto pasivo, el IVA se apunta a los dos lados. */
-export function asientoGasto(g: { lineas: (LineaImporte & { cuenta: string })[]; regimen: Regimen; cuotaRetencion: bigint; total: bigint }, cuentas: { proveedor: string; soportado: string; repercutido: string; retenciones: string }) {
+export function asientoGasto(g: { lineas: (LineaImporte & { cuenta: string; reparto?: Reparto })[]; regimen: Regimen; cuotaRetencion: bigint; total: bigint }, cuentas: { proveedor: string; soportado: string; repercutido: string; retenciones: string }) {
   const coste = (l: LineaImporte) => l.base + l.cuota - deducibleDe(l)
   return ordenar([
-    ...[...new Set(g.lineas.map((l) => l.cuenta))].flatMap((cuenta) => apunte(cuenta, 'debe', sumar(g.lineas.filter((l) => l.cuenta === cuenta).map(coste)))),
+    ...[...Map.groupBy(g.lineas, (l) => `${l.cuenta}|${clave(l.reparto ?? [])}`).values()].flatMap((x) => apunte(x[0]!.cuenta, 'debe', sumar(x.map(coste)), x[0]!.reparto)),
     ...apunte(cuentas.soportado, 'debe', sumar(g.lineas.map(deducibleDe))),
     ...apunte(cuentas.proveedor, 'haber', g.total),
     ...apunte(cuentas.retenciones, 'haber', g.cuotaRetencion),
